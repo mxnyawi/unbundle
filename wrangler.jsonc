@@ -8,7 +8,7 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     // The Worker serves these so it can put the live catalogue into the page.
-    "run_worker_first": ["/", "/status", "/api/*", "/s/*", "/og/*"]
+    "run_worker_first": ["/", "/check", "/mix", "/status", "/api/*", "/s/*", "/og/*"]
   },
   "kv_namespaces": [{ "binding": "FRESHNESS" }],
   // Anonymous daily event counts for the success metrics (SQLite-backed,

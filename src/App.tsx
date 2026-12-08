@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { catalogue, ix } from "./lib/catalogue";
 import { EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
 import { decodeSelection, encodeSelection } from "./lib/state";
-import { track, trackLcp } from "./metrics";
+import { track, trackLcp, trackVisit } from "./metrics";
 import { formatPence, todayISO } from "./lib/money";
 import { layoutColumns } from "./graph/layout";
 import { Graph } from "./graph/Graph";
@@ -17,9 +17,10 @@ import { Search } from "./panels/Search";
 import { Wishlist } from "./panels/Wishlist";
 import { CloseButton } from "./panels/Sheet";
 import { Status } from "./Status";
+import { Footer } from "./Footer";
+import { Landing } from "./Landing";
 
 const STORAGE_KEY = "unbundle:v1";
-const REPO_URL = "https://github.com/mxnyawi/unbundle";
 
 type SheetContent = { kind: "item"; id: string } | { kind: "search" } | { kind: "overlaps" } | { kind: "wish" };
 
@@ -41,18 +42,24 @@ function initialSelection(): { selection: Selection; fromShare: boolean } {
   return { selection: EMPTY_SELECTION, fromShare: false };
 }
 
+/**
+ * Routes: / is the landing page, /check the plan checker, /mix the checker
+ * with the cheapest-mix sheet open. Shared links (/s/...) land on /check.
+ */
 export function App() {
-  if (location.pathname === "/status") return <Status />;
-  return <Main />;
+  const path = location.pathname;
+  if (path === "/status") return <Status />;
+  if (path === "/") return <Landing />;
+  return <Main startWith={path === "/mix" ? { kind: "wish" } : null} />;
 }
 
-function Main() {
+function Main({ startWith }: { startWith: SheetContent | null }) {
   const [initial] = useState(initialSelection);
   // A shared graph draws once: start empty, then apply on the next frame.
   const [selection, setSelection] = useState<Selection>(initial.fromShare ? EMPTY_SELECTION : initial.selection);
   const [pinned, setPinned] = useState<Set<string>>(() => new Set());
-  const [sheet, setSheet] = useState<SheetContent | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheet, setSheet] = useState<SheetContent | null>(startWith);
+  const [sheetOpen, setSheetOpen] = useState(startWith !== null);
   const [toast, setToast] = useState<string | null>(null);
   const today = todayISO();
   // Phones get card trees instead of the drawn graph (src/phone/PhoneView.tsx).
@@ -60,7 +67,7 @@ function Main() {
 
   useEffect(() => {
     if (!initial.fromShare) return;
-    history.replaceState(null, "", "/");
+    history.replaceState(null, "", "/check");
     const id = requestAnimationFrame(() => requestAnimationFrame(() => setSelection(initial.selection)));
     return () => cancelAnimationFrame(id);
   }, [initial]);
@@ -77,7 +84,7 @@ function Main() {
 
   // Anonymous counts for the PRD's success metrics (src/metrics.ts).
   useEffect(() => {
-    track("session");
+    trackVisit();
     if (initial.fromShare) track("shared");
     trackLcp();
   }, [initial]);
@@ -117,7 +124,11 @@ function Main() {
     setSheet(content);
     setSheetOpen(true);
   }, []);
-  const closeSheet = useCallback(() => setSheetOpen(false), []);
+  const closeSheet = useCallback(() => {
+    setSheetOpen(false);
+    // Closing the mix opened from /mix leaves you on the checker behind it.
+    if (location.pathname === "/mix") history.replaceState(null, "", "/check");
+  }, []);
 
   const pick = useCallback(
     (id: string) => {
@@ -305,25 +316,4 @@ function TopActions({ children }: { children: ReactNode }) {
     slot?.querySelectorAll("[data-shell]").forEach((el) => el.remove());
   }, [slot]);
   return slot ? createPortal(children, slot) : null;
-}
-
-function Footer() {
-  return (
-    <footer className="footer">
-      <p>
-        Not affiliated with any provider. Brand names only identify services. Offers change: check the provider's
-        terms before you cancel anything. This is not financial advice.
-      </p>
-      <p>
-        Catalogue last updated {catalogue.updatedAt}. Prices are standard UK monthly rates and the lowest tier is
-        used, so savings are a floor.
-      </p>
-      <p className="footer-links">
-        <a href={REPO_URL}>Open source on GitHub</a>
-        <a href={`${REPO_URL}/issues/new?template=wrong-perk.yml`}>Report a wrong perk</a>
-        <a href={`${REPO_URL}/issues/new?template=new-perk.yml`}>Suggest a perk</a>
-        <a href="/status">Data freshness</a>
-      </p>
-    </footer>
-  );
 }

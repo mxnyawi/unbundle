@@ -25,7 +25,7 @@ const saving = (page: import("@playwright/test").Page) =>
   page.locator(".saving-number .visually-hidden").filter({ visible: false }).first();
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/check");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 });
@@ -67,6 +67,38 @@ test("search adds a plan that is not on the graph", async ({ page }) => {
   await expect(paidFor(page, "Apple One Family")).toBeVisible();
 });
 
+test("the landing page leads to both tools", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Stop paying twice for subscriptions." })).toBeVisible();
+  // The tools' header is not part of the landing page.
+  await expect(page.getByRole("heading", { name: "Already paid for." })).toBeHidden();
+  await expect(page.locator(".land-edge").first()).toBeAttached();
+
+  await page.getByRole("link", { name: /See what you get free/ }).click();
+  await expect(page).toHaveURL(/\/check$/);
+  await expect(page.getByRole("heading", { name: "Already paid for." })).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: /Find the cheapest mix/ }).click();
+  await expect(page).toHaveURL(/\/mix$/);
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByRole("heading", { name: "Find the cheapest mix" })).toBeVisible();
+  // Closing the mix leaves you on the checker behind it.
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(page).toHaveURL(/\/check$/);
+});
+
+test("the landing page is still under reduced motion", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator(".land-edge").first()).toBeAttached();
+  await expect(page.locator(".land-pulse").first()).toBeHidden();
+  await expect(page.locator(".land-x2")).toHaveCSS("opacity", "1");
+  await context.close();
+});
+
 test("the cheapest mix covers what you want", async ({ page }) => {
   await page.getByRole("button", { name: "Find the cheapest mix" }).click();
   const sheet = page.getByRole("dialog");
@@ -88,7 +120,7 @@ test("a shared link restores the sender's selection", async ({ page }) => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(`/s/${encoded}`);
   await expect(paidFor(page, "Sky Ultimate TV")).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/check$/);
 });
 
 test("data freshness page lists sources", async ({ page }) => {
@@ -100,7 +132,7 @@ test("data freshness page lists sources", async ({ page }) => {
 test("reduced motion still updates state instantly", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto("/check");
   await plan(page, "Sky Ultimate TV").click();
   await expect(payToo(page, "Netflix")).toBeVisible();
   await context.close();
@@ -143,7 +175,7 @@ test("the sheet springs back from a slow pull and closes on a flick", async ({ p
 
 test("works by keyboard alone", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "keyboard walkthrough runs on the desktop layout");
-  await page.goto("/");
+  await page.goto("/check");
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent ?? "");
 
   // Select a plan and a perk it includes with Space.

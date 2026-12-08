@@ -126,6 +126,31 @@ app.get("/", async (c) => {
   return new Response(injectCatalogue(html, catalogue), { headers: htmlHeaders });
 });
 
+/** The two tools. Same page as /, which picks the tool from the path. */
+app.get("/check", async (c) => {
+  const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
+  const page = rewriteMeta(html, {
+    title: "See what you get free · unbundle",
+    ogTitle: "See what you already get free",
+    description: "Tap the UK plans you pay for. See every subscription they already include, and where you pay twice.",
+    image: new URL("/og-default.png", c.req.url).toString(),
+    canonical: new URL("/check", c.req.url).toString(),
+  });
+  return new Response(injectCatalogue(page, catalogue), { headers: htmlHeaders });
+});
+
+app.get("/mix", async (c) => {
+  const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
+  const page = rewriteMeta(html, {
+    title: "Find the cheapest mix · unbundle",
+    ogTitle: "Find the cheapest mix of UK subscriptions",
+    description: "List the subscriptions you want. unbundle finds the cheapest set of plans that covers all of them.",
+    image: new URL("/og-default.png", c.req.url).toString(),
+    canonical: new URL("/mix", c.req.url).toString(),
+  });
+  return new Response(injectCatalogue(page, catalogue), { headers: htmlHeaders });
+});
+
 app.get("/status", async (c) => {
   const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
   const page = rewriteMeta(html, {
@@ -191,7 +216,7 @@ const escapeHtml = (s: string) =>
 /** Swap the page's title and preview tags. The page is our own index.html. */
 export function rewriteMeta(
   html: string,
-  meta: { title: string; ogTitle: string; description: string; image: string },
+  meta: { title: string; ogTitle: string; description: string; image: string; canonical?: string },
 ): string {
   const set = (attr: string, name: string, value: string) =>
     (h: string) =>
@@ -205,6 +230,10 @@ export function rewriteMeta(
     set("property", "og:title", meta.ogTitle),
     set("property", "og:description", meta.description),
     set("property", "og:image", meta.image),
+    (h: string) =>
+      meta.canonical
+        ? h.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${escapeHtml(meta.canonical)}$2`)
+        : h,
   ].reduce((h, f) => f(h), html);
 }
 

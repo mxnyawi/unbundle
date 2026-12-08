@@ -3,23 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>unbundle: see what you already get free</title>
-    <meta name="description" content="Tap the UK plans you pay for. See every subscription they already include, and where you pay twice." />
+    <title>unbundle: stop paying twice for subscriptions</title>
+    <meta name="description" content="See the subscriptions your UK bank, phone and TV plans already include, or find the cheapest mix for what you want." />
     <meta name="theme-color" content="#EDEFF4" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="unbundle" />
-    <meta property="og:title" content="unbundle: see what you already get free" />
-    <meta property="og:description" content="Tap the UK plans you pay for. See every subscription they already include, and where you pay twice." />
+    <meta property="og:title" content="unbundle: stop paying twice for subscriptions" />
+    <meta property="og:description" content="See the subscriptions your UK bank, phone and TV plans already include, or find the cheapest mix for what you want." />
     <meta property="og:image" content="https://unbundle.uk/og-default.png" />
     <link rel="canonical" href="https://unbundle.uk/" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- One HTML file serves the landing page (/) and the tools. Choose the
+         header before the first paint, so neither ever flashes. -->
+    <script>document.documentElement.dataset.page = location.pathname === "/" ? "home" : "app";</script>
+    <style>[data-page="home"] #top, [data-page="app"] #home-top { display: none; }</style>
   </head>
   <body>
     <!-- The headline is plain HTML so it paints before any script runs: it is
          the page's largest paint, and React never replaces it. App renders the
          live controls into #top-actions and everything else into #root. -->
     <div class="page" id="page">
+      <header class="home-top" id="home-top">
+        <div class="brand"><a class="logo" href="/">unbundle</a><span class="pill">UK</span></div>
+        <h1 class="home-title">Stop paying twice for subscriptions.</h1>
+        <p class="home-sub">
+          Your bank, phone and TV plans already include things like Netflix, Disney+ and Uber One.
+          See what you get free, or find the cheapest way to get what you want.
+        </p>
+      </header>
       <header class="top" id="top">
         <a class="skip-link" href="#saving">Skip to your saving</a>
         <div>
@@ -32,7 +44,7 @@
       </header>
       <div id="root"></div>
     </div>
-    <noscript>unbundle needs JavaScript to draw the perk graph.</noscript>
+    <noscript>unbundle needs JavaScript to draw the perk graph and find the cheapest mix.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

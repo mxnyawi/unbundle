@@ -112,6 +112,25 @@ describe("worker", () => {
     expect(status.metrics.week).toEqual({ session: 2, selected: 1 });
   });
 
+  it("serves each tool under its own title, canonical link and the live catalogue", async () => {
+    const e: Env = {
+      ...env(),
+      ASSETS: { fetch: async () => new Response(indexHtml, { headers: { "content-type": "text/html" } }) } as unknown as Fetcher,
+    };
+    for (const [path, title] of [
+      ["/check", "See what you get free · unbundle"],
+      ["/mix", "Find the cheapest mix · unbundle"],
+    ] as const) {
+      const html = await (await app.request(path, {}, e)).text();
+      expect(html).toContain(`<title>${title}</title>`);
+      expect(html).toContain(`<link rel="canonical" href="http://localhost${path}"`);
+      expect(html).toContain('id="catalogue-data"');
+    }
+    // The landing page keeps the default canonical link.
+    const home = await (await app.request("/", {}, e)).text();
+    expect(home).toContain('<link rel="canonical" href="https://unbundle.uk/"');
+  });
+
   it("serves the plain app for a malformed share link", async () => {
     const ok = await app.request("/s/bm90LWpzb24", {}, env());
     expect(await ok.text()).toContain("<title>unbundle</title>");

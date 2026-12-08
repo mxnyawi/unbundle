@@ -18,6 +18,20 @@ export function track(event: MetricEvent) {
   navigator.sendBeacon(`/api/event?e=${event}`);
 }
 
+/**
+ * One "session" per visit, not per page: going from the landing page to a
+ * tool is still one visit. The flag lives only as long as the tab.
+ */
+export function trackVisit() {
+  try {
+    if (sessionStorage.getItem("unbundle:visit")) return;
+    sessionStorage.setItem("unbundle:visit", "1");
+  } catch {
+    // Storage blocked: count the page as before.
+  }
+  track("session");
+}
+
 /** Largest Contentful Paint against the PRD's 2.0 s target, sent when the page is hidden. */
 export function trackLcp() {
   if (typeof PerformanceObserver === "undefined") return;

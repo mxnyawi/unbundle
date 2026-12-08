@@ -1,4 +1,4 @@
-// The instruments: the sound effects and the lo-fi band. Each returns a mono
+// The instruments: the sound effects and the short musical stings. Each returns a mono
 // sound starting at t = 0. Choices follow sound/RESEARCH.md: one transient per
 // hit, whooshes with the 200–400 Hz mud cut, a shared low layer to glue repeated
 // pops, and saturated lows so they still speak on a phone speaker.
@@ -93,77 +93,40 @@ export function plink(note: number, dur = 0.7): Mono {
 /** A counter's tick, for the number rolling up. */
 export const counter = (k: number) => tick(2600 + k * 60, 300 + k);
 
-/* ───────────── The lo-fi band ───────────── */
+/* ───────────── Stings ───────────── */
 
-/** Tape wow: a slow wobble in pitch, which lo-fi lives on (most audible on sustained notes). */
-export const wow = (t: number) => 1 + 0.0022 * Math.sin(2 * Math.PI * 0.55 * t) + 0.0008 * Math.sin(2 * Math.PI * 3.1 * t);
-
-/** An electric piano note (two-operator FM, the classic tine recipe), with tremolo. */
-export function keys(note: number, dur: number, vel = 1, t0 = 0): Mono {
-  const f = midi(note);
-  const n = Math.round((dur + 1.2) * SR);
+/**
+ * A soft pad: three slightly detuned band-limited saws per note, low-passed,
+ * swelling in and out. Used only under the stings, never as a bed.
+ */
+export function pad(notes: number[], dur: number, attack = 0.3, release = 0.6): Mono {
+  const n = Math.round((dur + release) * SR);
   const out = new Float32Array(n);
-  let pc = 0, pm = 0, pt = 0;
-  for (let i = 0; i < n; i++) {
-    const t = i / SR;
-    const w = wow(t0 + t);
-    const index = 1.5 * Math.exp(-t / 0.35) + 0.25;
-    pm += (2 * Math.PI * f * w) / SR;
-    pt += (2 * Math.PI * f * 14 * w) / SR;
-    const tine = Math.sin(pt) * 0.5 * Math.exp(-t / 0.012);
-    pc += (2 * Math.PI * f * w) / SR;
-    const a = Math.min(1, t / 0.004) * Math.exp(-t / 2.2) * (t > dur ? Math.exp(-(t - dur) / 0.18) : 1);
-    out[i] = (Math.sin(pc + index * Math.sin(pm)) + tine) * a * vel * (1 + 0.12 * Math.sin(2 * Math.PI * 4.6 * t));
-  }
-  return out;
-}
-
-export function chord(notes: number[], dur: number, vel = 1, t0 = 0, seed = 1): Mono {
-  const r = rng(seed);
-  // A slight roll, as a hand would play it.
-  return mix(...notes.map((n, k) => [shift(keys(n, dur, vel * (0.85 + 0.15 * r()), t0), 0.012 * k + r() * 0.006), 0.22] as [Mono, number]));
-}
-
-function shift(x: Mono, sec: number): Mono {
-  const d = Math.round(sec * SR);
-  const out = new Float32Array(x.length + d);
-  out.set(x, d);
-  return out;
-}
-
-export function kick(): Mono {
-  const body = env(sine(0.5, (t) => 48 + 95 * Math.exp(-t / 0.03)), hit(0.001, 0.16));
-  const knock = env(biquad(noise(0.02, 11), "bp", 1500, 1), hit(0.0003, 0.003));
-  return saturate(mix([body, 1], [knock, 0.25]), 1.8);
-}
-
-export function snare(seed: number): Mono {
-  const tone = env(sine(0.2, (t) => 185 + 40 * Math.exp(-t / 0.01)), hit(0.001, 0.05));
-  const rattle = env(biquad(biquad(noise(0.3, seed), "bp", 1900, 0.7), "lp", 5000), hit(0.001, 0.09));
-  return mix([tone, 0.5], [rattle, 0.9]);
-}
-
-export function hat(seed: number, open = false): Mono {
-  return env(biquad(noise(open ? 0.25 : 0.06, seed), "hp", 7000), hit(0.0005, open ? 0.06 : 0.014));
-}
-
-export function bass(note: number, dur: number): Mono {
-  const f = midi(note);
-  const b = env(sine(dur + 0.2, (t) => f * wow(t)), (t) => Math.min(1, t / 0.008) * Math.exp(-t / 1.4) * (t > dur ? Math.exp(-(t - dur) / 0.05) : 1));
-  return saturate(b, 1.6);
-}
-
-/** Vinyl: a low hiss and sparse crackles. A little goes a long way. */
-export function vinyl(sec: number, seed = 21): Mono {
-  const r = rng(seed);
-  const hiss = gain(biquad(biquad(noise(sec, seed), "hp", 900), "lp", 6000), 0.012);
-  for (let i = 0; i < hiss.length; i++) {
-    if (r() < 7 / SR) {
-      const amp = 0.05 + r() * 0.18;
-      const w = 4 + Math.floor(r() * 30);
-      for (let k = 0; k < w && i + k < hiss.length; k++) hiss[i + k]! += amp * (r() * 2 - 1) * Math.exp(-k / 6);
+  notes.forEach((note, v) => {
+    for (const cents of [-7, 0, 6]) {
+      const f = midi(note) * Math.pow(2, cents / 1200);
+      let ph = (v * 1.7 + cents) % (2 * Math.PI);
+      for (let i = 0; i < n; i++) {
+        let x = 0;
+        for (let h = 1; h <= 10 && f * h < 9000; h++) x += Math.sin(ph * h) / h;
+        out[i]! += x;
+        ph += (2 * Math.PI * f) / SR;
+      }
     }
-  }
-  return hiss;
+  });
+  const shaped = biquad(biquad(out, "lp", (t) => 900 + 1300 * Math.min(1, t / attack), 0.7), "hp", 120);
+  // A smooth swell in, a hold, and a long fade out.
+  return env(shaped, (t) => (t < attack ? Math.sin(((t / attack) * Math.PI) / 2) ** 2 : t < dur ? 1 : Math.cos((((t - dur) / release) * Math.PI) / 2) ** 2) * (0.06 / notes.length));
 }
 
+/** A quick upward roll of "twice" notes: the sting's bright top. */
+export function roll(notes: number[], gap = 0.035, dur = 1.1): Mono {
+  const parts = notes.map((n, k) => {
+    const x = plink(n, dur);
+    const d = Math.round(k * gap * SR);
+    const y = new Float32Array(x.length + d);
+    y.set(x, d);
+    return [y, 0.5 * (0.85 + 0.15 * (k / notes.length))] as [Mono, number];
+  });
+  return mix(...parts);
+}

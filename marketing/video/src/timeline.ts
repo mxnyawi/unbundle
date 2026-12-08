@@ -28,8 +28,9 @@ export const B = {
 export const GLIDE = 0.65;
 /** The glide's curve: a soft ease-in-out, so its fastest frames don't jump at 30 fps. */
 export const GLIDE_CURVE = [0.45, 0, 0.25, 1] as const;
-/** Frames after a double's start that its thread begins to draw: as the camera arrives, not before. */
-export const THREAD_DELAY = 9;
+/** Frames after a double's start that its thread begins to draw, and how many frames it takes. */
+export const THREAD_DELAY = 7;
+export const THREAD_DRAW = 12;
 
 /** Deterministic noise in [0, 1). */
 export const rnd = (i: number, k: number) => {

@@ -6,9 +6,9 @@ import path from "node:path";
 import fs from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 
-/** The second-pass loudnorm filter for a file: measure it, then apply a linear gain to -14 LUFS, -1.5 dBTP. */
+/** The second-pass loudnorm filter for a file: measure it, then apply a linear gain to -14 LUFS, -2 dBTP. */
 function loudnorm(file) {
-  const target = "I=-14:TP=-1.5:LRA=11";
+  const target = "I=-14:TP=-2:LRA=11";
   const err = spawnSync("ffmpeg", ["-hide_banner", "-i", file, "-af", `loudnorm=${target}:print_format=json`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
   const m = JSON.parse(err.slice(err.lastIndexOf("{"), err.lastIndexOf("}") + 1));
   return `loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000`;
@@ -50,7 +50,7 @@ for (const id of ids.length ? ids : all) {
       onProgress: ({ progress }) => process.stdout.write(`\r${id} ${Math.round(progress * 100)}%`),
     });
     // The soundtrack, where a video has one: built from the same timeline,
-    // then set to -14 LUFS with true peaks at or below -1.5 dBTP (headroom for AAC) (two-pass, linear,
+    // then set to -14 LUFS with true peaks at or below -2 dBTP (headroom for AAC) (two-pass, linear,
     // so the mix's own balance is kept). Otherwise a silent track.
     let audio = ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"];
     let level = [];

@@ -100,17 +100,6 @@ export function biquad(x: Mono, shape: Shape, f: number | ((t: number) => number
   return out;
 }
 
-/**
- * Run a filter as if the track were a loop: process it twice end to end and
- * keep the second pass, so the filter's state at 0 s is its state at the end.
- */
-export function circular(x: Mono, fn: (x: Mono) => Mono): Mono {
-  const twice = new Float32Array(x.length * 2);
-  twice.set(x);
-  twice.set(x, x.length);
-  return fn(twice).slice(x.length);
-}
-
 /** Solve a CSS cubic-bezier easing at progress p in [0, 1]. */
 export function bezier(x1: number, y1: number, x2: number, y2: number) {
   const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;

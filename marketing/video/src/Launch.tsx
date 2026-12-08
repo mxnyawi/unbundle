@@ -10,7 +10,7 @@ import { C, EASE_IN_OUT, EASE_OUT, FONT, POP, SNAP } from "./theme";
 import { LoopBack, Money, Pill, Stage, Tag, Tick, Words, useIn, useT } from "./parts";
 import { NETFLIX_PLANS, PLAN_NAMES, columns, includes, proof } from "./data";
 import { PLAN_PRICES, SCENARIOS, pounds } from "./facts";
-import { B, CAPTIONS, GLIDE, GLIDE_CURVE, LAUNCH_SECONDS, LOOP, THINGS, THREAD_DELAY, TYPED, rnd, typingTimes, type Thing } from "./timeline";
+import { B, CAPTIONS, GLIDE, GLIDE_CURVE, LAUNCH_SECONDS, LOOP, THINGS, THREAD_DELAY, THREAD_DRAW, TYPED, rnd, typingTimes, type Thing } from "./timeline";
 
 export { LAUNCH_SECONDS };
 
@@ -239,14 +239,14 @@ function Thread({ points, at, f, opacity, z }: { points: number[][]; at: number;
     d += ` Q${mx - ox} ${my - oy} ${x1 - ox} ${y1 - oy}`;
     len += l * 1.1;
   }
-  const t = interpolate(f, [at, at + 16], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const t = interpolate(f, [at, at + THREAD_DRAW], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   // Keep the line the same thickness on screen however far the camera is in.
   const w = 7 / z;
   return (
     <svg width={W} height={H} style={{ position: "absolute", left: ox, top: oy, overflow: "visible", opacity }}>
       <path d={d} fill="none" stroke={C.twice} strokeWidth={w} strokeLinecap="round" strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - t)} />
       {points.map(([x, y], k) => {
-        const dot = interpolate(f, [at + (k * 16) / (points.length - 1) - 2, at + (k * 16) / (points.length - 1) + 4], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        const dot = interpolate(f, [at + (k * THREAD_DRAW) / (points.length - 1) - 2, at + (k * THREAD_DRAW) / (points.length - 1) + 4], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
         return <circle key={k} cx={x! - ox} cy={y! - oy} r={(14 / z) * dot} fill={C.twice} />;
       })}
     </svg>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dependentsOf, indexCatalogue, pickKey, reach, type Selection } from "../../src/lib/reach";
-import { fixture } from "./fixture";
+import { Catalogue } from "../../data/schema";
+import { fixture, fixtureInput } from "./fixture";
 
 const ix = indexCatalogue(fixture);
 const TODAY = "2026-12-08";
@@ -140,5 +141,43 @@ describe("reach", () => {
     expect(r.nodes.get("netflix")!.overlap).toBe(true);
     expect(r.saving).toBe(599);
     expect(r.nodes.get("apple-music")!.count).toBe(0);
+  });
+
+  describe("new-customer offers", () => {
+    // Uber One's Disney+ offer: annual, paid to Uber, and new to Disney+.
+    const offer = indexCatalogue(
+      Catalogue.parse({
+        ...fixtureInput,
+        edges: fixtureInput.edges.map((e) =>
+          e.from === "uber-one" && e.to === "disney-plus" ? { ...e, condition: ["annualBilling", "newCustomer"] } : e,
+        ),
+      }),
+    );
+    const edge = (sel: Selection) =>
+      reach(offer, sel, TODAY).edges.find((e) => e.edge.from === "uber-one" && e.edge.to === "disney-plus")!;
+
+    it("shows the offer but never counts it for someone not marked new", () => {
+      const r = edge({ paid: ["uber-one"], annual: ["uber-one"] });
+      expect(r.state).toBe("trial");
+      expect(r.reason).toBe("New customers only");
+    });
+
+    it("counts it once the person says it would be new to them", () => {
+      expect(edge({ paid: ["uber-one"], annual: ["uber-one"], newTo: ["disney-plus"] }).state).toBe("active");
+    });
+
+    it("still needs every other condition", () => {
+      const monthly = edge({ paid: ["uber-one"], annual: [], newTo: ["disney-plus"] });
+      expect(monthly.state).toBe("blocked");
+      expect(monthly.reason).toBe("Uber One annual plan only");
+      // Through Monzo, Uber One is not paid to Uber, so the offer does not apply.
+      expect(edge({ paid: ["monzo-perks"], annual: [], newTo: ["disney-plus"] }).state).toBe("blocked");
+    });
+
+    it("never treats something you pay for as new to you", () => {
+      const r = reach(offer, { paid: ["uber-one", "disney-plus"], annual: ["uber-one"], newTo: ["disney-plus"] }, TODAY);
+      expect(r.edges.find((e) => e.edge.from === "uber-one" && e.edge.to === "disney-plus")!.state).toBe("trial");
+      expect(r.nodes.get("disney-plus")!.overlap).toBe(false);
+    });
   });
 });

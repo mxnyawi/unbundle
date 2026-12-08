@@ -46,7 +46,8 @@ test("Uber One received through a bank does not unlock its Disney+ offer", async
   await plan(page, "Monzo Perks").click();
   await details(page, "Disney+").click();
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByText("New customers only").first()).toBeVisible();
+  // The offer needs yearly Uber One paid to Uber, and Monzo's is neither.
+  await expect(sheet.getByText(/Uber One annual plan only/).first()).toBeVisible();
   await expect(sheet.getByText("You don't have this yet.")).toBeVisible();
 });
 
@@ -179,6 +180,29 @@ test("the cheapest mix covers what you want", async ({ page }) => {
   // A wish comes off with one tap.
   await sheet.getByRole("button", { name: /^Disney\+.*remove/ }).click();
   await expect(sheet.locator(".combo").first()).not.toContainText("Disney+");
+});
+
+test("a new-customer offer counts once you say it applies", async ({ page }) => {
+  // Someone on yearly Uber One, paid to Uber, who wants Disney+.
+  await page.evaluate(() => {
+    const wire = { v: 1, p: ["uber-one"], a: ["uber-one"] };
+    localStorage.setItem("unbundle:v1", btoa(JSON.stringify(wire)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+    localStorage.setItem("unbundle:wish:v1", JSON.stringify({ wishes: ["disney-plus"], exclude: [], useOwned: true }));
+  });
+  await page.goto("/check");
+  await page.getByRole("button", { name: "Find the cheapest mix" }).click();
+  const sheet = page.getByRole("dialog");
+  const first = sheet.locator(".combo").first();
+  // Not counted yet: Disney+ costs money, and the card says why it could be free.
+  await expect(first.locator(".combo-price")).not.toHaveText("£0.00");
+  await expect(first).toContainText("could be free with Uber One");
+  await sheet.getByRole("checkbox", { name: "I don’t have Disney+ right now" }).check();
+  await expect(first.locator(".combo-price")).toHaveText("£0.00");
+  await expect(first).toContainText("Disney+ (Standard)");
+  await expect(first).not.toContainText("could be free");
+  // Monthly Uber One does not qualify.
+  await sheet.getByRole("checkbox", { name: "My Uber One is billed yearly" }).uncheck();
+  await expect(sheet.locator(".combo").first().locator(".combo-price")).not.toHaveText("£0.00");
 });
 
 test("a shared link restores the sender's selection", async ({ page }) => {

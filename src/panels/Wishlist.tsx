@@ -1,14 +1,16 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { ProviderKind } from "../../data/schema";
-import { bestCombos, kindOf, MAX_WISHES, type Combo, type Purchase } from "../lib/best";
+import type { Edge } from "../../data/schema";
+import { bestCombos, kindOf, MAX_WISHES, newCustomerOffers, type Combo, type Purchase } from "../lib/best";
 import { catalogue, ix } from "../lib/catalogue";
 import { formatPence } from "../lib/money";
-import { nameOf, type Selection } from "../lib/reach";
+import { conditionsOf, nameOf, type Selection } from "../lib/reach";
 import { CloseButton } from "./Sheet";
 
 interface Props {
   selection: Selection;
   today: string;
+  onToggleAnnual: (id: string) => void;
   onClose: () => void;
 }
 
@@ -58,10 +60,12 @@ interface Saved {
   wishes: string[];
   exclude: ProviderKind[];
   useOwned: boolean;
+  /** Wishes the person has no plan for now, so new-customer offers count. */
+  newTo: string[];
 }
 
 function load(): Saved {
-  const fallback: Saved = { wishes: [], exclude: [], useOwned: true };
+  const fallback: Saved = { wishes: [], exclude: [], useOwned: true, newTo: [] };
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Saved> | null;
     if (!raw) return fallback;
@@ -72,6 +76,7 @@ function load(): Saved {
         ? raw.exclude.filter((k): k is ProviderKind => SWITCHABLE.some((s) => s.kind === k))
         : [],
       useOwned: raw.useOwned !== false,
+      newTo: Array.isArray(raw.newTo) ? raw.newTo.filter(known) : [],
     };
   } catch {
     return fallback;
@@ -79,9 +84,9 @@ function load(): Saved {
 }
 
 /** A wish list, and the cheapest plans that cover all of it. */
-export function Wishlist({ selection, today, onClose }: Props) {
+export function Wishlist({ selection, today, onToggleAnnual, onClose }: Props) {
   const [saved, setSaved] = useState(load);
-  const { wishes, exclude, useOwned } = saved;
+  const { wishes, exclude, useOwned, newTo } = saved;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -103,10 +108,17 @@ export function Wishlist({ selection, today, onClose }: Props) {
         owned,
         ownedAnnual: selection.annual,
         age18to24: selection.age18to24 === true,
+        newTo,
         exclude,
         limit: 3,
       }),
-    [wishes, today, owned, selection.annual, selection.age18to24, exclude],
+    [wishes, today, owned, selection.annual, selection.age18to24, newTo, exclude],
+  );
+  const offers = useMemo(() => newCustomerOffers(ix, wishes, owned, today), [wishes, owned, today]);
+  /** Wishes with a new-customer offer the person has not said applies to them. */
+  const waiting = useMemo(
+    () => new Map(offers.filter((o) => !newTo.includes(o.id)).map((o) => [o.id, o.offers.map((e) => e.from)])),
+    [offers, newTo],
   );
 
   const matches = useMemo(() => {
@@ -127,6 +139,8 @@ export function Wishlist({ selection, today, onClose }: Props) {
     input.current?.focus();
   };
   const remove = (id: string) => setSaved((s) => ({ ...s, wishes: s.wishes.filter((w) => w !== id) }));
+  const toggleNew = (id: string) =>
+    setSaved((s) => ({ ...s, newTo: s.newTo.includes(id) ? s.newTo.filter((x) => x !== id) : [...s.newTo, id] }));
   const toggleKind = (kind: ProviderKind) =>
     setSaved((s) => ({
       ...s,
@@ -266,12 +280,53 @@ export function Wishlist({ selection, today, onClose }: Props) {
         )}
       </section>
 
-      <Answer wishes={wishes} answer={answer} />
+      {offers.length > 0 && (
+        <section aria-labelledby={`${listId}-new`}>
+          <h3 className="m-h" id={`${listId}-new`}>
+            Offers for new customers
+          </h3>
+          {offers.map((o) => (
+            <div key={o.id} className="wish-offer">
+              <label className="check">
+                <input type="checkbox" checked={newTo.includes(o.id)} onChange={() => toggleNew(o.id)} />
+                I don’t have {nameOf(ix, o.id)} right now
+              </label>
+              {o.offers.map((e) => (
+                <p key={e.from} className="wish-note">
+                  {offerText(e)}
+                </p>
+              ))}
+              {o.offers
+                .filter((e) => owned.includes(e.from) && conditionsOf(e).includes("annualBilling"))
+                .map((e) => (
+                  <label key={e.from} className="check">
+                    <input
+                      type="checkbox"
+                      checked={selection.annual.includes(e.from)}
+                      onChange={() => onToggleAnnual(e.from)}
+                    />
+                    My {nameOf(ix, e.from)} is billed yearly
+                  </label>
+                ))}
+            </div>
+          ))}
+        </section>
+      )}
+
+      <Answer wishes={wishes} answer={answer} waiting={waiting} />
     </div>
   );
 }
 
-function Answer({ wishes, answer }: { wishes: string[]; answer: ReturnType<typeof bestCombos> }) {
+function Answer({
+  wishes,
+  answer,
+  waiting,
+}: {
+  wishes: string[];
+  answer: ReturnType<typeof bestCombos>;
+  waiting: ReadonlyMap<string, string[]>;
+}) {
   if (wishes.length === 0) {
     return <p className="m-empty">Add what you want to watch, listen to or use.</p>;
   }
@@ -288,7 +343,7 @@ function Answer({ wishes, answer }: { wishes: string[]; answer: ReturnType<typeo
       )}
       <ol className="combos">
         {answer.combos.map((c, i) => (
-          <ComboCard key={c.purchases.map((p) => p.id).join("+")} combo={c} first={i === 0} />
+          <ComboCard key={c.purchases.map((p) => p.id).join("+")} combo={c} first={i === 0} waiting={waiting} />
         ))}
       </ol>
       {answer.unpriced.length > 0 && (
@@ -308,7 +363,7 @@ function Answer({ wishes, answer }: { wishes: string[]; answer: ReturnType<typeo
   );
 }
 
-function ComboCard({ combo, first }: { combo: Combo; first: boolean }) {
+function ComboCard({ combo, first, waiting }: { combo: Combo; first: boolean; waiting: ReadonlyMap<string, string[]> }) {
   const extras = combo.extras.slice(0, 3).map((id) => nameOf(ix, id));
   const more = combo.extras.length - extras.length;
   return (
@@ -326,6 +381,14 @@ function ComboCard({ combo, first }: { combo: Combo; first: boolean }) {
             </div>
             <span className="combo-meta">{metaOf(p)}</span>
             <span className="combo-gives">Gives you {listOf(givesOf(combo, p))}</span>
+            {p.covers
+              .filter((id) => waiting.has(id))
+              .map((id) => (
+                <span key={id} className="combo-hint">
+                  {nameOf(ix, id)} could be free with {listOf(waiting.get(id)!.map((f) => nameOf(ix, f)))} if
+                  you’re new to it
+                </span>
+              ))}
           </li>
         ))}
       </ul>
@@ -336,6 +399,12 @@ function ComboCard({ combo, first }: { combo: Combo; first: boolean }) {
       )}
     </li>
   );
+}
+
+/** "Uber One gives Disney+ Standard. Free for 12 months. …" */
+function offerText(e: Edge): string {
+  const head = `${nameOf(ix, e.from)} gives ${nameOf(ix, e.to)}${e.tier ? ` ${e.tier}` : ""}.`;
+  return e.note ? `${head} ${e.note}` : head;
 }
 
 function metaOf(p: Purchase): string {

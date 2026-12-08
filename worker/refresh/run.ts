@@ -17,7 +17,7 @@ import { claimKey, claimsByUrl, claimsOf, edgeId, judge, type Claim } from "./cl
 import { fetchSourceText, type ToMarkdown } from "./fetch";
 import { openReviewIssue } from "../github";
 import { applyOverlay, finalise, retiredKeys } from "./live";
-import { emptySource, LIVE_KEY, loadState, log, STATE_KEY, type RefreshState } from "./state";
+import { basisOf, emptySource, LIVE_KEY, loadState, log, STATE_KEY, type LiveMeta, type RefreshState } from "./state";
 import { fingerprint, loose } from "./text";
 
 export const MAX_FAILURES = 3;
@@ -64,7 +64,10 @@ export async function runRefresh(env: RefreshEnv, bundled: Catalogue, now = new 
 
   // Rebuilding and validating the catalogue is most of a run's CPU time, so
   // only do it when a claim changed, or once a day for date-based retirement.
-  const dirty = state.publishedDay !== today || JSON.stringify([state.claims, state.overlay, state.added]) !== before;
+  // A deploy that changed the bundled data also needs a rebuild, the same day.
+  const basis = basisOf(bundled);
+  const rebased = state.basis !== basis;
+  const dirty = rebased || state.publishedDay !== today || JSON.stringify([state.claims, state.overlay, state.added]) !== before;
   let published = false;
   let valid = true;
   if (dirty) {
@@ -79,10 +82,11 @@ export async function runRefresh(env: RefreshEnv, bundled: Catalogue, now = new 
     if (catalogue) {
       state.publishedDay = today;
       const body = JSON.stringify(catalogue);
-      if ((await env.FRESHNESS.get(LIVE_KEY)) !== body) {
-        await env.FRESHNESS.put(LIVE_KEY, body);
+      if (rebased || (await env.FRESHNESS.get(LIVE_KEY)) !== body) {
+        await env.FRESHNESS.put(LIVE_KEY, body, { metadata: { basis } satisfies LiveMeta });
         published = true;
       }
+      state.basis = basis;
     }
   }
   await env.FRESHNESS.put(STATE_KEY, JSON.stringify(state));

@@ -180,7 +180,8 @@ export function accept(answer: Answer, ask: Ask, perkName: (id: string) => strin
     const quote = a.quote.trim();
     if (quote.length < 20 || /…|\.\.\./.test(quote) || !hasQuote(text, quote)) continue;
     if (claim.kind === "edge") {
-      const perk = perkName(claim.key.split("->")[1]!);
+      // A condition claim's key ends "#condition"; it still names the same perk.
+      const perk = perkName(claim.key.split("->")[1]!.replace(/#.*$/, ""));
       if (!perk || !namesPerk(quote, perk)) continue;
       out.push({ kind: "requote", claim, quote });
       continue;

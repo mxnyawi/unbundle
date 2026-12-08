@@ -6,7 +6,7 @@
  * without crossing lines: one card per plan you pay for, with the chains it
  * passes on nested under it, and, for each double, the routes that bring it.
  */
-import { nameOf, type EdgeResult, type Indexed, type ReachResult } from "./reach";
+import { conditionsOf, nameOf, type EdgeResult, type Indexed, type ReachResult } from "./reach";
 
 export interface Branch {
   kind: "branch";
@@ -55,7 +55,10 @@ const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight
 const OWN_PAYMENT = new Set(["paidDirect", "annualBilling"]);
 
 function conditionNote(r: EdgeResult): string | null {
-  switch (r.edge.condition) {
+  const conditions = conditionsOf(r.edge);
+  // While an offer is waiting on "new to it", that is the note that matters.
+  const c = r.state === "trial" && conditions.includes("newCustomer") ? "newCustomer" : conditions[0];
+  switch (c) {
     case "newCustomer":
       return "New customers only";
     case "age18to24":
@@ -80,7 +83,7 @@ export function noteFor(r: EdgeResult, nested: boolean): string | null {
   const parts: string[] = [];
   if (r.edge.kind === "trial" && r.edge.duration) parts.push(`Trial, ${r.edge.duration}`);
   if (r.edge.kind === "conditional") {
-    if (nested && r.edge.condition && OWN_PAYMENT.has(r.edge.condition)) parts.push(`Not through this plan`);
+    if (nested && conditionsOf(r.edge).some((c) => OWN_PAYMENT.has(c))) parts.push(`Not through this plan`);
     else parts.push(r.state === "blocked" && r.reason ? r.reason : (conditionNote(r) ?? "Conditions apply"));
   }
   if (r.edge.tier) parts.push(r.edge.tier);
@@ -95,7 +98,7 @@ function itemsFrom(ix: Indexed, result: ReachResult, id: string, depth: number, 
     const nested = depth > 0;
     // A pay-yourself condition met on the membership's own card does not
     // hold for the copy of it that arrives free through another plan.
-    const ownPaymentOnly = nested && r.edge.condition !== undefined && OWN_PAYMENT.has(r.edge.condition);
+    const ownPaymentOnly = nested && conditionsOf(r.edge).some((c) => OWN_PAYMENT.has(c));
     const applies = (r.state === "active" || r.state === "option" || r.state === "trial") && !ownPaymentOnly;
     const to = r.edge.to;
     const children =

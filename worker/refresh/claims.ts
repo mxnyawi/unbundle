@@ -27,6 +27,11 @@ export function edgeId(from: string, to: string): string {
   return `${from}->${to}`;
 }
 
+/** The id of the claim for an edge's conditionQuote. */
+export function conditionId(from: string, to: string): string {
+  return `${edgeId(from, to)}#condition`;
+}
+
 export function claimsOf(c: Catalogue): Claim[] {
   const perkName = new Map(c.perks.map((p) => [p.id, p.name]));
   const planName = new Map(c.plans.map((p) => [p.id, p.name]));
@@ -64,6 +69,16 @@ export function claimsOf(c: Catalogue): Claim[] {
       pence: null,
       label: `${from} ${how} ${to}${e.tier ? ` (${e.tier})` : ""}`,
     });
+    if (e.conditionQuote) {
+      out.push({
+        key: claimKey("edge", conditionId(e.from, e.to)),
+        kind: "edge",
+        url: e.sourceUrl,
+        quote: e.conditionQuote,
+        pence: null,
+        label: `Who qualifies when ${from} includes ${to}`,
+      });
+    }
   }
   return out;
 }

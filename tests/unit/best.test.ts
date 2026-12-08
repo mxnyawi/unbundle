@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Catalogue } from "../../data/schema";
-import { bestCombos } from "../../src/lib/best";
+import { bestCombos, newCustomerOffers } from "../../src/lib/best";
 import { indexCatalogue, pickKey } from "../../src/lib/reach";
 import { fixture, fixtureInput } from "./fixture";
 
@@ -91,5 +91,39 @@ describe("bestCombos", () => {
     expect(r.combos.flatMap(ids)).not.toContain("club-lloyds");
     const owned = best(["netflix", "disney-plus"], { exclude: ["tv"], owned: ["sky-ultimate-tv"] });
     expect(ids(owned.combos[0]!)).toEqual(["sky-ultimate-tv"]);
+  });
+
+  describe("new-customer offers", () => {
+    const offerIx = indexCatalogue(
+      Catalogue.parse({
+        ...fixtureInput,
+        edges: fixtureInput.edges.map((e) =>
+          e.from === "uber-one" && e.to === "disney-plus" ? { ...e, condition: ["annualBilling", "newCustomer"] } : e,
+        ),
+      }),
+    );
+    const owned = { owned: ["uber-one"], ownedAnnual: ["uber-one"], today, limit: 5 };
+
+    it("does not count the offer unless Disney+ would be new to you", () => {
+      const r = bestCombos(offerIx, ["disney-plus"], owned);
+      expect(r.combos[0]!.purchases.map((p) => p.id)).not.toEqual(["uber-one"]);
+      expect(r.combos[0]!.monthly).toBeGreaterThan(0);
+    });
+
+    it("counts it when you say so and already pay for Uber One yearly", () => {
+      const r = bestCombos(offerIx, ["disney-plus"], { ...owned, newTo: ["disney-plus"] });
+      expect(r.combos[0]!.monthly).toBe(0);
+      expect(r.combos[0]!.sources).toEqual([{ id: "disney-plus", from: "uber-one" }]);
+    });
+
+    it("needs the yearly plan: monthly Uber One does not count", () => {
+      const r = bestCombos(offerIx, ["disney-plus"], { owned: ["uber-one"], ownedAnnual: [], newTo: ["disney-plus"], today, limit: 5 });
+      expect(r.combos[0]!.monthly).toBeGreaterThan(0);
+    });
+
+    it("lists the wishes a new-customer offer could cover, not ones you pay for", () => {
+      expect(newCustomerOffers(offerIx, ["netflix", "disney-plus"], [], today).map((o) => o.id)).toEqual(["disney-plus"]);
+      expect(newCustomerOffers(offerIx, ["disney-plus"], ["disney-plus"], today)).toEqual([]);
+    });
   });
 });

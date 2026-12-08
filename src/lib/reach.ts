@@ -5,7 +5,7 @@
  * whatever this returns. Every rule in the PRD's "Rules the graph follows"
  * lives here and is covered by tests/unit/reach.test.ts.
  */
-import type { Catalogue, Edge, Plan, Perk } from "../../data/schema";
+import type { Catalogue, Condition, Edge, Plan, Perk } from "../../data/schema";
 
 export interface Selection {
   /** Ids (plans, memberships or perks) the person pays for themselves. */
@@ -14,6 +14,11 @@ export interface Selection {
   annual: readonly string[];
   /** The person is aged 18 to 24. */
   age18to24?: boolean;
+  /**
+   * Things the person has no plan for now and could join as a new customer.
+   * A new-customer offer counts only for these; anything else is shown, not counted.
+   */
+  newTo?: readonly string[];
   /**
    * The options chosen in "pick one" groups, keyed by `pickKey(edge)`. A group
    * listed here offers only its chosen options; the rest are blocked. A group
@@ -27,13 +32,19 @@ export function pickKey(edge: Pick<Edge, "from" | "group">): string {
   return `${edge.from}#${edge.group ?? ""}`;
 }
 
+/** An edge's conditions as a list, empty when it has none. */
+export function conditionsOf(edge: Pick<Edge, "condition">): Condition[] {
+  if (!edge.condition) return [];
+  return Array.isArray(edge.condition) ? edge.condition : [edge.condition];
+}
+
 export const EMPTY_SELECTION: Selection = { paid: [], annual: [] };
 
 /**
  * off      the parent plan is not active
  * active   on, and counts towards overlaps and saving
  * option   one of a "pick one" group: lit, counts, but only one per group applies
- * trial    time-limited or new-customers-only: shown, never counted
+ * trial    time-limited, or new customers only and not marked new: shown, never counted
  * blocked  the parent is active but the condition is not met (e.g. annual plan only)
  */
 export type EdgeState = "off" | "active" | "option" | "trial" | "blocked";
@@ -132,6 +143,8 @@ export function isLive(edge: Edge, today: string): boolean {
 export function reach(ix: Indexed, selection: Selection, today: string): ReachResult {
   const paid = new Set(selection.paid.filter((id) => ix.plans.has(id) || ix.perks.has(id)));
   const annual = new Set(selection.annual.filter((id) => paid.has(id)));
+  // You cannot be new to something you already pay for.
+  const newTo = new Set((selection.newTo ?? []).filter((id) => !paid.has(id)));
   const edges = ix.catalogue.edges;
   const live = edges.map((e) => isLive(e, today));
 
@@ -147,7 +160,7 @@ export function reach(ix: Indexed, selection: Selection, today: string): ReachRe
     changed = false;
     edges.forEach((edge, i) => {
       if (!live[i] || !on.has(edge.from)) return;
-      const [state, reason] = edgeState(ix, edge, paid, annual, selection.age18to24 === true, selection.picks);
+      const [state, reason] = edgeState(ix, edge, paid, annual, newTo, selection.age18to24 === true, selection.picks);
       if (states[i] !== state) {
         states[i] = state;
         reasons[i] = reason;
@@ -237,10 +250,10 @@ function edgeState(
   edge: Edge,
   paid: ReadonlySet<string>,
   annual: ReadonlySet<string>,
+  newTo: ReadonlySet<string>,
   age18to24: boolean,
   picks: Selection["picks"],
 ): [EdgeState, string | undefined] {
-  const parent = nameOf(ix, edge.from);
   switch (edge.kind) {
     case "included":
       return ["active", undefined];
@@ -251,23 +264,44 @@ function edgeState(
     }
     case "trial":
       return ["trial", edge.duration ? `Free for ${edge.duration}` : "Free trial"];
-    case "conditional":
-      switch (edge.condition) {
-        case "paidDirect":
-          return paid.has(edge.from)
-            ? ["active", undefined]
-            : ["blocked", `Only if you pay for ${parent} yourself`];
-        case "annualBilling":
-          return paid.has(edge.from) && annual.has(edge.from)
-            ? ["active", undefined]
-            : ["blocked", `${parent} annual plan only`];
-        case "age18to24":
-          return age18to24 ? ["active", undefined] : ["blocked", "Ages 18 to 24 only"];
-        case "newCustomer":
-          return ["trial", "New customers only"];
-        default:
-          return ["blocked", "Condition not met"];
+    case "conditional": {
+      const conditions = conditionsOf(edge);
+      if (conditions.length === 0) return ["blocked", "Condition not met"];
+      // A hard condition that fails blocks the edge; a new-customer offer the
+      // person has not claimed is still worth showing, so it reads as a trial.
+      let notNew = false;
+      for (const c of conditions) {
+        if (c === "newCustomer") {
+          if (!newTo.has(edge.to)) notNew = true;
+          continue;
+        }
+        const failed = unmet(ix, c, edge, paid, annual, age18to24);
+        if (failed) return ["blocked", failed];
       }
+      return notNew ? ["trial", "New customers only"] : ["active", undefined];
+    }
+  }
+}
+
+/** Why a condition other than newCustomer fails, or null when it holds. */
+function unmet(
+  ix: Indexed,
+  condition: Condition,
+  edge: Edge,
+  paid: ReadonlySet<string>,
+  annual: ReadonlySet<string>,
+  age18to24: boolean,
+): string | null {
+  const parent = nameOf(ix, edge.from);
+  switch (condition) {
+    case "paidDirect":
+      return paid.has(edge.from) ? null : `Only if you pay for ${parent} yourself`;
+    case "annualBilling":
+      return paid.has(edge.from) && annual.has(edge.from) ? null : `${parent} annual plan only`;
+    case "age18to24":
+      return age18to24 ? null : "Ages 18 to 24 only";
+    default:
+      return "Condition not met";
   }
 }
 
@@ -322,6 +356,6 @@ export function dependentsOf(result: ReachResult, ix: Indexed, id: string): Edge
       (r) =>
         r.state === "active" &&
         r.edge.kind === "conditional" &&
-        (r.edge.condition === "paidDirect" || r.edge.condition === "annualBilling"),
+        conditionsOf(r.edge).some((c) => c === "paidDirect" || c === "annualBilling"),
     );
 }

@@ -127,19 +127,17 @@ refresh job on a cron. Everything fits in the Workers Free plan.
 
 Every push to `main` then ships.
 
-Other branches and pull requests get a Worker Preview. In Settings → Builds,
-on the Previews Base tab, set the Build command to `npm run build` and the
-Preview command to `npm run build && npx wrangler preview`. A retried build
-keeps the settings it first ran with, so push a commit to try new ones. Like the
-deploy, it needs the build first: the build writes the asset folder into
-the Worker config. A preview takes only what `previews` in `wrangler.jsonc`
-gives it: its own `METRICS` namespace, and no KV store. So it shows that
-branch's bundled catalogue and never touches production data. Cron triggers
-never run in previews, so the refresh job stays production-only. If a
-preview build fails with "The `assets` property in your configuration is
-missing the required `directory` property", it ran `npx wrangler preview`
-without building first. Check that the build log says `Executing user deploy
-command: npm run build && npx wrangler preview`.
+Builds for preview branches are off (Settings → Builds → Previews Base).
+GitHub's checks already test every pull request. To turn previews on, the
+preview build must run `npm run build` before `npx wrangler preview`,
+because the build writes the asset folder into the Worker config. Without
+the build, Wrangler stops with "The `assets` property in your configuration
+is missing the required `directory` property". The Previews Base tab's
+Build and Preview commands did not do this in December 2026, so check the
+build log first. `wrangler.jsonc` already has the `previews` block. It gives
+each preview its own `METRICS` namespace and no KV store, so a preview shows
+its branch's bundled catalogue and never touches production data. Cron
+triggers never run in previews.
 
 ### How the site stays current
 

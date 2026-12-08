@@ -5,13 +5,13 @@
 //   to → the address types itself, echoing the opening. Every beat has its own
 //   length and its own look; the pace builds to the freeze, then releases.
 import type { CSSProperties } from "react";
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, EASE_IN_OUT, EASE_OUT, POP, SNAP } from "./theme";
 import { LoopBack, Money, Pill, Stage, Tag, Tick, Words, useIn, useT } from "./parts";
 import { NETFLIX_PLANS, PLAN_NAMES, columns, includes, proof } from "./data";
 import { PLAN_PRICES, PRICES, SCENARIOS, pounds } from "./facts";
 
-export const LAUNCH_SECONDS = 19.6;
+export const LAUNCH_SECONDS = 20;
 const LOOP = 0.4;
 const EASE_DRAWER = Easing.bezier(0.32, 0.72, 0, 1);
 
@@ -20,18 +20,20 @@ const EASE_DRAWER = Easing.bezier(0.32, 0.72, 0, 1);
 const B = {
   zoom: 2.2, // a snap pull-back
   chaos: 2.8, // fully pulled back; the camera creeps in as the mess grows
-  netflix: 4.1, // three punch-ins, each shorter than the last
-  disney: 5.0,
-  uber: 5.7,
-  stop: 6.25, // everything freezes: the held breath
-  sweep: 6.7, // unbundle sweeps across
-  tagline: 7.45,
-  organise: 8.9,
-  understand: 10.35,
-  filter: 12.45,
-  impact: 14.35, // what the doubles add up to: the longest still hold
-  end: 16.5,
+  netflix: 3.9, // the camera glides double to double, each stop shorter than the last
+  disney: 4.95,
+  uber: 5.85,
+  stop: 6.7, // everything freezes: the held breath
+  sweep: 7.15, // unbundle sweeps across
+  tagline: 7.9,
+  organise: 9.35,
+  understand: 10.8,
+  filter: 12.9,
+  impact: 14.8, // what the doubles add up to: the longest still hold
+  end: 16.95,
 };
+/** How long the camera takes to travel to the next double. */
+const GLIDE = 0.5;
 
 /** Deterministic noise in [0, 1). */
 const rnd = (i: number, k: number) => {
@@ -167,87 +169,159 @@ const CAPTIONS: { at: number; until: number; tag: Double; text: string; hl: stri
   { at: B.uber, until: B.stop, tag: "uber", text: "Uber One, twice", hl: "twice" },
 ];
 
+/** How lit one caption's copies are at frame f: eases in at its start, out at its end. */
+function envelope(f: number, at: number, until: number, last: boolean) {
+  const up = interpolate(f, [at, at + 8], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const down = last ? 0 : interpolate(f, [until - 6, until], [0, 1], { easing: EASE_IN_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return up * (1 - down);
+}
+
+// The cards' half sizes in world units, for framing a double in the camera.
+const HALF = { w: 400, h: 170 };
+
+/** The camera that frames one double: every copy in view, above the caption. */
+function frameOf(things: Thing[]) {
+  // 1.07: the furthest the parallax can push a card out by the end of the mess.
+  const xs = things.flatMap((t) => [t.x * 1.07 - HALF.w, t.x * 1.07 + HALF.w]);
+  const ys = things.flatMap((t) => [t.y * 1.07 - HALF.h, t.y * 1.07 + HALF.h]);
+  const w = Math.max(...xs) - Math.min(...xs);
+  const h = Math.max(...ys) - Math.min(...ys);
+  const z = Math.min(0.64, (1920 - 260) / w, (820 - 140) / h);
+  const cx = (Math.max(...xs) + Math.min(...xs)) / 2;
+  // Centre the copies in the band above the caption (screen y 100–820, so 460).
+  const cy = (Math.max(...ys) + Math.min(...ys)) / 2 + (540 - 460) / z;
+  return { z, cx, cy };
+}
+
 function Mess() {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = (x: number) => Math.round(x * fps);
   // Time stops at B.stop: the held breath before the sweep.
-  const f = Math.min(frame, s(B.stop));
+  const f = Math.min(frame, s(B.stop) - 1);
 
-  // The camera: a snap pull back (fast out, soft landing), then a slow creep in
-  // that tightens the frame as the mess grows. Each double gets a hard punch-in.
+  // The camera: a snap pull back (fast out, soft landing) and a slow creep in.
+  // Then it glides from double to double, one continuous move, never a cut.
   const pull = interpolate(f, [s(B.zoom), s(B.chaos)], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const creep = interpolate(f, [s(B.chaos), s(B.stop)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const cap = CAPTIONS.find((c) => f >= s(c.at) && f < s(c.until));
-  const punch = cap ? 1 + 0.07 * (CAPTIONS.indexOf(cap) + 1) : 1;
-  const z = (1 + (0.5 - 1) * pull) * (1 + 0.08 * creep) * punch;
-  const rot = -1.4 * creep;
-  const cy = 30 * creep;
+  const pre = interpolate(f, [s(B.chaos), s(B.netflix)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  let cam = { z: (1 + (0.5 - 1) * pull) * (1 + 0.06 * pre), cx: 0, cy: 0 };
+  for (const c of CAPTIONS) {
+    const g = frameOf(THINGS.filter((t) => t.tags?.[c.tag]));
+    const k = interpolate(f, [s(c.at), s(c.at + GLIDE)], [0, 1], { easing: EASE_IN_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    // Zoom moves in log space, so in and out feel the same speed.
+    cam = { z: Math.exp(Math.log(cam.z) + (Math.log(g.z) - Math.log(cam.z)) * k), cx: cam.cx + (g.cx - cam.cx) * k, cy: cam.cy + (g.cy - cam.cy) * k };
+  }
+  const rot = -1.2 * creep;
 
-  // Each thing keeps its own index, so its tilt and bob never change as others arrive.
+  const env = CAPTIONS.map((c, k) => envelope(f, s(c.at), s(c.until), k === CAPTIONS.length - 1));
+  const dim = interpolate(f, [s(B.netflix), s(B.netflix) + 8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const shown = THINGS.map((t, i) => ({ t, i })).filter(({ t }) => f >= s(t.at) - 12);
-  const lit = cap ? shown.filter(({ t }) => t.tags?.[cap.tag]).map(({ t }) => t) : [];
+  const litOf = (t: Thing) => {
+    let best = { L: 0, note: undefined as string | undefined };
+    CAPTIONS.forEach((c, k) => {
+      if (t.tags?.[c.tag] && env[k]! > best.L) best = { L: env[k]!, note: t.tags[c.tag] };
+    });
+    return best;
+  };
+  const cards = shown.map(({ t, i }) => ({ t, i, ...litOf(t) }));
+  const card = ({ t, i, L, note }: (typeof cards)[number]) => <ThingCard key={t.title} t={t} i={i} f={f} creep={creep} L={L} note={note} dim={dim} />;
 
-  // The question stays where it was typed, the one still thing in the middle.
   const question = "What are you paying for twice?";
 
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 960, top: 540, transform: `rotate(${rot}deg) scale(${z}) translate(0px, ${-cy}px)` }}>
-        {/* The picked-out copies are drawn last, so nothing lands on top of them. */}
-        {shown
-          .map(({ t, i }) => ({ t, i, on: !!(cap && t.tags?.[cap.tag]) }))
-          .sort((a, b) => Number(a.on) - Number(b.on))
-          .map(({ t, i }) => (
-            <ThingCard key={t.title} t={t} i={i} f={f} creep={creep} lit={cap ? t.tags?.[cap.tag] : undefined} dim={!!cap && !t.tags?.[cap.tag]} />
-          ))}
-        {cap && <Thread key={cap.tag} points={lit.map((t) => [t.x, t.y])} at={s(cap.at)} f={f} />}
-        <div style={{ position: "absolute", left: 0, top: 0, transform: "translate(-50%, -50%)" }}>
+      <div style={{ position: "absolute", left: 960, top: 540, transform: `rotate(${rot}deg) scale(${cam.z}) translate(${-cam.cx}px, ${-cam.cy}px)` }}>
+        {cards.filter((c) => c.L === 0).map(card)}
+        <div style={{ position: "absolute", left: 0, top: 0, transform: "translate(-50%, -50%)", opacity: 1 - 0.55 * dim }}>
           <div style={{ padding: "0.2em 0.35em", borderRadius: 28, background: pull > 0 ? `rgb(243 241 251 / ${pull * 92}%)` : "transparent" }}>
             <Typed text={question} start={0} pre={12} highlight={{ word: "twice?", color: C.twice }} style={{ fontSize: 118, fontWeight: 850, letterSpacing: "-0.04em" }} />
           </div>
         </div>
+        {/* The threads sit under the lit cards, so they run into them rather than across them. */}
+        {CAPTIONS.map((c, k) =>
+          env[k]! > 0 ? <Thread key={c.tag} points={THINGS.filter((t) => t.tags?.[c.tag]).map((t) => [t.x, t.y])} at={s(c.at) + 3} f={f} opacity={env[k]!} z={cam.z} /> : null,
+        )}
+        {cards.filter((c) => c.L > 0).map(card)}
       </div>
-
-      {/* The caption: one at a time, in screen space, so it stays readable. */}
-      {cap && (
-        <div key={cap.tag} style={{ position: "absolute", left: 0, right: 0, bottom: 110, display: "flex", justifyContent: "center" }}>
-          <div style={{ background: C.ink, color: C.white, borderRadius: 999, padding: "18px 44px 22px", fontSize: 68, fontWeight: 850, letterSpacing: "-0.03em" }}>
-            <Words text={cap.text} at={s(cap.at) - 5} stagger={2} highlight={{ [cap.hl]: "#ff9a5c" }} />
-          </div>
-        </div>
-      )}
+      <Caption f={f} />
     </AbsoluteFill>
   );
 }
 
-/** An orange thread drawn through the copies of one double. */
-function Thread({ points, at, f }: { points: number[][]; at: number; f: number }) {
-  if (points.length < 2) return null;
-  const d = points.map(([x, y], i) => `${i ? "L" : "M"}${x! + 3000} ${y! + 2000}`).join(" ");
-  let len = 0;
-  for (let i = 1; i < points.length; i++) len += Math.hypot(points[i]![0]! - points[i - 1]![0]!, points[i]![1]! - points[i - 1]![1]!);
-  const t = interpolate(f, [at, at + 10], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+/** One pill for all three captions: it arrives once, and its words roll over as the double changes. */
+function Caption({ f }: { f: number }) {
+  const { fps } = useVideoConfig();
+  const s = (x: number) => Math.round(x * fps);
+  const first = CAPTIONS[0]!;
+  const p = useIn(s(first.at) - 2, SNAP);
+  if (f < s(first.at) - 2) return null;
   return (
-    <svg width={6000} height={4000} style={{ position: "absolute", left: -3000, top: -2000, overflow: "visible", pointerEvents: "none" }}>
-      <path d={d} fill="none" stroke={C.twice} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - t)} />
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 110, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "relative", width: 860, height: 112, borderRadius: 999, background: C.ink, overflow: "hidden", opacity: Math.min(1, p * 1.5), transform: `scale(${0.9 + 0.1 * p})` }}>
+        {CAPTIONS.map((c, k) => {
+          const last = k === CAPTIONS.length - 1;
+          const inn = spring({ frame: f - s(c.at) + 3, fps, config: SNAP });
+          const out = last ? 0 : interpolate(f, [s(c.until) - 4, s(c.until) + 2], [0, 1], { easing: EASE_IN_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+          if (inn <= 0.001 || out >= 1) return null;
+          const [head, tail] = c.text.split(", ");
+          return (
+            <div key={c.tag} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: "0.24em", fontSize: 68, fontWeight: 850, letterSpacing: "-0.03em", color: C.white, transform: `translateY(${(1 - inn) * 100 - out * 100}%)` }}>
+              <span>{head},</span>
+              <span style={{ color: "#ff9a5c" }}>{tail}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** A curved orange thread through the copies of one double, with a dot where it meets each. */
+function Thread({ points, at, f, opacity, z }: { points: number[][]; at: number; f: number; opacity: number; z: number }) {
+  if (points.length < 2) return null;
+  // Gentle arcs: each segment bows to one side by a fifth of its length.
+  let d = `M${points[0]![0]! + 3000} ${points[0]![1]! + 2000}`;
+  let len = 0;
+  for (let k = 1; k < points.length; k++) {
+    const [x0, y0] = points[k - 1]! as [number, number];
+    const [x1, y1] = points[k]! as [number, number];
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const l = Math.hypot(dx, dy);
+    const mx = (x0 + x1) / 2 - (dy / l) * l * 0.2;
+    const my = (y0 + y1) / 2 + (dx / l) * l * 0.2;
+    d += ` Q${mx + 3000} ${my + 2000} ${x1 + 3000} ${y1 + 2000}`;
+    len += l * 1.1;
+  }
+  const t = interpolate(f, [at, at + 16], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  // Keep the line the same thickness on screen however far the camera is in.
+  const w = 7 / z;
+  return (
+    <svg width={6000} height={4000} style={{ position: "absolute", left: -3000, top: -2000, overflow: "visible", opacity }}>
+      <path d={d} fill="none" stroke={C.twice} strokeWidth={w} strokeLinecap="round" strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - t)} />
+      {points.map(([x, y], k) => {
+        const dot = interpolate(f, [at + (k * 16) / (points.length - 1) - 2, at + (k * 16) / (points.length - 1) + 4], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        return <circle key={k} cx={x! + 3000} cy={y! + 2000} r={(14 / z) * dot} fill={C.twice} />;
+      })}
     </svg>
   );
 }
 
-function ThingCard({ t, i, f, creep, lit, dim }: { t: Thing; i: number; f: number; creep: number; lit?: string; dim: boolean }) {
+function ThingCard({ t, i, f, creep, L, note: noteText, dim }: { t: Thing; i: number; f: number; creep: number; L: number; note?: string; dim: number }) {
   const { fps } = useVideoConfig();
   const at = Math.round(t.at * fps);
   const p = useIn(at, POP);
   // Each thing bobs on its own slow orbit; nothing in the mess is ever quite still.
   const wob = 7 * Math.sin(f / (11 + rnd(i, 2) * 9) + rnd(i, 3) * 6);
-  const rot = (rnd(i, 4) - 0.5) * 9;
-  const ring = lit ? `inset 0 0 0 7px ${C.twice}, ` : "";
+  const rot = (rnd(i, 4) - 0.5) * 9 * (1 - 0.6 * L);
+  const ring = L > 0 ? `inset 0 0 0 ${7 * L}px ${C.twice}, ` : "";
   const shadow = `${ring}0 2px 0 rgb(25 28 51 / 6%), 0 30px 60px -32px rgb(25 28 51 / 45%)`;
   // Parallax: nearer things spread outward a little faster as the camera creeps in.
   const depth = 1 + 0.07 * rnd(i, 5) * creep;
-  const base: CSSProperties = { position: "absolute", left: t.x * depth, top: t.y * depth + wob, transform: `translate(-50%, -50%) rotate(${rot}deg) scale(${(0.88 + 0.12 * p) * (lit ? 1.08 : 1)})`, opacity: Math.min(1, p * 1.6) * (dim ? 0.4 : 1), boxShadow: shadow };
-  const note = lit && <div style={{ marginTop: 10, fontSize: 40, fontWeight: 850, color: C.twice, whiteSpace: "nowrap" }}>{lit}</div>;
+  const lit = L > 0.01 ? noteText : undefined;
+  const base: CSSProperties = { position: "absolute", left: t.x * depth, top: t.y * depth + wob, transform: `translate(-50%, -50%) rotate(${rot}deg) scale(${(0.88 + 0.12 * p) * (1 + 0.06 * L)})`, opacity: Math.min(1, p * 1.6) * (1 - 0.62 * dim * (1 - L)), boxShadow: shadow };
+  const note = lit && <div style={{ marginTop: 10, fontSize: 40, fontWeight: 850, color: C.twice, whiteSpace: "nowrap", opacity: L }}>{lit}</div>;
 
   switch (t.kind) {
     case "statement":
@@ -268,7 +342,7 @@ function ThingCard({ t, i, f, creep, lit, dim }: { t: Thing; i: number; f: numbe
           <div>
             <div style={{ fontSize: 48, fontWeight: 800 }}>{t.title}</div>
             <div style={{ fontSize: 40, fontWeight: 600, opacity: 0.75 }}>{t.body}</div>
-            {lit && <div style={{ marginTop: 10, fontSize: 40, fontWeight: 850, color: "#ff9a5c" }}>{lit}</div>}
+            {lit && <div style={{ marginTop: 10, fontSize: 40, fontWeight: 850, color: "#ff9a5c", opacity: L }}>{lit}</div>}
           </div>
         </div>
       );

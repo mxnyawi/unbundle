@@ -159,3 +159,18 @@ export function routesTo(result: ReachResult, id: string): Route[] {
 export function paidPerks(ix: Indexed, paid: readonly string[]): string[] {
   return paid.filter((id) => ix.perks.has(id));
 }
+
+/**
+ * Subscriptions you can pay for on their own, so the picker can offer each
+ * as one tap: memberships other plans include (Uber One, Apple One) and
+ * perks with a price of their own (Netflix, Disney+). The ones the most
+ * plans include come first, since those are the likeliest to be paid twice.
+ */
+export function subscriptions(ix: Indexed): string[] {
+  const ids = [
+    ...ix.catalogue.plans.filter((p) => (ix.incoming.get(p.id)?.length ?? 0) > 0).map((p) => p.id),
+    ...ix.catalogue.perks.filter((p) => p.directPriceMonthly != null).map((p) => p.id),
+  ];
+  const reach = (id: string) => ix.incoming.get(id)?.length ?? 0;
+  return ids.sort((a, b) => reach(b) - reach(a) || nameOf(ix, a).localeCompare(nameOf(ix, b)));
+}

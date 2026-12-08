@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { indexCatalogue, reach } from "../../src/lib/reach";
-import { paidPerks, routesTo, sourceCards, type Branch, type Choice, type Item } from "../../src/lib/tree";
+import { paidPerks, routesTo, sourceCards, subscriptions, type Branch, type Choice, type Item } from "../../src/lib/tree";
 import { fixture } from "./fixture";
 
 const ix = indexCatalogue(fixture);
@@ -76,5 +76,18 @@ describe("tree", () => {
     expect(b.id).toBe("loop-b");
     // The way back is shown once and goes no further.
     expect(find(b.children, "loop-a").children).toEqual([]);
+  });
+
+  it("offers every subscription you can pay for on its own, most included first", () => {
+    const subs = subscriptions(ix);
+    const into = (id: string) => ix.incoming.get(id)?.length ?? 0;
+    // Memberships other plans include, and perks with a price of their own.
+    for (const p of fixture.plans) expect(subs.includes(p.id)).toBe(into(p.id) > 0);
+    for (const p of fixture.perks) expect(subs.includes(p.id)).toBe(p.directPriceMonthly != null);
+    expect(subs).toContain("netflix");
+    expect(subs).toContain("uber-one");
+    expect(subs).not.toContain("sky-ultimate-tv");
+    expect(new Set(subs).size).toBe(subs.length);
+    for (let i = 1; i < subs.length; i++) expect(into(subs[i - 1]!)).toBeGreaterThanOrEqual(into(subs[i]!));
   });
 });

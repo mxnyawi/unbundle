@@ -152,6 +152,16 @@ test("data freshness page lists sources", async ({ page }) => {
   await expect(page.locator("tbody tr").first()).toBeVisible();
 });
 
+test("on a phone, a subscription is one tap in the picker", async ({ page }) => {
+  test.skip(!phone(page), "the desktop graph has its own pay-too buttons");
+  await plan(page, "Sky Ultimate TV").click();
+  const picker = page.locator(".picker-group", { hasText: "Subscriptions" });
+  await picker.getByRole("button", { name: "Netflix", exact: true }).click();
+  await expect(picker.getByRole("button", { name: "Netflix", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(doubled(page, "Netflix", 2)).toBeVisible();
+  await expect(picker.getByRole("button", { name: "Xbox Game Pass Ultimate", exact: true })).toBeVisible();
+});
+
 test("small laptops get the card layout, so nothing runs under the panel", async ({ browser }) => {
   for (const width of [1100, 1200]) {
     const context = await browser.newContext({ viewport: { width, height: 800 } });

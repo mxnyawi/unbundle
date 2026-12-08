@@ -9,7 +9,7 @@ import type { CSSProperties } from "react";
 import { ix, catalogue } from "../lib/catalogue";
 import { formatPence } from "../lib/money";
 import { nameOf, type ReachResult } from "../lib/reach";
-import { paidPerks, routesTo, sourceCards, type Item } from "../lib/tree";
+import { paidPerks, routesTo, sourceCards, subscriptions, type Item } from "../lib/tree";
 import type { Columns } from "../graph/layout";
 
 interface Props {
@@ -30,6 +30,9 @@ const KIND_LABEL: Record<string, string> = {
   tv: "TV",
 };
 const ORDER = ["bank", "mobile", "tv"];
+
+/** Every subscription you can pay for on its own, one tap each (Netflix, Uber One). */
+const SUBSCRIPTIONS = subscriptions(ix);
 
 function kindOf(planId: string): string {
   const plan = ix.plans.get(planId);
@@ -61,7 +64,7 @@ export function PhoneView(props: Props) {
   }
   const sections: [string, string[]][] = [
     ...[...ORDER, "other"].filter((k) => groups.has(k)).map((k) => [KIND_LABEL[k] ?? "Other plans", groups.get(k)!] as [string, string[]]),
-    ...(columns.members.length ? [["Memberships", columns.members] as [string, string[]]] : []),
+    ["Subscriptions", SUBSCRIPTIONS],
   ];
 
   const cards = sourceCards(ix, result, paid);

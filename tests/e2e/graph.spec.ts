@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // Desktop draws the graph; phones show card trees (src/phone/PhoneView.tsx).
 // These helpers do the same thing in either layout.
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const phone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 960;
+const phone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 1200;
 const plan = (page: Page, name: string) =>
   phone(page) ? page.getByRole("button", { name, exact: true }) : page.getByRole("button", { name: new RegExp(`^${esc(name)} `) });
 const payToo = (page: Page, perk: string) =>
@@ -150,6 +150,36 @@ test("data freshness page lists sources", async ({ page }) => {
   await page.goto("/status");
   await expect(page.getByRole("heading", { name: "Data freshness" })).toBeVisible();
   await expect(page.locator("tbody tr").first()).toBeVisible();
+});
+
+test("on a phone, a subscription is one tap in the picker", async ({ page }) => {
+  test.skip(!phone(page), "the desktop graph has its own pay-too buttons");
+  await plan(page, "Sky Ultimate TV").click();
+  const picker = page.locator(".picker-group", { hasText: "Subscriptions" });
+  await picker.getByRole("button", { name: "Netflix", exact: true }).click();
+  await expect(picker.getByRole("button", { name: "Netflix", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(doubled(page, "Netflix", 2)).toBeVisible();
+  await expect(picker.getByRole("button", { name: "Xbox Game Pass Ultimate", exact: true })).toBeVisible();
+});
+
+test("small laptops get the card layout, so nothing runs under the panel", async ({ browser }) => {
+  for (const width of [1100, 1200]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await context.newPage();
+    await page.goto("/check");
+    await plan(page, "Sky Ultimate TV").click();
+    if (width < 1200) {
+      await expect(page.locator("article.m-card").first()).toBeVisible();
+      await expect(page.locator("#saving")).toBeHidden();
+    } else {
+      const panel = await page.locator("#saving").boundingBox();
+      const rights = await page.locator(".graph .node").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right));
+      expect(panel).not.toBeNull();
+      expect(Math.max(...rights)).toBeLessThan(panel!.x);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await context.close();
+  }
 });
 
 test("reduced motion still updates state instantly", async ({ browser }) => {

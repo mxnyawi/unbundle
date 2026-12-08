@@ -8,7 +8,7 @@ import { formatPence, todayISO } from "./lib/money";
 import { layoutColumns } from "./graph/layout";
 import { Graph } from "./graph/Graph";
 import { PhoneView } from "./phone/PhoneView";
-import { useMediaQuery } from "./hooks/useMediaQuery";
+import { DESKTOP, useMediaQuery } from "./hooks/useMediaQuery";
 import { Overlaps, SavingsPanel } from "./panels/SavingsPanel";
 import { RollingNumber } from "./panels/RollingNumber";
 import { Sheet } from "./panels/Sheet";
@@ -62,8 +62,9 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   const [sheetOpen, setSheetOpen] = useState(startWith !== null);
   const [toast, setToast] = useState<string | null>(null);
   const today = todayISO();
-  // Phones get card trees instead of the drawn graph (src/phone/PhoneView.tsx).
-  const wide = useMediaQuery("(min-width: 960px)");
+  // Phones and small laptops get card trees instead of the drawn graph
+  // (src/phone/PhoneView.tsx).
+  const wide = useMediaQuery(DESKTOP);
 
   useEffect(() => {
     if (!initial.fromShare) return;

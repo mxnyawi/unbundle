@@ -28,6 +28,7 @@
     "tests/unit/worker.test.ts",
     "tests/unit/refresh.test.ts",
     "tests/unit/fixture.ts",
+    "tests/unit/raw.d.ts",
     "tests/workers"
   ]
 }

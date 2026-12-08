@@ -150,43 +150,50 @@ export function Status() {
         changes, Workers AI suggests new wording, and we keep it only if the page says it word for word. A claim
         missing for 14 days is taken down.
       </p>
-      {data && (
-        <p className="saving-caption">
-          {review} pages under review, {blocked} need a person. Model reads today: {data.ai.calls} of {data.ai.limit}.
-        </p>
+      {/* Always one line, so the tables below do not move when the live check arrives. */}
+      <p className="saving-caption">
+        {data
+          ? `${review} pages under review, ${blocked} need a person. Model reads today: ${data.ai.calls} of ${data.ai.limit}.`
+          : error
+            ? "The live check is unavailable right now. Dates below come from the catalogue."
+            : "Reading the live check…"}
+      </p>
+      {/* Drawn once the live check answers (or fails), so the rows never re-flow in place. */}
+      {(data || error) && (
+        <>
+        <h2>Sources</h2>
+        <div className="table-scroll">
+          <table className="status-table">
+            <thead>
+              <tr>
+                <th scope="col">Source</th>
+                <th scope="col">Last read</th>
+                <th scope="col">State</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sources.map((s) => {
+                const [label, cls] = LABEL[s.state];
+                return (
+                  <tr key={s.url}>
+                    <td>
+                      <a href={s.url} target="_blank" rel="noopener noreferrer">
+                        {shortUrl(s.url)}
+                      </a>
+                    </td>
+                    <td className="tabular">{s.lastOkAt ? ago(s.lastOkAt.slice(0, 10)).replace(/^./, (c) => c.toUpperCase()) : "Not yet"}</td>
+                    <td className={cls} title={s.reason ?? undefined}>
+                      {label}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        </>
       )}
-      {error && <p className="empty-note">The live check is unavailable right now. Dates below come from the catalogue.</p>}
       {data && <Metrics m={data.metrics} fresh={fresh} />}
-      <h2>Sources</h2>
-      <div className="table-scroll">
-        <table className="status-table">
-          <thead>
-            <tr>
-              <th scope="col">Source</th>
-              <th scope="col">Last read</th>
-              <th scope="col">State</th>
-            </tr>
-          </thead>
-          <tbody>
-            {sources.map((s) => {
-              const [label, cls] = LABEL[s.state];
-              return (
-                <tr key={s.url}>
-                  <td>
-                    <a href={s.url} target="_blank" rel="noopener noreferrer">
-                      {shortUrl(s.url)}
-                    </a>
-                  </td>
-                  <td className="tabular">{s.lastOkAt ? ago(s.lastOkAt.slice(0, 10)).replace(/^./, (c) => c.toUpperCase()) : "Not yet"}</td>
-                  <td className={cls} title={s.reason ?? undefined}>
-                    {label}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
       {data && data.log.length > 0 && (
         <>
           <h2>Recent changes</h2>

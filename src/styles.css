@@ -71,6 +71,30 @@ a:hover {
   outline-offset: 2px;
 }
 
+/* Keyboard users can jump past the graph's many chips to the saving and share. */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 20px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+@media (max-width: 959px) {
+  .skip-link {
+    display: none;
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -33,20 +33,29 @@ export function Sheet({ open, label, onClose, onClosed, children }: Props) {
   const [shown, setShown] = useState(false);
   const drag = useRef<Drag | null>(null);
 
-  // Mount closed, then open on the next frame so the transition runs.
+  // Mount closed, then open on the next frame so the transition runs. Focus
+  // moves in at mount, in the same tick as the tap or key that opened it, so
+  // no keystroke can land between: to the search field if the sheet has one,
+  // else the sheet itself.
   useLayoutEffect(() => {
     if (open) {
       opener.current = document.activeElement;
-      const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
-      return () => cancelAnimationFrame(id);
+      const root = ref.current;
+      if (root && !root.contains(document.activeElement)) {
+        (root.querySelector<HTMLElement>('input[type="search"]') ?? root).focus({ preventScroll: true });
+      }
+      let inner = 0;
+      const outer = requestAnimationFrame(() => {
+        inner = requestAnimationFrame(() => setShown(true));
+      });
+      return () => {
+        cancelAnimationFrame(outer);
+        cancelAnimationFrame(inner);
+      };
     }
     setShown(false);
     return undefined;
   }, [open]);
-
-  useEffect(() => {
-    if (shown) ref.current?.focus({ preventScroll: true });
-  }, [shown]);
 
   useEffect(() => {
     if (!open) return;

@@ -134,8 +134,13 @@ app.get("/status", async (c) => {
     description: "Every source page, when it was last read, and what changed.",
     image: new URL("/og-default.png", c.req.url).toString(),
   });
-  return new Response(injectCatalogue(page, catalogue), { headers: htmlHeaders });
+  return new Response(injectCatalogue(withoutGraphHeader(page), catalogue), { headers: htmlHeaders });
 });
+
+/** The status page has its own heading: drop the graph page's static header so nothing shifts. */
+export function withoutGraphHeader(html: string): string {
+  return html.replace(/<header class="top" id="top">[\s\S]*?<\/header>/, "").replace('<div class="page" id="page">', '<div id="page">');
+}
 
 /**
  * Shared links: serve the app with a title and description that describe the

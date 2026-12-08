@@ -92,10 +92,14 @@ export function Graph({ columns, result, onToggle, onDetails, onSearch }: Props)
         : n.paid && n.monthlyPrice != null
           ? formatPence(n.monthlyPrice)
           : "";
-    const label =
+    // The accessible name is the visible text, then the state in words, so
+    // what a voice-control user reads on the chip is what they can say.
+    const status =
       kind === "plan"
-        ? `${n.name}${n.paid ? ", you pay for this" : ""}`
-        : `${n.name}${reached ? ", included" : ""}${n.overlap ? `, you get it ${n.count} times` : ""}${n.paid ? ", you also pay directly" : ""}`;
+        ? [n.paid && "you pay for this"]
+        : [reached && "included", n.overlap && "paid more than once", n.paid && "you also pay directly"];
+    const said = status.filter(Boolean).join(", ");
+    const visible = [n.name, n.overlap && `×${n.count}`, meta].filter(Boolean).join(" ");
     const delay = reached || n.overlap ? landDelay(id) : 0;
     return (
       <li key={id} className="node-wrap" ref={register(id)}>
@@ -103,7 +107,7 @@ export function Graph({ columns, result, onToggle, onDetails, onSearch }: Props)
           type="button"
           className={`node node-${kind}`}
           aria-pressed={n.paid}
-          aria-label={label}
+          aria-label={said ? `${visible}, ${said}` : visible}
           data-lit={kind !== "plan" && reached}
           data-overlap={n.overlap}
           style={{ ["--d" as string]: `${delay}ms` }}

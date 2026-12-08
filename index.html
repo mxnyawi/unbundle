@@ -15,7 +15,22 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The headline is plain HTML so it paints before any script runs: it is
+         the page's largest paint, and React never replaces it. App renders the
+         live controls into #top-actions and everything else into #root. -->
+    <div class="page" id="page">
+      <header class="top" id="top">
+        <a class="skip-link" href="#saving">Skip to your saving</a>
+        <div>
+          <div class="brand"><a class="logo" href="/">unbundle</a><span class="pill">UK</span></div>
+          <h1>Already paid for.</h1>
+        </div>
+        <div class="top-actions" id="top-actions">
+          <p class="hint" data-shell><span class="hint-dot" aria-hidden="true"></span>Tap what you pay for.</p>
+        </div>
+      </header>
+      <div id="root"></div>
+    </div>
     <noscript>unbundle needs JavaScript to draw the perk graph.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -17,7 +17,7 @@ test("empty state asks what you pay for", async ({ page }) => {
 test("a TV plan plus paying Netflix directly is an overlap", async ({ page }) => {
   await page.getByRole("button", { name: /^Sky Ultimate TV/ }).click();
   await page.getByRole("button", { name: /^Netflix, included/ }).click();
-  await expect(page.getByRole("button", { name: /^Netflix, included, you get it 2 times/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Netflix ×2.*, included, paid more than once/ })).toBeVisible();
   await expect(saving(page)).toHaveText("£7.99");
 });
 
@@ -43,7 +43,7 @@ test("search adds a plan that is not on the graph", async ({ page }) => {
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("combobox").fill("apple one fam");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: /^Apple One Family, you pay for this/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Apple One Family .*, you pay for this/ })).toBeVisible();
 });
 
 test("a shared link restores the sender's selection", async ({ page }) => {
@@ -51,7 +51,7 @@ test("a shared link restores the sender's selection", async ({ page }) => {
   const encoded = await page.evaluate(() => localStorage.getItem("unbundle:v1"));
   await page.evaluate(() => localStorage.clear());
   await page.goto(`/s/${encoded}`);
-  await expect(page.getByRole("button", { name: /^Sky Ultimate TV, you pay for this/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Sky Ultimate TV .*, you pay for this/ })).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -102,4 +102,43 @@ test("the sheet springs back from a slow pull and closes on a flick", async ({ p
   for (let i = 1; i <= 4; i++) await touch("touchMove", y + i * 12, 16);
   await touch("touchEnd", y + 48, 8);
   await expect(sheet).toBeHidden();
+});
+
+test("works by keyboard alone", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "keyboard walkthrough runs on the desktop layout");
+  await page.goto("/");
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent ?? "");
+
+  // Select a plan and a perk it includes with Space.
+  await page.getByRole("button", { name: /^Sky Ultimate TV/ }).focus();
+  await page.keyboard.press("Space");
+  await page.getByRole("button", { name: /^Netflix, included/ }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: /^Netflix ×2.*paid more than once/ })).toBeVisible();
+
+  // Details open with Enter and close with Escape, giving focus back.
+  await page.keyboard.press("Tab");
+  expect(await focused()).toBe("Details for Netflix");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  expect(await focused()).toBe("Details for Netflix");
+
+  // Search takes typing straight away, even before the sheet finishes opening.
+  await page.getByRole("button", { name: "Search" }).focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("apple one fam");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: /^Apple One Family .*, you pay for this/ })).toBeVisible();
+
+  // On arrival the first Tab offers a skip past the graph to the saving and share.
+  await page.reload();
+  await page.getByRole("button", { name: /^Netflix ×2.*paid more than once/ }).waitFor();
+  await page.keyboard.press("Tab");
+  expect(await focused()).toBe("Skip to your saving");
+  await page.keyboard.press("Enter");
+  let presses = 0;
+  while (presses++ < 10 && (await focused()) !== "Share my graph") await page.keyboard.press("Tab");
+  expect(await focused()).toBe("Share my graph");
 });

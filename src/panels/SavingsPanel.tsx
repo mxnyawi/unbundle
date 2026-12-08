@@ -14,7 +14,7 @@ interface Props {
 
 export function SavingsPanel({ result, age18to24, showAgeToggle, onAge, onOpen, onShare }: Props) {
   return (
-    <aside className="panel desktop-only" aria-label="Your saving">
+    <aside className="panel desktop-only" id="saving" tabIndex={-1} aria-label="Your saving">
       <div>
         <RollingNumber pence={result.saving} className="saving-number" />
         <div className="saving-caption">a month you pay twice</div>

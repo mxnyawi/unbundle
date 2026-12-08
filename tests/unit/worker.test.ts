@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { app, refreshEnv, type Env } from "../../worker/index";
+import indexHtml from "../../index.html?raw";
+import { app, refreshEnv, withoutGraphHeader, type Env } from "../../worker/index";
 import { bundled } from "../../src/lib/catalogue-core";
 import { runRefresh } from "../../worker/refresh/run";
 import { LIVE_KEY } from "../../worker/refresh/state";
@@ -32,6 +33,15 @@ function env(): Env {
 }
 
 describe("worker", () => {
+  it("serves /status without the graph page's static header", () => {
+    const html = indexHtml;
+    expect(html).toContain("<h1>Already paid for.</h1>");
+    const status = withoutGraphHeader(html);
+    expect(status).not.toContain("Already paid for.");
+    expect(status).not.toContain('class="page"');
+    expect(status).toContain('<div id="root"></div>');
+  });
+
   it("answers health and catalogue", async () => {
     const e = env();
     expect((await app.request("/api/health", {}, e)).status).toBe(200);

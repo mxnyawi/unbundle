@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { catalogue, ix } from "./lib/catalogue";
 import { EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
 import { decodeSelection, encodeSelection } from "./lib/state";
@@ -157,31 +158,20 @@ function Main() {
   const showAgeToggle = catalogue.edges.some((e) => e.condition === "age18to24");
 
   return (
-    <div className="page">
-      <header className="top">
-        <div>
-          <div className="brand">
-            <a className="logo" href="/">
-              unbundle
-            </a>
-            <span className="pill">UK</span>
-          </div>
-          <h1>Already paid for.</h1>
-        </div>
-        <div className="top-actions">
-          <p className="hint" aria-live="polite" data-idle={selection.paid.length === 0}>
-            <span className="hint-dot" aria-hidden="true" />
-            {selection.paid.length === 0 ? "Tap what you pay for." : `${selection.paid.length} selected`}
-          </p>
-          <button type="button" className="ghost-button" onClick={() => openSheet({ kind: "search" })}>
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-              <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
-              <path d="m10.5 10.5 3 3" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-            </svg>
-            Search
-          </button>
-        </div>
-      </header>
+    <>
+      <TopActions>
+        <p className="hint" aria-live="polite" data-idle={selection.paid.length === 0}>
+          <span className="hint-dot" aria-hidden="true" />
+          {selection.paid.length === 0 ? "Tap what you pay for." : `${selection.paid.length} selected`}
+        </p>
+        <button type="button" className="ghost-button" onClick={() => openSheet({ kind: "search" })}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
+            <path d="m10.5 10.5 3 3" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
+          Search
+        </button>
+      </TopActions>
 
       <main className="layout">
         <Graph
@@ -270,8 +260,20 @@ function Main() {
       <div className="toast" role="status" data-show={toast !== null}>
         {toast}
       </div>
-    </div>
+    </>
   );
+}
+
+/**
+ * The header's live controls, drawn into the static header in index.html.
+ * The plain-HTML hint there is removed before the first paint after mount.
+ */
+function TopActions({ children }: { children: ReactNode }) {
+  const slot = document.getElementById("top-actions");
+  useLayoutEffect(() => {
+    slot?.querySelectorAll("[data-shell]").forEach((el) => el.remove());
+  }, [slot]);
+  return slot ? createPortal(children, slot) : null;
 }
 
 function Footer() {

@@ -5,7 +5,7 @@ name: Sync live data
 # perks) back into data/catalogue.json as a pull request, so git stays the
 # record and a person can see every change.
 #
-# Set the repository variable SITE_URL (for example https://unbundle.example)
+# Set the repository variable SITE_URL (https://unbundle.uk)
 # to turn it on, and allow GitHub Actions to create pull requests in
 # Settings > Actions > General.
 on:

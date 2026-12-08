@@ -118,7 +118,7 @@ neurons a day. Each run uses about 3ms of CPU (one run a day, about 8ms).
 
 Optional:
 
-- Set the repository variable `SITE_URL` to your deployed URL. Once a week,
+- Set the repository variable `SITE_URL` to `https://unbundle.uk`. Once a week,
   the `Sync live data` workflow then copies what the job learned back into
   `data/catalogue.json` as a pull request.
 - Add a `GITHUB_TOKEN` secret (issues: write) so the job opens an issue when
@@ -157,6 +157,7 @@ worker/index.ts         Hono routes, live catalogue, scheduled() handler
 worker/refresh/         the refresh job: fetch, claims, AI checks, live overlay
 scripts/                validate, check-sources, requote, add-claims, pull-live, build-og-assets
 worker/og/              share-link preview images
+marketing/              five feed images from real app cards (DESIGN.md)
 tests/unit/             Vitest in Node
 tests/workers/          Vitest inside workerd (@cloudflare/vitest-plugin)
 tests/e2e/              Playwright

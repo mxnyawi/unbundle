@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { catalogue, ix } from "./lib/catalogue";
 import { EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
 import { decodeSelection, encodeSelection } from "./lib/state";
@@ -109,9 +109,11 @@ function Main() {
     [selection.paid, togglePaid],
   );
 
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const showToast = (text: string) => {
     setToast(text);
-    setTimeout(() => setToast(null), 2200);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2200);
   };
 
   const share = async () => {
@@ -154,7 +156,7 @@ function Main() {
           <h1>Already paid for.</h1>
         </div>
         <div className="top-actions">
-          <p className="hint" aria-live="polite">
+          <p className="hint" aria-live="polite" data-idle={selection.paid.length === 0}>
             <span className="hint-dot" aria-hidden="true" />
             {selection.paid.length === 0 ? "Tap what you pay for." : `${selection.paid.length} selected`}
           </p>

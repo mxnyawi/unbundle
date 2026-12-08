@@ -77,7 +77,7 @@ export function Edges({ result, boxes, width, height, horizontal, columnOf, draw
                 strokeDashoffset: p.on ? 0 : 1,
                 transition: p.on
                   ? `stroke-dashoffset ${drawMs}ms var(--ease-out) ${p.delay}ms`
-                  : "stroke-dashoffset var(--retract) var(--ease-in) 0ms",
+                  : "stroke-dashoffset var(--retract) var(--ease-out) 0ms",
               }}
             />
           </mask>

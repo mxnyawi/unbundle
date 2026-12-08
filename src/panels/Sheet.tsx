@@ -13,12 +13,25 @@ interface Props {
  * closes on Escape, backdrop tap, or a downward drag (distance or flick).
  * Focus moves into the sheet and back to where it was on close.
  */
+interface Drag {
+  id: number;
+  y0: number;
+  dy: number;
+  samples: { dy: number; t: number }[];
+}
+
+const DISMISS_DISTANCE = 120;
+/** px per ms over the last moments before release, as in Vaul: a quick flick is enough. */
+const DISMISS_VELOCITY = 0.4;
+const VELOCITY_WINDOW_MS = 100;
+const MAX_OVERPULL = 24;
+
 export function Sheet({ open, label, onClose, onClosed, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
-  const drag = useRef<{ y: number; t: number; dy: number } | null>(null);
-  const [dragY, setDragY] = useState(0);
+  const drag = useRef<Drag | null>(null);
 
   // Mount closed, then open on the next frame so the transition runs.
   useLayoutEffect(() => {
@@ -65,29 +78,61 @@ export function Sheet({ open, label, onClose, onClosed, children }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  // The sheet follows the finger 1:1 through direct style writes: no React
+  // render per move. The backdrop fades with the drag. On release a flick or
+  // a long pull dismisses; anything else springs back on the drawer curve.
+  const setDragStyle = (dy: number | null) => {
+    const sheet = ref.current;
+    const shade = backdrop.current;
+    if (!sheet || !shade) return;
+    if (dy === null) {
+      delete sheet.dataset.dragging;
+      delete shade.dataset.dragging;
+      sheet.style.transform = "";
+      shade.style.opacity = "";
+      return;
+    }
+    sheet.dataset.dragging = "true";
+    shade.dataset.dragging = "true";
+    sheet.style.transform = `translateY(${dy}px)`;
+    shade.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / sheet.offsetHeight));
+  };
+
   const onPointerDown = (e: React.PointerEvent) => {
-    if (e.pointerType === "mouse") return;
-    drag.current = { y: e.clientY, t: performance.now(), dy: 0 };
+    // Mouse users have the close button; a second finger must not hijack the drag.
+    if (e.pointerType === "mouse" || drag.current) return;
+    drag.current = { id: e.pointerId, y0: e.clientY, dy: 0, samples: [{ dy: 0, t: e.timeStamp }] };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
   const onPointerMove = (e: React.PointerEvent) => {
-    if (!drag.current) return;
-    const dy = Math.max(0, e.clientY - drag.current.y);
-    drag.current.dy = dy;
-    setDragY(dy);
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
+    const raw = e.clientY - d.y0;
+    // Pulling up past rest meets rising friction instead of a wall.
+    d.dy = raw >= 0 ? raw : -Math.min(MAX_OVERPULL, Math.sqrt(-raw) * 2);
+    d.samples.push({ dy: d.dy, t: e.timeStamp });
+    while (d.samples.length > 2 && e.timeStamp - d.samples[0]!.t > VELOCITY_WINDOW_MS) d.samples.shift();
+    setDragStyle(d.dy);
   };
-  const onPointerUp = () => {
-    if (!drag.current) return;
-    const { dy, t } = drag.current;
-    const velocity = dy / Math.max(1, performance.now() - t);
+  const onPointerUp = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
     drag.current = null;
-    setDragY(0);
-    if (dy > 120 || velocity > 0.6) onClose();
+    // Measure up to the release itself, so a finger that stopped before lifting reads as still.
+    d.samples.push({ dy: d.dy, t: e.timeStamp });
+    while (d.samples.length > 2 && e.timeStamp - d.samples[0]!.t > VELOCITY_WINDOW_MS) d.samples.shift();
+    const first = d.samples[0]!;
+    const last = d.samples[d.samples.length - 1]!;
+    const velocity = (last.dy - first.dy) / Math.max(1, last.t - first.t);
+    const height = ref.current?.offsetHeight ?? 600;
+    const dismiss = d.dy > Math.min(DISMISS_DISTANCE, height * 0.4) || (d.dy > 16 && velocity > DISMISS_VELOCITY);
+    setDragStyle(null);
+    if (dismiss) onClose();
   };
 
   return (
     <>
-      <div className="sheet-backdrop" data-open={shown} onClick={onClose} aria-hidden="true" />
+      <div ref={backdrop} className="sheet-backdrop" data-open={shown} onClick={onClose} aria-hidden="true" />
       <div
         ref={ref}
         className="sheet"
@@ -96,8 +141,6 @@ export function Sheet({ open, label, onClose, onClosed, children }: Props) {
         aria-label={label}
         tabIndex={-1}
         data-open={shown}
-        data-dragging={dragY > 0}
-        style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
         onTransitionEnd={(e) => {
           if (e.target === ref.current && e.propertyName === "transform") finish();
         }}
@@ -107,7 +150,10 @@ export function Sheet({ open, label, onClose, onClosed, children }: Props) {
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
+          onPointerCancel={() => {
+            drag.current = null;
+            setDragStyle(null);
+          }}
         >
           <span />
         </div>

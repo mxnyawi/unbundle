@@ -69,3 +69,37 @@ test("reduced motion still updates state instantly", async ({ browser }) => {
   await expect(page.getByRole("button", { name: /^Netflix, included/ })).toBeVisible();
   await context.close();
 });
+
+test("the sheet springs back from a slow pull and closes on a flick", async ({ page, context }, info) => {
+  test.skip(info.project.name !== "mobile", "drag to dismiss is a touch gesture");
+  const cdp = await context.newCDPSession(page);
+  // Explicit timestamps make the finger's speed exact.
+  let clock = Date.now() / 1000;
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y: number, ms: number) => {
+    clock += ms / 1000;
+    return cdp.send("Input.dispatchTouchEvent", {
+      type,
+      timestamp: clock,
+      touchPoints: type === "touchEnd" ? [] : [{ x: 200, y }],
+    });
+  };
+  const sheet = page.getByRole("dialog");
+  await page.getByRole("button", { name: "Details for Netflix" }).click();
+  await expect(sheet).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+  const box = (await page.locator(".sheet-handle").boundingBox())!;
+  const y = box.y + box.height / 2;
+
+  // 60px at 0.15px/ms, then the finger stops before lifting: stays open.
+  await touch("touchStart", y, 0);
+  for (let i = 1; i <= 10; i++) await touch("touchMove", y + i * 6, 40);
+  await expect(sheet).toHaveCSS("transform", /, 5\d\)$/);
+  await touch("touchEnd", y + 60, 150);
+  await expect(sheet).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
+  await expect(sheet).toHaveAttribute("data-open", "true");
+
+  // 48px in 64ms: a flick closes it.
+  await touch("touchStart", y, 500);
+  for (let i = 1; i <= 4; i++) await touch("touchMove", y + i * 12, 16);
+  await touch("touchEnd", y + 48, 8);
+  await expect(sheet).toBeHidden();
+});

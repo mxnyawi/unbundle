@@ -10,8 +10,9 @@ Read README.md for what this is and docs/VERIFICATION.md for the state of the da
 
 ## Code
 - `src/lib/reach.ts` stays pure and fully unit-tested; the UI never computes reachability itself.
-- Load `emil-design-eng` and Anthropic `frontend-design` before UI work when available. Build motion with `animate`; run `review-animations` before committing motion changes. Install with `npx skills add emilkowalski/skills`.
-- Motion answers a tap or explains a change. Every animation must become an instant state change under `prefers-reduced-motion`.
+- Before UI work, load `emil-design-eng` (vendored in `.claude/skills`) and Anthropic `frontend-design` if available. Build motion with `animate` and drags with `gestures`. Run `review-animations` on every motion change before committing, and keep its findings table in the PR.
+- Motion answers a tap or explains a change. Every animation must become an instant state change under `prefers-reduced-motion`. This is stricter than Emil's "gentler, not zero", on purpose: the PRD asks for it.
+- Use the motion tokens in `src/styles.css` (`--ease-out`, `--ease-in-out`, `--ease-drawer`). Never use `ease-in`. Keep UI motion under 300ms; only the sheet goes longer.
 - No logos, no brand colours, no stock photos. Sentence case, at most eight words per label, money as pounds with pence.
 - Keep the first-screen bundle under 150 KB gzipped.
 

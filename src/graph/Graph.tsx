@@ -17,8 +17,8 @@ interface Props {
 /** Column index of each node, used to stagger motion left to right. */
 export type ColumnOf = Map<string, 0 | 1 | 2>;
 
-const DRAW_MS = 420;
-const COLUMN_STAGGER_MS = 160;
+const DRAW_MS = 280;
+const COLUMN_STAGGER_MS = 90;
 
 export function Graph({ columns, result, onToggle, onDetails, onSearch }: Props) {
   const container = useRef<HTMLDivElement>(null);

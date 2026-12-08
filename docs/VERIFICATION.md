@@ -107,6 +107,30 @@ find. All 74 changes passed. Along the way:
 `npm run check-sources` now passes on every page except Uber One, which
 answers automated requests with HTTP 406.
 
+## Five more providers (same day)
+
+To reach the PRD's 25 providers, `research/2026-12-08/additions.json` adds
+American Express (Platinum: The Times digital, Calm Premium, travel
+insurance), Microsoft Xbox (Game Pass Ultimate and PC Game Pass include EA
+Play; Ultimate also includes Ubisoft+ Classics), NOW (the Entertainment &
+HBO Max plan), Santander (Edge Explorer insurance, Edge Student Railcard) and
+Ulster Bank (ufirstgold). `scripts/add-claims.ts` checked all 20 quotes on
+the live pages before writing. Game Pass Ultimate moved from a perk to a
+plan, because it now includes perks of its own.
+
+Two first impressions were wrong and were corrected from the pages:
+- NOW's standard Entertainment membership does not include HBO Max. Only the
+  £9.99 "Entertainment & HBO Max" plan does.
+- Xbox's heading lists Fortnite Crew, but the "included" sentence names only
+  EA Play and Ubisoft+ Classics, so Fortnite Crew is not claimed.
+
+Two seed-set providers are still not in the catalogue. Revolut answers
+automated requests with HTTP 403. Club Lloyds (with Halifax and Bank of
+Scotland) answers with an error page served as HTTP 200. Both stay on the
+list below for a person. The refresh job now treats such error pages as a
+refusal, so it never takes claims down on the strength of a page it could
+not really read.
+
 ## Freshness from here
 
 - Every edge shows "checked N days ago" in the app.

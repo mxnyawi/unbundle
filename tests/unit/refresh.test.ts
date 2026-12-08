@@ -204,6 +204,15 @@ describe("refresh run", () => {
     expect(live(kv).edges).toHaveLength(1);
   });
 
+  it("treats an error page served with 200 as a refusal, not a missing quote", async () => {
+    const kv = memoryKV();
+    const block = page("<h1>We are sorry an error has occurred</h1><p>[Error 1007 ID: 18.1]</p>");
+    await runRefresh(env(kv), base(), day("2026-12-08"), fakeFetch({ [A]: { body: block } }));
+    const s = await state(kv);
+    expect(s.sources[A]).toMatchObject({ failures: 1, reason: "refused with an error page" });
+    expect(s.claims["edge:acme-max->flixo"]).toBeUndefined();
+  });
+
   it("drops a correction once a person edits the claim in git", async () => {
     const kv = memoryKV();
     const s = emptyState();

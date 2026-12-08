@@ -8,6 +8,11 @@
       "kind": "membership"
     },
     {
+      "id": "amex",
+      "name": "American Express",
+      "kind": "bank"
+    },
+    {
       "id": "apple",
       "name": "Apple",
       "kind": "streaming"
@@ -43,6 +48,11 @@
       "kind": "bank"
     },
     {
+      "id": "microsoft",
+      "name": "Microsoft Xbox",
+      "kind": "membership"
+    },
+    {
       "id": "monzo",
       "name": "Monzo",
       "kind": "bank"
@@ -58,6 +68,11 @@
       "kind": "bank"
     },
     {
+      "id": "now",
+      "name": "NOW",
+      "kind": "streaming"
+    },
+    {
       "id": "o2",
       "name": "O2",
       "kind": "mobile"
@@ -65,6 +80,11 @@
     {
       "id": "rbs",
       "name": "Royal Bank of Scotland",
+      "kind": "bank"
+    },
+    {
+      "id": "santander",
+      "name": "Santander",
       "kind": "bank"
     },
     {
@@ -86,6 +106,11 @@
       "id": "uber",
       "name": "Uber",
       "kind": "membership"
+    },
+    {
+      "id": "ulster-bank",
+      "name": "Ulster Bank",
+      "kind": "bank"
     },
     {
       "id": "virgin-media",
@@ -536,6 +561,73 @@
       "sourceUrl": "https://www.apple.com/uk/apple-one/",
       "quote": "£36.95/mo.",
       "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "xbox-game-pass-ultimate",
+      "providerId": "microsoft",
+      "name": "Xbox Game Pass Ultimate",
+      "priceMonthly": 1699,
+      "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
+      "quote": "£16.99/month after that",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "amex-platinum",
+      "providerId": "amex",
+      "name": "Amex Platinum Card",
+      "priceMonthly": null,
+      "priceAnnual": 65000,
+      "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
+      "quote": "Annual Fee £650",
+      "note": "Credit card",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "pc-game-pass",
+      "providerId": "microsoft",
+      "name": "PC Game Pass",
+      "priceMonthly": 1099,
+      "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
+      "quote": "PC Game Pass £10.99/month",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "now-entertainment-hbo-max",
+      "providerId": "now",
+      "name": "NOW Entertainment & HBO Max",
+      "priceMonthly": 999,
+      "sourceUrl": "https://www.nowtv.com/plans/new/entertainment",
+      "quote": "6-month minimum term, then £9.99 a month.",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "santander-edge-explorer",
+      "providerId": "santander",
+      "name": "Santander Edge Explorer",
+      "priceMonthly": 1700,
+      "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
+      "quote": "Use your card abroad with no fees from us £17 monthly fee",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "santander-edge-student",
+      "providerId": "santander",
+      "name": "Santander Edge Student",
+      "priceMonthly": 0,
+      "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
+      "quote": "Free 16-25 railcard for four years Interest free overdraft of £1,500 for the first 3 years of your studies No monthly fee.",
+      "note": "Students only",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "ulster-bank-ufirstgold",
+      "providerId": "ulster-bank",
+      "name": "Ulster Bank ufirstgold",
+      "priceMonthly": 1200,
+      "sourceUrl": "https://www.ulsterbank.co.uk/current-accounts.html",
+      "quote": "For £12 a month you'll get: Worldwide travel insurance for you and your family.",
+      "note": "Existing customers only",
+      "checkedAt": "2026-12-08"
     }
   ],
   "perks": [
@@ -786,15 +878,6 @@
       "checkedAt": "2026-12-08"
     },
     {
-      "id": "xbox-game-pass-ultimate",
-      "name": "Xbox Game Pass Ultimate",
-      "directPriceMonthly": 1699,
-      "directPlanName": "Xbox Game Pass Ultimate",
-      "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
-      "checkedAt": "2026-12-08",
-      "quote": "£16.99/month"
-    },
-    {
       "id": "youtube-premium-lite",
       "name": "YouTube Premium Lite",
       "directPriceMonthly": 799,
@@ -802,6 +885,34 @@
       "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-plan-price-change",
       "checkedAt": "2026-12-08",
       "quote": "We’ve also added YouTube Premium Lite membership to Perks and Max (usually worth £7.99 a month)."
+    },
+    {
+      "id": "the-times-digital",
+      "name": "The Times digital",
+      "directPriceMonthly": null,
+      "sourceUrl": null,
+      "checkedAt": null
+    },
+    {
+      "id": "calm-premium",
+      "name": "Calm Premium",
+      "directPriceMonthly": null,
+      "sourceUrl": null,
+      "checkedAt": null
+    },
+    {
+      "id": "ea-play",
+      "name": "EA Play",
+      "directPriceMonthly": null,
+      "sourceUrl": null,
+      "checkedAt": null
+    },
+    {
+      "id": "ubisoft-plus-classics",
+      "name": "Ubisoft+ Classics",
+      "directPriceMonthly": null,
+      "sourceUrl": null,
+      "checkedAt": null
     }
   ],
   "edges": [
@@ -1875,6 +1986,113 @@
       "tier": "Standard with adverts",
       "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/new-vodafone-tv-netflix-hbo-max-17quid-a-month/",
       "quote": "Netflix and HBO Max are included in Vodafone TV Essential.",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "amex-platinum",
+      "to": "the-times-digital",
+      "kind": "included",
+      "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
+      "quote": "Complimentary digital subscription to The Times",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "amex-platinum",
+      "to": "calm-premium",
+      "kind": "included",
+      "note": "Enrol through the Amex Experiences app.",
+      "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
+      "quote": "Get a complimentary Calm Premium Subscription when you enrol through the Amex Experiences App",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "amex-platinum",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
+      "quote": "Enjoy comprehensive worldwide travel insurance for you & your Supplementary Cardmembers",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "xbox-game-pass-ultimate",
+      "to": "ea-play",
+      "kind": "included",
+      "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
+      "quote": "EA Play and Ubisoft+ Classics included.",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "xbox-game-pass-ultimate",
+      "to": "ubisoft-plus-classics",
+      "kind": "included",
+      "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
+      "quote": "EA Play and Ubisoft+ Classics included.",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "pc-game-pass",
+      "to": "ea-play",
+      "kind": "included",
+      "sourceUrl": "https://www.xbox.com/en-GB/xbox-game-pass",
+      "quote": "PC Game Pass includes day one titles, 300+ games on PC, in-game benefits and EA Play",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "now-entertainment-hbo-max",
+      "to": "hbo-max",
+      "kind": "included",
+      "tier": "Basic with Ads",
+      "sourceUrl": "https://www.nowtv.com/plans/new/entertainment",
+      "quote": "Stream every series from HBO Max Basic with Ads",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "santander-edge-explorer",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
+      "quote": "Worldwide family travel insurance, UK 24/7 GP remote access, UK and European breakdown cover and family mobile phone insurance",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "santander-edge-explorer",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
+      "quote": "Worldwide family travel insurance, UK 24/7 GP remote access, UK and European breakdown cover and family mobile phone insurance",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "santander-edge-explorer",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
+      "quote": "Worldwide family travel insurance, UK 24/7 GP remote access, UK and European breakdown cover and family mobile phone insurance",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "santander-edge-student",
+      "to": "railcard",
+      "kind": "included",
+      "note": "16-25 Railcard, for four years.",
+      "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
+      "quote": "Free 16-25 railcard for four years",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "ulster-bank-ufirstgold",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.ulsterbank.co.uk/current-accounts.html",
+      "quote": "Worldwide travel insurance for you and your family.",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "from": "ulster-bank-ufirstgold",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.ulsterbank.co.uk/current-accounts.html",
+      "quote": "Mobile phone insurance for you and your family.",
       "checkedAt": "2026-12-08"
     }
   ]

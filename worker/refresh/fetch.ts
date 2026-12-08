@@ -54,5 +54,17 @@ export async function fetchSourceText(url: string, ai: ToMarkdown | undefined, f
   }
 
   const html = await res.text();
-  return { ok: true, text: htmlToText(html.length > MAX_BYTES ? html.slice(0, MAX_BYTES) : html) };
+  const text = htmlToText(html.length > MAX_BYTES ? html.slice(0, MAX_BYTES) : html);
+  if (refusal(text)) return { ok: false, status: res.status, reason: "refused with an error page" };
+  return { ok: true, text };
+}
+
+/**
+ * Some sites answer automated requests with an error or challenge page and a
+ * 200 status. Treat that as a refusal, so claims are never taken down
+ * because a page we could not really read lacked their quote.
+ */
+export function refusal(text: string): boolean {
+  if (text.length > 6000) return false;
+  return /\b(Error 1007|Access Denied|Request unsuccessful|Pardon Our Interruption|Just a moment\.\.\.|Attention Required|verify you are (a )?human|enable JavaScript and cookies|captcha)/i.test(text);
 }

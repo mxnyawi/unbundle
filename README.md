@@ -23,7 +23,7 @@ one number shows the monthly money you could stop paying.
   with Global Privacy Control or Do Not Track send nothing.
 - Open source (MIT); the catalogue is open data (CC BY 4.0).
 
-> **Status:** v1. 20 providers, 44 plans, 31 perks, 123 inclusions, all
+> **Status:** v1. 25 providers, 51 plans, 34 perks, 136 inclusions, all
 > verified against providers' own pages on 8 December 2026. Every quote is
 > word for word from its page. See
 > [docs/VERIFICATION.md](docs/VERIFICATION.md) for what was checked and what
@@ -150,7 +150,8 @@ src/graph/              layout, SVG edges, nodes
 src/panels/             savings panel, perk sheet, search, sheet
 worker/index.ts         Hono routes, live catalogue, scheduled() handler
 worker/refresh/         the refresh job: fetch, claims, AI checks, live overlay
-scripts/                validate, check-sources, requote, pull-live
+scripts/                validate, check-sources, requote, add-claims, pull-live, build-og-assets
+worker/og/              share-link preview images
 tests/unit/             Vitest
 tests/e2e/              Playwright
 ```

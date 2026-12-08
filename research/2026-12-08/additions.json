@@ -1,0 +1,42 @@
+{
+  "_about": "Five providers added on 2026-12-08 to reach the PRD's 25. Applied by scripts/add-claims.ts, which checks every quote on the live page first. Lloyds, Halifax and Bank of Scotland answer automated requests with an error page, Revolut with HTTP 403, iD Mobile and Vitality with HTTP 403: those stay for a person.",
+  "providers": [
+    { "id": "amex", "name": "American Express", "kind": "bank" },
+    { "id": "microsoft", "name": "Microsoft Xbox", "kind": "membership" },
+    { "id": "now", "name": "NOW", "kind": "streaming" },
+    { "id": "santander", "name": "Santander", "kind": "bank" },
+    { "id": "ulster-bank", "name": "Ulster Bank", "kind": "bank" }
+  ],
+  "perksToPlans": [
+    { "id": "xbox-game-pass-ultimate", "providerId": "microsoft", "priceMonthly": 1699, "quote": "£16.99/month after that" }
+  ],
+  "plans": [
+    { "id": "amex-platinum", "providerId": "amex", "name": "Amex Platinum Card", "priceMonthly": null, "priceAnnual": 65000, "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/", "quote": "Annual Fee £650", "note": "Credit card" },
+    { "id": "pc-game-pass", "providerId": "microsoft", "name": "PC Game Pass", "priceMonthly": 1099, "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0", "quote": "PC Game Pass £10.99/month" },
+    { "id": "now-entertainment-hbo-max", "providerId": "now", "name": "NOW Entertainment & HBO Max", "priceMonthly": 999, "sourceUrl": "https://www.nowtv.com/plans/new/entertainment", "quote": "6-month minimum term, then £9.99 a month." },
+    { "id": "santander-edge-explorer", "providerId": "santander", "name": "Santander Edge Explorer", "priceMonthly": 1700, "sourceUrl": "https://www.santander.co.uk/personal/current-accounts", "quote": "Use your card abroad with no fees from us £17 monthly fee" },
+    { "id": "santander-edge-student", "providerId": "santander", "name": "Santander Edge Student", "priceMonthly": 0, "sourceUrl": "https://www.santander.co.uk/personal/current-accounts", "quote": "Free 16-25 railcard for four years Interest free overdraft of £1,500 for the first 3 years of your studies No monthly fee.", "note": "Students only" },
+    { "id": "ulster-bank-ufirstgold", "providerId": "ulster-bank", "name": "Ulster Bank ufirstgold", "priceMonthly": 1200, "sourceUrl": "https://www.ulsterbank.co.uk/current-accounts.html", "quote": "For £12 a month you'll get: Worldwide travel insurance for you and your family.", "note": "Existing customers only" }
+  ],
+  "perks": [
+    { "id": "the-times-digital", "name": "The Times digital", "directPriceMonthly": null, "sourceUrl": null },
+    { "id": "calm-premium", "name": "Calm Premium", "directPriceMonthly": null, "sourceUrl": null },
+    { "id": "ea-play", "name": "EA Play", "directPriceMonthly": null, "sourceUrl": null },
+    { "id": "ubisoft-plus-classics", "name": "Ubisoft+ Classics", "directPriceMonthly": null, "sourceUrl": null }
+  ],
+  "edges": [
+    { "from": "amex-platinum", "to": "the-times-digital", "kind": "included", "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/", "quote": "Complimentary digital subscription to The Times" },
+    { "from": "amex-platinum", "to": "calm-premium", "kind": "included", "note": "Enrol through the Amex Experiences app.", "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/", "quote": "Get a complimentary Calm Premium Subscription when you enrol through the Amex Experiences App" },
+    { "from": "amex-platinum", "to": "travel-insurance", "kind": "included", "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/", "quote": "Enjoy comprehensive worldwide travel insurance for you & your Supplementary Cardmembers" },
+    { "from": "xbox-game-pass-ultimate", "to": "ea-play", "kind": "included", "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0", "quote": "EA Play and Ubisoft+ Classics included." },
+    { "from": "xbox-game-pass-ultimate", "to": "ubisoft-plus-classics", "kind": "included", "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0", "quote": "EA Play and Ubisoft+ Classics included." },
+    { "from": "pc-game-pass", "to": "ea-play", "kind": "included", "sourceUrl": "https://www.xbox.com/en-GB/xbox-game-pass", "quote": "PC Game Pass includes day one titles, 300+ games on PC, in-game benefits and EA Play" },
+    { "from": "now-entertainment-hbo-max", "to": "hbo-max", "kind": "included", "tier": "Basic with Ads", "sourceUrl": "https://www.nowtv.com/plans/new/entertainment", "quote": "Stream every series from HBO Max Basic with Ads" },
+    { "from": "santander-edge-explorer", "to": "travel-insurance", "kind": "included", "sourceUrl": "https://www.santander.co.uk/personal/current-accounts", "quote": "Worldwide family travel insurance, UK 24/7 GP remote access, UK and European breakdown cover and family mobile phone insurance" },
+    { "from": "santander-edge-explorer", "to": "breakdown-cover", "kind": "included", "sourceUrl": "https://www.santander.co.uk/personal/current-accounts", "quote": "Worldwide family travel insurance, UK 24/7 GP remote access, UK and European breakdown cover and family mobile phone insurance" },
+    { "from": "santander-edge-explorer", "to": "phone-insurance", "kind": "included", "sourceUrl": "https://www.santander.co.uk/personal/current-accounts", "quote": "Worldwide family travel insurance, UK 24/7 GP remote access, UK and European breakdown cover and family mobile phone insurance" },
+    { "from": "santander-edge-student", "to": "railcard", "kind": "included", "note": "16-25 Railcard, for four years.", "sourceUrl": "https://www.santander.co.uk/personal/current-accounts", "quote": "Free 16-25 railcard for four years" },
+    { "from": "ulster-bank-ufirstgold", "to": "travel-insurance", "kind": "included", "sourceUrl": "https://www.ulsterbank.co.uk/current-accounts.html", "quote": "Worldwide travel insurance for you and your family." },
+    { "from": "ulster-bank-ufirstgold", "to": "phone-insurance", "kind": "included", "sourceUrl": "https://www.ulsterbank.co.uk/current-accounts.html", "quote": "Mobile phone insurance for you and your family." }
+  ]
+}

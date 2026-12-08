@@ -5,7 +5,7 @@
  */
 import { extractText, getDocumentProxy } from "unpdf";
 import { htmlToText } from "../../worker/refresh/text";
-import { USER_AGENT } from "../../worker/refresh/fetch";
+import { refusal, USER_AGENT } from "../../worker/refresh/fetch";
 
 export type PageText = { ok: true; text: string } | { ok: false; reason: string };
 
@@ -34,5 +34,6 @@ async function load(url: string): Promise<PageText> {
     const { text } = await extractText(pdf, { mergePages: true });
     return { ok: true, text: String(text).replace(/\s+/g, " ").trim() };
   }
-  return { ok: true, text: htmlToText(await res.text()) };
+  const text = htmlToText(await res.text());
+  return refusal(text) ? { ok: false, reason: "refused with an error page" } : { ok: true, text };
 }

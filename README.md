@@ -11,6 +11,13 @@ same result is laid out as short trees instead of a graph: what you get
 twice first, then a card per plan with what it includes and the chains it
 passes on, so no line ever crosses another.
 
+Starting from scratch? **Find the cheapest mix** works the other way round.
+List what you want (Netflix, Disney+, a Railcard) and it searches every plan
+and bank account for the cheapest set that covers all of it, counting what you
+already pay for as free. It says which extra to pick on plans with a choice,
+when yearly billing is cheaper, and what else comes along. You can leave out
+whole kinds of plan, such as phone or bank switches.
+
 - No sign-up, no bank linking. Your selections stay in your browser and in a
   share link you choose to send.
 - Every perk links to the page that proves it, with the exact quote and a
@@ -48,7 +55,7 @@ directly, but also arrives free through Monzo Perks. Each **edge** has a kind:
 | Kind | Meaning | Counts towards the saving? |
 |---|---|---|
 | `included` | Always on while the parent plan is active | Yes |
-| `pickOne` | One of a named group (EE Inclusive Extras, O2 Ultimate Extra) | Yes, but only one per group (the most valuable) |
+| `pickOne` | One of a named group (EE Inclusive Extras, O2 Ultimate Extra) | Yes, but only one per group (the most valuable, or the one you picked) |
 | `conditional` | On only when a condition holds: `paidDirect`, `annualBilling`, `age18to24`, `newCustomer` | Yes, except `newCustomer` |
 | `trial` | Time-limited, e.g. 6 months free | No, shown only |
 
@@ -150,9 +157,10 @@ data/schema.ts          Zod schema, run at build
 research/2026-12-08/    raw verification findings, demand report, merge script
 src/lib/reach.ts        pure function: selections -> lit, counts, saving
 src/lib/tree.ts         pure: the reach result arranged as trees for phones
+src/lib/best.ts         pure: cheapest set of plans covering a wish list
 src/graph/              desktop graph: layout, SVG edges, nodes
 src/phone/              phone layout: plan chips and card trees
-src/panels/             savings panel, perk sheet, search, sheet
+src/panels/             savings panel, perk sheet, search, cheapest mix, sheet
 worker/index.ts         Hono routes, live catalogue, scheduled() handler
 worker/refresh/         the refresh job: fetch, claims, AI checks, live overlay
 scripts/                validate, check-sources, requote, add-claims, pull-live, build-og-assets

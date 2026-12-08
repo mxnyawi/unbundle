@@ -14,13 +14,14 @@ import { RollingNumber } from "./panels/RollingNumber";
 import { Sheet } from "./panels/Sheet";
 import { PerkDetail } from "./panels/PerkDetail";
 import { Search } from "./panels/Search";
+import { Wishlist } from "./panels/Wishlist";
 import { CloseButton } from "./panels/Sheet";
 import { Status } from "./Status";
 
 const STORAGE_KEY = "unbundle:v1";
 const REPO_URL = "https://github.com/mxnyawi/unbundle";
 
-type SheetContent = { kind: "item"; id: string } | { kind: "search" } | { kind: "overlaps" };
+type SheetContent = { kind: "item"; id: string } | { kind: "search" } | { kind: "overlaps" } | { kind: "wish" };
 
 function initialSelection(): { selection: Selection; fromShare: boolean } {
   const match = location.pathname.match(/^\/s\/([A-Za-z0-9_-]+)/);
@@ -175,6 +176,9 @@ function Main() {
           </svg>
           Search
         </button>
+        <button type="button" className="ghost-button" onClick={() => openSheet({ kind: "wish" })}>
+          Find the cheapest mix
+        </button>
       </TopActions>
 
       <main className="layout">
@@ -231,7 +235,15 @@ function Main() {
       {sheet && (
         <Sheet
           open={sheetOpen}
-          label={sheet.kind === "search" ? "Search" : sheet.kind === "overlaps" ? "Your doubles" : "Details"}
+          label={
+            sheet.kind === "search"
+              ? "Search"
+              : sheet.kind === "overlaps"
+                ? "Your doubles"
+                : sheet.kind === "wish"
+                  ? "Find the cheapest mix"
+                  : "Details"
+          }
           onClose={closeSheet}
           onClosed={() => setSheet(null)}
         >
@@ -248,6 +260,7 @@ function Main() {
             />
           )}
           {sheet.kind === "search" && <Search paid={paid} onPick={pick} onClose={closeSheet} />}
+          {sheet.kind === "wish" && <Wishlist selection={selection} today={today} onClose={closeSheet} />}
           {sheet.kind === "overlaps" && (
             <>
               <div className="sheet-top">

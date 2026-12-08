@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dependentsOf, indexCatalogue, reach, type Selection } from "../../src/lib/reach";
+import { dependentsOf, indexCatalogue, pickKey, reach, type Selection } from "../../src/lib/reach";
 import { fixture } from "./fixture";
 
 const ix = indexCatalogue(fixture);
@@ -126,5 +126,19 @@ describe("reach", () => {
   it("lists perks that depend on paying for a membership yourself", () => {
     const r = run(["uber-one"]);
     expect(dependentsOf(r, ix, "uber-one").map((d) => d.edge.to)).toEqual(["disney-plus"]);
+  });
+
+  it("honours the option a person picked and blocks the rest of its group", () => {
+    const key = pickKey({ from: "ee-extras", group: "extras" });
+    const r = run(["ee-extras", "netflix"], { picks: { [key]: ["netflix"] } });
+    const netflix = r.edges.find((e) => e.edge.from === "ee-extras" && e.edge.to === "netflix")!;
+    const music = r.edges.find((e) => e.edge.from === "ee-extras" && e.edge.to === "apple-music")!;
+    expect(netflix.state).toBe("active");
+    expect(music.state).toBe("blocked");
+    expect(music.reason).toBe("You picked something else");
+    // A chosen option is a plain inclusion, so paying for it too is a full double.
+    expect(r.nodes.get("netflix")!.overlap).toBe(true);
+    expect(r.saving).toBe(599);
+    expect(r.nodes.get("apple-music")!.count).toBe(0);
   });
 });

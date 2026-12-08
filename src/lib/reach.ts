@@ -14,6 +14,17 @@ export interface Selection {
   annual: readonly string[];
   /** The person is aged 18 to 24. */
   age18to24?: boolean;
+  /**
+   * The options chosen in "pick one" groups, keyed by `pickKey(edge)`. A group
+   * listed here offers only its chosen options; the rest are blocked. A group
+   * not listed stays open: every option is shown as one you could pick.
+   */
+  picks?: Readonly<Record<string, readonly string[]>>;
+}
+
+/** The key of a "pick one" group: the plan that offers it and the group id. */
+export function pickKey(edge: Pick<Edge, "from" | "group">): string {
+  return `${edge.from}#${edge.group ?? ""}`;
 }
 
 export const EMPTY_SELECTION: Selection = { paid: [], annual: [] };
@@ -136,7 +147,7 @@ export function reach(ix: Indexed, selection: Selection, today: string): ReachRe
     changed = false;
     edges.forEach((edge, i) => {
       if (!live[i] || !on.has(edge.from)) return;
-      const [state, reason] = edgeState(ix, edge, paid, annual, selection.age18to24 === true);
+      const [state, reason] = edgeState(ix, edge, paid, annual, selection.age18to24 === true, selection.picks);
       if (states[i] !== state) {
         states[i] = state;
         reasons[i] = reason;
@@ -227,13 +238,17 @@ function edgeState(
   paid: ReadonlySet<string>,
   annual: ReadonlySet<string>,
   age18to24: boolean,
+  picks: Selection["picks"],
 ): [EdgeState, string | undefined] {
   const parent = nameOf(ix, edge.from);
   switch (edge.kind) {
     case "included":
       return ["active", undefined];
-    case "pickOne":
-      return ["option", "You pick one"];
+    case "pickOne": {
+      const chosen = picks?.[pickKey(edge)];
+      if (!chosen) return ["option", "You pick one"];
+      return chosen.includes(edge.to) ? ["active", undefined] : ["blocked", "You picked something else"];
+    }
     case "trial":
       return ["trial", edge.duration ? `Free for ${edge.duration}` : "Free trial"];
     case "conditional":

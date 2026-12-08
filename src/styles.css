@@ -186,8 +186,13 @@ h1 {
 
 .top-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
+}
+
+.top-actions .hint {
+  white-space: nowrap;
 }
 
 .ghost-button {
@@ -1768,4 +1773,127 @@ button.m-row-text:active {
 
 .m-age {
   margin-top: 8px;
+}
+
+/* ---------- Cheapest mix (src/panels/Wishlist.tsx) ----------
+   Static on purpose: the sheet's own motion is the only movement here. */
+
+.wish {
+  display: grid;
+  gap: 26px;
+}
+
+.wish .m-h {
+  margin-top: 0;
+}
+
+.wish-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wish-input,
+.wish-matches,
+.wish-suggest {
+  margin-top: 12px;
+}
+
+.wish .wish-hint {
+  margin: -4px 0 10px;
+}
+
+.combos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.combo {
+  padding: 16px 16px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+}
+
+.combo[data-first="true"] {
+  border-color: var(--lit);
+}
+
+.combo-head {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.combo-price {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.combo-flag {
+  margin-left: auto;
+  align-self: center;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--lit);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.combo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.combo-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.combo-row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.combo-name {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.combo-cost {
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.combo-meta,
+.combo-gives {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.combo-gives {
+  color: var(--ink);
+}
+
+.combo-extras,
+.wish-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }

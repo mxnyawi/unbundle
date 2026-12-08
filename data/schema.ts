@@ -165,6 +165,7 @@ export const Catalogue = z
   });
 
 export type Provider = z.infer<typeof Provider>;
+export type ProviderKind = z.infer<typeof ProviderKind>;
 export type Plan = z.infer<typeof Plan>;
 export type Perk = z.infer<typeof Perk>;
 export type Edge = z.infer<typeof Edge>;

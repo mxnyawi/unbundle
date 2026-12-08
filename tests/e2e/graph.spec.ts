@@ -67,6 +67,21 @@ test("search adds a plan that is not on the graph", async ({ page }) => {
   await expect(paidFor(page, "Apple One Family")).toBeVisible();
 });
 
+test("the cheapest mix covers what you want", async ({ page }) => {
+  await page.getByRole("button", { name: "Find the cheapest mix" }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: "Add Netflix" }).click();
+  await sheet.getByRole("button", { name: "Add Disney+" }).click();
+  const first = sheet.locator(".combo").first();
+  await expect(first.locator(".combo-flag")).toHaveText("Cheapest");
+  await expect(first.locator(".combo-price")).toHaveText(/^£\d+\.\d\d$/);
+  await expect(first).toContainText("Netflix");
+  await expect(first).toContainText("Disney+");
+  // A wish comes off with one tap.
+  await sheet.getByRole("button", { name: /^Disney\+.*remove/ }).click();
+  await expect(sheet.locator(".combo").first()).not.toContainText("Disney+");
+});
+
 test("a shared link restores the sender's selection", async ({ page }) => {
   await plan(page, "Sky Ultimate TV").click();
   const encoded = await page.evaluate(() => localStorage.getItem("unbundle:v1"));

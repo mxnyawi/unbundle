@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("empty state asks what you pay for", async ({ page }) => {
-  await expect(page.getByText("Tap what you pay for.")).toBeVisible();
+  await expect(page.getByText("Tap what you pay for.", { exact: true })).toBeVisible();
   await expect(saving(page)).toHaveText("£0.00");
 });
 
@@ -67,19 +67,38 @@ test("search adds a plan that is not on the graph", async ({ page }) => {
   await expect(paidFor(page, "Apple One Family")).toBeVisible();
 });
 
-test("the landing page leads to both tools", async ({ page }) => {
+test("the landing page answers on the first screen and leads to both tools", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Stop paying twice for subscriptions." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Are you paying for something twice?" })).toBeVisible();
   // The tools' header is not part of the landing page.
   await expect(page.getByRole("heading", { name: "Already paid for." })).toBeHidden();
-  await expect(page.locator(".land-edge").first()).toBeAttached();
 
-  await page.getByRole("link", { name: /See what you get free/ }).click();
+  // A first visit shows an example, worked out by the real engine.
+  const answer = page.locator("#answer");
+  await expect(page.getByText("This is an example.")).toBeVisible();
+  await expect(answer.locator('.lp-pill[data-twice="true"]', { hasText: "Netflix" }).first()).toBeVisible();
+
+  // The first tap replaces the example with the visitor's own list.
+  const chip = (name: string) => page.locator(".lp-chip", { hasText: new RegExp(`^${esc(name)}$`) });
+  await chip("Barclays Blue Rewards").click();
+  await expect(chip("Barclays Blue Rewards")).toHaveAttribute("aria-pressed", "true");
+  await expect(chip("Sky Ultimate TV")).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByText("This is an example.")).toBeHidden();
+  await expect(answer.locator(".lp-pill", { hasText: "Apple TV" })).toBeVisible();
+
+  // Paying for Apple TV as well shows it twice, with the saving in pounds and pence.
+  await chip("Apple TV").click();
+  await expect(answer.locator('.lp-pill[data-twice="true"]', { hasText: "Apple TV" })).toBeVisible();
+  await expect(answer.locator(".lp-save strong")).toHaveText(/^£\d+\.\d\d$/);
+
+  // The checker carries on with the same choices.
+  await answer.getByRole("link", { name: "Open the full checker" }).click();
   await expect(page).toHaveURL(/\/check$/);
   await expect(page.getByRole("heading", { name: "Already paid for." })).toBeVisible();
+  await expect(paidFor(page, "Barclays Blue Rewards")).toBeVisible();
 
   await page.goto("/");
-  await page.getByRole("link", { name: /Find the cheapest mix/ }).click();
+  await page.getByRole("link", { name: "Find the cheapest way to get it" }).click();
   await expect(page).toHaveURL(/\/mix$/);
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("heading", { name: "Find the cheapest mix" })).toBeVisible();
@@ -89,13 +108,17 @@ test("the landing page leads to both tools", async ({ page }) => {
   await expect(page).toHaveURL(/\/check$/);
 });
 
-test("the landing page is still under reduced motion", async ({ browser }) => {
+test("the landing page changes instantly under reduced motion", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.locator(".land-edge").first()).toBeAttached();
-  await expect(page.locator(".land-pulse").first()).toBeHidden();
-  await expect(page.locator(".land-x2")).toHaveCSS("opacity", "1");
+  await page.locator(".lp-chip", { hasText: /^Sky Ultimate TV$/ }).click();
+  const pill = page.locator("#answer .lp-pill").first();
+  await expect(pill).toBeVisible();
+  // The site-wide reduced-motion rule leaves at most a 0.01ms transition.
+  const seconds = await pill.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
+  expect(seconds).toBeLessThan(0.001);
+  await expect(pill).toHaveCSS("opacity", "1");
   await context.close();
 });
 

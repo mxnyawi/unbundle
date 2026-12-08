@@ -12,7 +12,7 @@
   --overlap-text: #c2410c;
   --overlap-border: #f3c4ae;
   --card: #ffffff;
-  --display: "Unbounded Variable", "Unbounded", system-ui, sans-serif;
+  --display: "Figtree Variable", "Figtree", system-ui, sans-serif;
   --body: "Manrope Variable", "Manrope", system-ui, sans-serif;
 
   /* Motion. Strong ease-out for things that arrive and for quick retreats;
@@ -143,7 +143,7 @@ a:hover {
 
 .logo {
   font-family: var(--display);
-  font-weight: 700;
+  font-weight: 850;
   font-size: 18px;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -162,7 +162,7 @@ a:hover {
 h1 {
   margin: 0;
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 800;
   font-size: clamp(32px, 6vw, 44px);
   letter-spacing: -0.035em;
   line-height: 1;
@@ -589,7 +589,7 @@ h1 {
 
 .saving-number {
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 800;
   font-size: 64px;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -680,7 +680,7 @@ h1 {
 
 .included-number {
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 800;
   font-size: 32px;
   letter-spacing: -0.03em;
   color: var(--lit);
@@ -1011,7 +1011,7 @@ h1 {
 .sheet-title {
   margin: 0 0 6px;
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 800;
   font-size: 36px;
   letter-spacing: -0.04em;
   line-height: 1.05;
@@ -1063,7 +1063,7 @@ h1 {
 
 .hub-count {
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 800;
   font-size: 34px;
   letter-spacing: -0.04em;
   color: var(--lit);
@@ -1162,7 +1162,7 @@ h1 {
 
 .sheet-saving-value {
   font-family: var(--display);
-  font-weight: 500;
+  font-weight: 800;
   font-size: 28px;
   letter-spacing: -0.03em;
   color: var(--overlap-text);
@@ -1898,342 +1898,716 @@ button.m-row-text:active {
   color: var(--muted);
 }
 
-/* ---------- Landing (/) ---------- */
+/* ---------- Landing (/) ----------
+   The checker's first step on one page. Pastel colour and a line icon for
+   each kind of plan, white pills for what's included, an orange outline for
+   what you pay for twice. Motion only answers a tap. */
 
-.home-top {
-  max-width: 820px;
-  margin: 8px 0 44px;
+[data-page="home"] {
+  --home-bg: #f3f1fb;
+  --home-soft: #f8f7fd;
+  --home-line: #e4e1ef;
+  --tv: #ffe9a8;
+  --bank: #bfeedd;
+  --phone: #d9d2ff;
+  --own: #cfe6ff;
+  --win: #0b7a4b;
+  --lift: 0 1px 0 rgb(25 28 51 / 5%), 0 10px 24px -14px rgb(25 28 51 / 35%);
+  background: var(--home-bg);
+}
+
+[data-page="home"] body {
+  background: var(--home-bg);
+  font-family: var(--display);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+[data-page="home"] .page {
+  max-width: 1208px;
+  padding: 0 24px 0;
+}
+
+/* Masthead and headline: static HTML in index.html, painted before scripts. */
+.home-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 80px;
+}
+
+.home-mark {
+  font-weight: 850;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.home-nav a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-btn,
+.lp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff !important;
+  font-weight: 750;
+  font-size: 15px;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out);
+}
+
+.home-btn:active,
+.lp-button:active,
+.lp-chip:active {
+  transform: scale(0.97);
+}
+
+.home-hero {
+  text-align: center;
+  padding-block: 40px 36px;
 }
 
 .home-title {
-  margin-top: 18px;
-  font-size: clamp(36px, 6.4vw, 68px);
-  line-height: 1.02;
+  max-width: 900px;
+  margin: 0 auto;
+  font-family: var(--display);
+  font-weight: 850;
+  font-size: clamp(40px, 5.4vw, 74px);
+  line-height: 1;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
 .home-sub {
-  margin: 20px 0 0;
-  max-width: 60ch;
-  font-size: clamp(16px, 1.5vw, 19px);
+  max-width: 560px;
+  margin: 20px auto 0;
+  font-size: 20px;
   color: var(--muted);
   text-wrap: pretty;
 }
 
-.land-stage {
-  position: relative;
+/* The tool */
+.lp-tool {
   display: grid;
-  gap: 48px;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: var(--lift);
 }
 
-@media (min-width: 960px) {
-  .land-stage {
-    grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1fr);
-    align-items: stretch;
-    gap: 0;
+.lp-pick {
+  padding: 24px 20px 20px;
+}
+
+.lp-answer {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--home-soft);
+}
+
+.lp-eyebrow {
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.lp-example {
+  margin: -8px 0 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.lp-group {
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.lp-group:last-child {
+  margin-bottom: 0;
+}
+
+.lp-group legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.lp-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--ink);
+}
+
+.lp-icon[data-group="tv"],
+.lp-from i[data-group="tv"] {
+  background: var(--tv);
+}
+.lp-icon[data-group="bank"],
+.lp-from i[data-group="bank"] {
+  background: var(--bank);
+}
+.lp-icon[data-group="phone"],
+.lp-from i[data-group="phone"] {
+  background: var(--phone);
+}
+.lp-icon[data-group="own"],
+.lp-from i[data-group="own"] {
+  background: var(--own);
+}
+
+.lp-svg,
+.lp-tick,
+.lp-arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--home-line);
+  border-radius: 999px;
+  background: var(--home-soft);
+  font-size: 15px;
+  font-weight: 650;
+  text-align: left;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.lp-tick {
+  display: none;
+  stroke-width: 2.6;
+}
+
+.lp-chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: var(--lift);
+}
+
+.lp-chip[aria-pressed="true"] .lp-tick {
+  display: block;
+}
+
+.lp-chip[data-group="tv"][aria-pressed="true"] {
+  background: var(--tv);
+}
+.lp-chip[data-group="bank"][aria-pressed="true"] {
+  background: var(--bank);
+}
+.lp-chip[data-group="phone"][aria-pressed="true"] {
+  background: var(--phone);
+}
+.lp-chip[data-group="own"][aria-pressed="true"] {
+  background: var(--own);
+}
+
+.lp-chip:focus-visible,
+.lp-more:focus-visible,
+.lp-peek:focus-visible {
+  outline: 2px solid var(--lit);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lp-chip[aria-pressed="false"]:hover {
+    border-color: #b9b4cc;
   }
 }
 
-.land-field {
-  position: absolute;
-  top: 0;
-  left: 0;
-  overflow: visible;
-  pointer-events: none;
+.lp-big {
+  margin: 0 0 20px;
+  font-size: 30px;
+  font-weight: 850;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
-.land-card {
-  position: relative;
-  z-index: 1;
+.lp-empty {
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+
+.lp-save {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 270px;
-  padding: 30px 28px 26px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--card);
-  color: var(--ink);
-  text-decoration: none;
-  transition:
-    transform 160ms var(--ease-out),
-    border-color 200ms ease;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: var(--lift);
 }
 
-.land-card:hover {
-  color: var(--ink);
+.lp-save strong {
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--overlap-text);
+  white-space: nowrap;
 }
 
-.land-card:active {
-  transform: scale(0.98);
-}
-
-.land-eyebrow {
+.lp-save p {
   margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.lp-save b {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.lp-from {
+  margin-bottom: 16px;
+}
+
+.lp-from > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
   font-size: 13px;
   font-weight: 700;
   color: var(--muted);
 }
 
-.land-title {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: clamp(26px, 2.6vw, 34px);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+.lp-from i {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: none;
 }
 
-.land-body {
+.lp-from ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
-  max-width: 40ch;
-  color: var(--muted);
+  padding: 0;
+  list-style: none;
 }
 
-.land-cta {
+.lp-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 18px;
-  font-weight: 700;
-  color: var(--lit);
-}
-
-.land-arrow {
-  transition: transform 200ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .land-card:hover {
-    border-color: var(--lit);
-  }
-
-  .land-card:hover .land-arrow {
-    transform: translateX(3px);
-  }
-}
-
-/* The perks between the two cards. */
-.land-pills {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-@media (min-width: 960px) {
-  .land-pills {
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-  }
-}
-
-@media (max-width: 959px) {
-  .land-pill[data-optional="true"] {
-    display: none;
-  }
-}
-
-.land-pill {
-  position: relative;
-  isolation: isolate;
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: var(--card);
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--lift);
   font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
+  font-weight: 750;
 }
 
-/* The lit state, faded in on top so only opacity moves. */
-.land-pill::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  border: 1px solid var(--lit);
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--lit) 9%, var(--card));
-  opacity: 0;
+.lp-pill small {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
 }
 
-.land-pill[data-twice="true"]::before {
-  border-color: var(--overlap-border);
-  background: var(--overlap-fill);
+.lp-pill[data-option="true"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px #a19cb8;
 }
 
-.land-x2 {
-  position: absolute;
-  top: -9px;
-  right: -12px;
-  padding: 2px 7px;
-  border-radius: 99px;
-  background: var(--overlap);
-  color: #fff;
-  font-size: 11px;
+.lp-pill[data-twice="true"] {
+  gap: 5px;
+  color: var(--overlap-text);
+  box-shadow: inset 0 0 0 2px var(--overlap-text);
+}
+
+.lp-pill[data-twice="true"][data-option="true"] {
+  background: #fff;
+}
+
+/* A pill that a tap brings in rises 4px and fades in; never on load. */
+.lp[data-live="true"] .lp-pill {
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 30ms);
+}
+
+@starting-style {
+  .lp[data-live="true"] .lp-pill {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.lp-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: auto;
+  font-weight: 750;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lp-alt {
+  margin: 24px 0 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.lp-alt a {
+  color: var(--win);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Sections */
+.lp-section {
+  padding-block: 96px;
+}
+
+.lp-section + .lp-section {
+  border-top: 1px solid #e2def0;
+}
+
+.lp-section h2 {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 850;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lp-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+
+.lp-text {
+  max-width: 440px;
+  margin: 14px 0 24px;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.lp-bars {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 28px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: var(--lift);
+}
+
+.lp-bars figcaption {
   font-weight: 800;
-  opacity: 0;
-  transform: scale(0.9);
 }
 
-.land-edge {
-  fill: none;
-  stroke: var(--rest);
-  stroke-width: 1.5;
-  transition: stroke 200ms ease;
-}
-
-/* A short comet that travels the curve. pathLength="100" makes every curve
-   the same length to the dash, so one set of numbers fits all of them. */
-.land-pulse {
-  fill: none;
-  stroke: var(--lit);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 22 200;
-  stroke-dashoffset: 24;
-  animation: land-pulse-in 8s infinite both;
-}
-
-.land-pulse[data-side="out"] {
-  animation-name: land-pulse-out;
-}
-
-.land-pulse[data-twice="true"] {
-  stroke: var(--overlap);
-}
-
-.land-stage[data-ready="true"] .land-pill::before {
-  animation: land-glow 8s var(--delay) infinite both;
-}
-
-.land-stage[data-ready="true"] .land-x2 {
-  animation: land-badge 8s var(--delay) infinite both;
-}
-
-.land-stage[data-run="false"] .land-pulse,
-.land-stage[data-run="false"] .land-pill::before,
-.land-stage[data-run="false"] .land-x2 {
-  animation-play-state: paused;
-}
-
-/* One perk's loop, 8s: in to the pill (0–15%), the pill lights (14–17%),
-   out to the mix (17–32%), the pill fades (34–40%), then rest. */
-@keyframes land-pulse-in {
-  0% {
-    stroke-dashoffset: 24;
-    animation-timing-function: var(--ease-in-out);
-  }
-  15%,
-  100% {
-    stroke-dashoffset: -104;
-  }
-}
-
-@keyframes land-pulse-out {
-  0%,
-  17% {
-    stroke-dashoffset: 24;
-    animation-timing-function: var(--ease-in-out);
-  }
-  32%,
-  100% {
-    stroke-dashoffset: -104;
-  }
-}
-
-@keyframes land-glow {
-  0%,
-  14% {
-    opacity: 0;
-    animation-timing-function: var(--ease-out);
-  }
-  17%,
-  34% {
-    opacity: 1;
-    animation-timing-function: var(--ease-out);
-  }
-  40%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes land-badge {
-  0%,
-  14% {
-    opacity: 0;
-    transform: scale(0.9);
-    animation-timing-function: var(--ease-out);
-  }
-  17%,
-  34% {
-    opacity: 1;
-    transform: scale(1);
-    animation-timing-function: var(--ease-out);
-  }
-  40%,
-  100% {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-}
-
-/* Hovering a tool lights the curves on its side. Focus shows the same,
-   without the fade, because it comes from the keyboard. */
-@media (hover: hover) and (pointer: fine) {
-  .land-stage:has([data-feature="check"]:hover) .land-edge[data-side="in"],
-  .land-stage:has([data-feature="mix"]:hover) .land-edge[data-side="out"] {
-    stroke: color-mix(in srgb, var(--lit) 55%, var(--rest));
-  }
-}
-
-.land-stage:has([data-feature="check"]:focus-visible) .land-edge[data-side="in"],
-.land-stage:has([data-feature="mix"]:focus-visible) .land-edge[data-side="out"] {
-  stroke: color-mix(in srgb, var(--lit) 55%, var(--rest));
-  transition: none;
-}
-
-.land-facts {
+.lp-bar p {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 28px;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lp-bar i {
+  display: block;
+  height: 44px;
+  border-radius: 999px;
+  background: #e7e4f2;
+}
+
+.lp-bar[data-win="true"] i {
+  background: var(--bank);
+}
+
+.lp-bar small {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.lp-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
   margin: 40px 0 0;
   padding: 0;
   list-style: none;
+}
+
+.lp-steps li {
+  padding: 24px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--lift);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.lp-steps .lp-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 18px;
+}
+
+.lp-steps small {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.lp-quote {
+  margin: 0;
+  padding: 28px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: var(--lift);
+}
+
+.lp-quote p {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.lp-quote footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
   font-size: 14px;
   color: var(--muted);
 }
 
-.land-facts strong {
-  color: var(--ink);
+.lp-quote .lp-icon {
+  width: 26px;
+  height: 26px;
 }
 
-/* Reduced motion: a still picture of the same idea. No pulses; Netflix
-   already shows ×2; hover and press change at once. */
-@media (prefers-reduced-motion: reduce) {
-  .land-pulse {
+.lp-quote a {
+  color: inherit;
+}
+
+.lp-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 20px 36px;
+  border-top: 1px solid #e2def0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.lp-footer p {
+  margin: 0;
+}
+
+.lp-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.lp-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+
+.lp-peek {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .home-bar {
+    height: 64px;
+  }
+
+  .home-nav a:not(.home-btn) {
     display: none;
   }
 
-  .land-stage[data-ready="true"] .land-pill::before,
-  .land-stage[data-ready="true"] .land-x2 {
-    animation: none;
+  .home-hero {
+    padding-block: 20px 24px;
   }
 
-  .land-pill[data-twice="true"]::before,
-  .land-x2 {
-    opacity: 1;
-    transform: none;
+  .home-sub {
+    margin-top: 12px;
+    font-size: 17px;
   }
 
-  .land-card,
-  .land-arrow,
-  .land-edge {
+  [data-page="home"] .page {
+    padding-inline: 16px;
+  }
+
+  .lp-tool {
+    grid-template-columns: 1fr;
+    padding: 8px;
+    border-radius: 26px;
+  }
+
+  .lp-pick {
+    padding: 16px 12px 12px;
+  }
+
+  .lp-answer {
+    padding: 20px;
+    border-radius: 20px;
+  }
+
+  .lp-chip {
+    font-size: 14px;
+    padding: 0 13px;
+  }
+
+  .lp-big {
+    font-size: 24px;
+  }
+
+  .lp-save strong {
+    font-size: 32px;
+  }
+
+  .lp-section {
+    padding-block: 64px;
+  }
+
+  .lp-section h2 {
+    font-size: 32px;
+  }
+
+  .lp-two {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .lp-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-footer {
+    padding-bottom: 96px;
+  }
+
+  .lp-peek {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 8px 0 22px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 750;
+    text-decoration: none;
+    box-shadow: 0 12px 30px -10px rgb(25 28 51 / 50%);
+  }
+
+  .lp-peek[hidden] {
+    display: none;
+  }
+
+  .lp-peek em {
+    font-style: normal;
+    color: #ffb48a;
+  }
+
+  .lp-peek b {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 14px;
+  }
+}
+
+/* Reduced motion: every change is instant. */
+@media (prefers-reduced-motion: reduce) {
+  .home-btn,
+  .lp-button,
+  .lp-chip,
+  .lp[data-live="true"] .lp-pill {
     transition: none;
+  }
+
+  .home-btn:active,
+  .lp-button:active,
+  .lp-chip:active {
+    transform: none;
   }
 }

@@ -11,10 +11,12 @@ same result is laid out as short trees instead of a graph: what you get
 twice first, then a card per plan with what it includes and the chains it
 passes on, so no line ever crosses another.
 
-The front page (`/`) leads to both tools: **See what you get free**
-(`/check`) and **Find the cheapest mix** (`/mix`). Behind them, a quiet
-animation shows what links the two: perks travel from your plans into the
-mix, and one arrives twice. With reduced motion on it is a still picture.
+The front page (`/`) is the checker's first step. Tap the TV, bank, phone
+and streaming plans you pay for, and the answer appears beside them: what
+they include, what you pay for twice and what that costs. It uses the same
+engine and saves the same choices, so **Open the full checker** (`/check`)
+carries on from there. Below it, a real cheapest mix worked out on the spot
+leads to **Find the cheapest mix** (`/mix`).
 
 Starting from scratch? **Find the cheapest mix** works the other way round.
 List what you want (Netflix, Disney+, a Railcard) and it searches every plan
@@ -168,7 +170,7 @@ src/lib/best.ts         pure: cheapest set of plans covering a wish list
 src/graph/              desktop graph: layout, SVG edges, nodes
 src/phone/              phone layout: plan chips and card trees
 src/panels/             savings panel, perk sheet, search, cheapest mix, sheet
-src/Landing.tsx         the front page: both tools and the perks between them
+src/Landing.tsx         the front page: a quick check that leads to both tools
 worker/index.ts         Hono routes, live catalogue, scheduled() handler
 worker/refresh/         the refresh job: fetch, claims, AI checks, live overlay
 scripts/                validate, check-sources, requote, add-claims, pull-live, build-og-assets

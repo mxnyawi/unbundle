@@ -8,6 +8,16 @@ import { htmlToText, markdownToText, siteOf } from "./text";
 
 export const USER_AGENT = "unbundle-freshness/1.0 (+https://github.com/mxnyawi/unbundle)";
 
+/**
+ * What we ask for. Some sites (Uber) answer a request that accepts "anything" with HTTP
+ * 406, so say plainly that we want a page, in British English.
+ */
+export const FETCH_HEADERS = {
+  "user-agent": USER_AGENT,
+  accept: "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.5",
+  "accept-language": "en-GB,en;q=0.9",
+};
+
 /** Pages larger than this are cut, to keep the cron inside its CPU budget. */
 export const MAX_BYTES = 1_500_000;
 
@@ -24,7 +34,7 @@ export async function fetchSourceText(url: string, ai: ToMarkdown | undefined, f
   let res: Response;
   try {
     res = await fetcher(url, {
-      headers: { "user-agent": USER_AGENT, accept: "text/html,application/pdf;q=0.9,*/*;q=0.5" },
+      headers: FETCH_HEADERS,
       redirect: "follow",
       signal: AbortSignal.timeout(20_000),
     });

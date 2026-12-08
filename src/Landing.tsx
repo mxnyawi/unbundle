@@ -194,7 +194,7 @@ export function Landing() {
     >
       {nameOf(ix, item.id)}
       {item.overlap ? (
-        <span>· you pay twice</span>
+        <span>{result.nodes.get(item.id)?.paid ? "· you pay twice" : "· comes twice"}</span>
       ) : (
         item.price != null && <small>{formatPence(item.price)}</small>
       )}
@@ -250,7 +250,7 @@ export function Landing() {
               <>
                 <p className="lp-big">
                   {n} {n === 1 ? "thing" : "things"}
-                  {twice > 0 ? `, and ${count(twice)} you pay for twice.` : "."}
+                  {twice > 0 ? `, and ${count(twice)} you ${result.overlaps.every((o) => o.paid) ? "pay for" : "get"} twice.` : "."}
                 </p>
                 {twice > 0 && (
                   <div className="lp-save">
@@ -408,7 +408,7 @@ function Proof() {
       <div>
         <h2 id="proof-title">Every answer links to the provider's own page.</h2>
         <p className="lp-text">
-          {catalogue.providers.length} providers and {catalogue.plans.length} plans, checked{" "}
+          {catalogue.providers.length} providers and {catalogue.plans.length} plans, last updated{" "}
           {longDate(catalogue.updatedAt)}. No sign-up, no bank linking. Your choices stay on your device.
         </p>
       </div>

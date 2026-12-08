@@ -104,8 +104,9 @@ find. All 74 changes passed. Along the way:
   Rounder's row). The table's column headings do not survive text
   extraction, so a person matched each row to its plan.
 
-`npm run check-sources` now passes on every page except Uber One, which
-answers automated requests with HTTP 406.
+`npm run check-sources` then passed on every page except Uber One, which
+answered HTTP 406. That turned out not to be a refusal (see the review
+below).
 
 ## Five more providers (same day)
 
@@ -133,9 +134,9 @@ not really read.
 
 ## Review: rules the build now enforces (same day)
 
-A full review re-read all 56 source pages. Every quote is still on its page,
-except the two Uber pages, which answer HTTP 406. It also turned four habits
-into rules that `npm run validate` and the refresh job both enforce:
+A full review re-read all 56 source pages. Every quote is on its page. It
+also turned four habits into rules that `npm run validate` and the refresh
+job both enforce:
 
 - A price needs its proof. A plan or perk with a price must carry a quote
   that states that figure, the yearly one too. "£0" needs "no monthly fee".
@@ -143,18 +144,31 @@ into rules that `npm run validate` and the refresh job both enforce:
 - A redirect to another site counts as a page we could not read.
 - Only "pick one" edges take `group` and `picks`; a group's edges must agree.
 
-Open points for a person, none of which blocks the build:
+What the review changed in the data:
 
-- [ ] YouTube Premium Lite's £7.99 is Monzo's figure ("usually £7.99"), not
-  YouTube's. Sky states discovery+ at "RRP £3.99pm" the same way, and that
-  one is left unpriced. Pick one rule for prices quoted by a partner.
-- [ ] Nine inclusions rest on a quote of under four words ("Breakdown
-  cover", "Tastecard membership."). Such words stay on a page after a plan
-  drops the perk. `npm run validate` lists them; each needs a full sentence.
-- [ ] Seventeen quotes join two passages with "...". Both parts are checked,
-  but nothing checks they sit together. Worth one passage each.
+- **Uber's HTTP 406 was not a block.** Uber answers 406 to a request that
+  says it accepts anything, and its robots.txt allows both pages. Asking for
+  `text/html` in British English, still under our own name, gets the page.
+  Both Uber quotes are confirmed, the Disney+ terms give the same end date
+  (24 May 2027), and the Uber One page has moved to `/gb/en/uber-one/`.
+- **35 inclusions were requoted** with one passage each. Quotes of two or
+  three words ("Breakdown cover", "Tastecard membership.") and quotes that
+  joined two passages with "..." are gone. NatWest and RBS inclusions now
+  quote the row that names the account and its fee with the benefit.
+- **YouTube Premium Lite has no price.** The £7.99 was Monzo's figure, not
+  YouTube's, and YouTube's own page shows no price without JavaScript. It is
+  treated like discovery+, whose price Sky states: included, adding £0.
+- `npm run validate` now warns about any quote of under four words or one
+  that joins passages.
+
+Still open:
+
+- [ ] Revolut (HTTP 403), Lloyds, Halifax and Just Eat (an error page) refuse
+  automated requests under any honest name. These are real blocks, and we do
+  not disguise the reader to pass them. A person reads them in a browser.
 - [ ] Sky's £24 and £15 are new-customer prices on an offer that ends on
-  9 December 2026.
+  9 December 2026. The refresh job will flag the quote when it changes.
+- [ ] audible.co.uk now redirects to another site. It carries no claim.
 
 ## Freshness from here
 

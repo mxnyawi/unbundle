@@ -53,6 +53,11 @@ export function Search({ paid, onPick, onClose }: Props) {
     list.current?.scrollTo({ top: 0 });
   }, [query]);
 
+  // Arrow keys can move past the visible rows: keep the chosen one in view.
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;

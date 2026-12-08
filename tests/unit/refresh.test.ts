@@ -206,6 +206,35 @@ describe("refresh run", () => {
     expect(live(kv).edges).toHaveLength(0);
   });
 
+  it("leaves a page that keeps refusing alone for a day", async () => {
+    const kv = memoryKV();
+    const calls: string[] = [];
+    const refused = fakeFetch({ [A]: { status: 403 }, [B]: { body: pageB } }, calls);
+    const at = (time: string) => new Date(`2026-12-01T${time}:00Z`);
+    for (const time of ["06:00", "06:10", "06:20"]) await runRefresh(env(kv), base(), at(time), refused);
+    expect((await state(kv)).sources[A]!.state).toBe("blocked");
+    const asked = () => calls.filter((u) => u === A).length;
+    expect(asked()).toBe(3);
+    await runRefresh(env(kv), base(), at("06:30"), refused);
+    await runRefresh(env(kv), base(), at("18:00"), refused);
+    expect(asked()).toBe(3);
+    // One more try the next day, in case it has opened up.
+    await runRefresh(env(kv), base(), new Date("2026-12-02T06:30:00Z"), refused);
+    expect(asked()).toBe(4);
+  });
+
+  it("asks for a page plainly, since some sites refuse a request that accepts anything", async () => {
+    let sent: Record<string, string> = {};
+    const fetcher = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+      sent = init?.headers as Record<string, string>;
+      return new Response(pageA, { headers: { "content-type": "text/html" } });
+    }) as typeof fetch;
+    await runRefresh(env(memoryKV()), base(), day("2026-12-01"), fetcher);
+    expect(sent.accept).toMatch(/^text\/html/);
+    expect(sent["accept-language"]).toMatch(/^en-GB/);
+    expect(sent["user-agent"]).toMatch(/^unbundle-freshness/);
+  });
+
   it("treats a redirect to another site as a page it could not read", async () => {
     const kv = memoryKV();
     const elsewhere = (async (input: RequestInfo | URL) => {

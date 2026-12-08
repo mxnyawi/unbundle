@@ -16,7 +16,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("metrics in the Durable Object", () => {
   it("counts known events and ignores anything else", async () => {
-    const post = (e: string) => self.fetch(`https://unbundle.test/api/event?e=${e}`, { method: "POST" });
+    const post = (e: string) => self.fetch(`https://unbundle.test/api/event?e=${e}`, { method: "POST", headers: { "sec-fetch-site": "same-origin" } });
     for (const e of ["session", "session", "overlap", "not-an-event"]) expect((await post(e)).status).toBe(204);
 
     const status = (await (await get("/api/status")).json()) as { metrics: { week: Record<string, number> } };

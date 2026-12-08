@@ -8,6 +8,8 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { Catalogue } from "../data/schema";
+import { bundled } from "../src/lib/catalogue-core";
+import { basisOf } from "../worker/refresh/basis";
 
 const site = process.env.SITE_URL;
 if (!site) {
@@ -17,6 +19,14 @@ if (!site) {
 
 const res = await fetch(new URL("/api/catalogue", site), { headers: { "user-agent": "unbundle-sync" } });
 if (!res.ok) throw new Error(`live catalogue: HTTP ${res.status}`);
+// The live copy is only safe to pull when it was built from the data in this
+// checkout. If main is ahead of the deployed site, pulling would undo edits a
+// person has made since, so wait for the next deploy and refresh.
+const basis = res.headers.get("x-catalogue-basis");
+if (basis !== basisOf(bundled)) {
+  console.log(basis ? "The live site was built from other data than this checkout: nothing pulled." : "The live site is serving its bundled copy: nothing to pull.");
+  process.exit(0);
+}
 const live = Catalogue.parse(await res.json());
 const file = new URL("../data/catalogue.json", import.meta.url);
 const raw = JSON.parse(readFileSync(file, "utf8"));
@@ -26,6 +36,8 @@ for (const p of raw.plans) {
   const l = plans.get(p.id);
   if (!l) continue;
   p.priceMonthly = l.priceMonthly;
+  // A retired price takes the yearly one down with it.
+  if (l.priceAnnual === null && p.priceAnnual != null) p.priceAnnual = null;
   if (l.quote) p.quote = l.quote;
   else delete p.quote;
   p.checkedAt = l.checkedAt;
@@ -48,6 +60,7 @@ const known = new Set(raw.edges.map(key));
 for (const e of raw.edges) {
   const l = edges.get(key(e))!;
   e.quote = l.quote;
+  if (l.conditionQuote) e.conditionQuote = l.conditionQuote;
   e.checkedAt = l.checkedAt;
 }
 let added = 0;

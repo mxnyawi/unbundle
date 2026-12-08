@@ -39,8 +39,11 @@ function kindOf(planId: string): string {
   return catalogue.providers.find((p) => p.id === plan?.providerId)?.kind ?? "other";
 }
 
-function planPrice(id: string): string {
+function planPrice(id: string, result: ReachResult): string {
   const plan = ix.plans.get(id);
+  // Billed yearly: show the yearly price the saving is worked out from.
+  const paying = result.nodes.get(id)?.monthlyPrice;
+  if (plan?.priceAnnual != null && paying != null && paying !== plan.priceMonthly) return `${formatPence(plan.priceAnnual)} a year`;
   if (plan?.priceMonthly != null) return `${formatPence(plan.priceMonthly)} a month`;
   if (plan?.priceAnnual != null) return `${formatPence(plan.priceAnnual)} a year`;
   return "";
@@ -105,7 +108,7 @@ export function PhoneView(props: Props) {
       {result.overlaps.length > 0 && (
         <section aria-labelledby="twice-title" id="paid-twice">
           <h2 id="twice-title" className="m-h">
-            Paid twice
+            {result.overlaps.every((n) => n.paid) ? "Paid twice" : "You get these twice"}
           </h2>
           {result.overlaps.map((n) => (
             <article key={n.id} className="m-card" data-hot="true">
@@ -140,7 +143,7 @@ export function PhoneView(props: Props) {
             <article key={card.id} className="m-card">
               <button type="button" className="m-card-head" onClick={() => props.onDetails(card.id)}>
                 <span className="m-card-name">{nameOf(ix, card.id)}</span>
-                <span className="m-card-meta tabular">{planPrice(card.id)}</span>
+                <span className="m-card-meta tabular">{planPrice(card.id, result)}</span>
                 <Chevron />
               </button>
               {card.items.length > 0 ? (

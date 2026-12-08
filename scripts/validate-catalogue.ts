@@ -49,6 +49,12 @@ for (const e of c.edges) if (e.kind === "pickOne") groups.set(`${e.from}#${e.gro
 for (const e of c.edges) {
   if (e.quote.trim().split(/\s+/).length < 4) warnings.push(`edge ${e.from} -> ${e.to} has a quote of under four words: "${e.quote}"`);
 }
+// A quote is one passage. Joining two with "..." proves each is on the page,
+// not that they belong together.
+for (const x of [...c.plans, ...c.perks, ...c.edges]) {
+  const name = "from" in x ? `edge ${x.from} -> ${x.to}` : x.id;
+  if (x.quote && /…|\.{3}/.test(x.quote)) warnings.push(`${name} joins passages with an ellipsis`);
+}
 for (const [g, n] of groups) if (n < 2) warnings.push(`pick-one group ${g} has only ${n} option`);
 
 for (const w of warnings) console.warn(`warning: ${w}`);

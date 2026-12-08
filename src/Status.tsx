@@ -17,13 +17,16 @@ interface LogEntry {
   at: string;
   key: string;
   url: string;
-  change: "requoted" | "price" | "added" | "retired" | "restored" | "missing" | "blocked" | "suggested";
+  change: "requoted" | "price" | "added" | "retired" | "restored" | "missing" | "blocked" | "suggested" | "invalid";
   detail: string;
 }
 
 interface StatusResponse {
   generatedAt: string;
   catalogueUpdatedAt: string;
+  /** "bundled" means the copy in git is being served, without the refresh job's corrections. */
+  serving?: "live" | "bundled";
+  servingWhy?: string;
   model: string;
   ai: { day: string; calls: number; limit: number };
   sources: SourceStatus[];
@@ -94,6 +97,7 @@ const CHANGE: Record<LogEntry["change"], string> = {
   missing: "Quote missing",
   blocked: "Needs a person",
   suggested: "Possible new perk",
+  invalid: "Not published",
 };
 
 const shortUrl = (url: string) => {
@@ -148,18 +152,23 @@ export function Status() {
         {catalogue.edges.length} perk links from {sources.length} source pages, last updated {ago(catalogue.updatedAt)}.
         A job re-reads every page several times a day. A quote still on its page confirms the claim. When wording
         changes, Workers AI suggests new wording, and we keep it only if the page says it word for word. A claim
-        missing for 14 days is taken down.
+        still missing when the page is read again 14 days later is taken down.
       </p>
+      {data?.serving === "bundled" && (
+        <p className="saving-caption" role="status">
+          Showing the catalogue as saved in git, without the job's latest corrections: {data.servingWhy}.
+        </p>
+      )}
       {/* Always one line, so the tables below do not move when the live check arrives. */}
       <p className="saving-caption">
         {data
           ? `${review} pages under review, ${blocked} need a person. Model reads today: ${data.ai.calls} of ${data.ai.limit}.`
           : error
-            ? "The live check is unavailable right now. Dates below come from the catalogue."
+            ? "The live check is unavailable right now, so there is no table to show. Each claim still shows its own date in the app."
             : "Reading the live check…"}
       </p>
       {/* Drawn once the live check answers (or fails), so the rows never re-flow in place. */}
-      {(data || error) && (
+      {data && (
         <>
         <h2>Sources</h2>
         <div className="table-scroll">

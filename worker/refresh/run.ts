@@ -21,6 +21,8 @@ import { basisOf, emptySource, LIVE_KEY, loadState, log, STATE_KEY, type LiveMet
 import { fingerprint, loose } from "./text";
 
 export const MAX_FAILURES = 3;
+/** How long a page that refused three times is left alone before one more try. */
+export const BLOCKED_RETRY_HOURS = 24;
 /** Look for new perks on a page at most this often. */
 export const DISCOVER_EVERY_DAYS = 7;
 
@@ -79,6 +81,9 @@ export async function runRefresh(env: RefreshEnv, bundled: Catalogue, now = new 
     }
     const catalogue = finalise(next, state, today);
     valid = catalogue !== null;
+    if (!catalogue && !state.log.some((l) => l.change === "invalid" && l.at.slice(0, 10) === today)) {
+      log(state, { at: stamp, key: "catalogue", url: "", change: "invalid", detail: "The rebuilt catalogue failed validation, so it was not published. The site keeps its last good copy." });
+    }
     if (catalogue) {
       state.publishedDay = today;
       const body = JSON.stringify(catalogue);
@@ -117,6 +122,9 @@ async function refreshSource(
   fetcher: typeof fetch,
 ) {
   const src = (state.sources[url] ??= emptySource());
+  // A page that keeps refusing is left for a person. Ask again once a day at
+  // most, in case it has opened up; never every cycle.
+  if (src.state === "blocked" && src.lastFetchedAt && Date.parse(stamp) - Date.parse(src.lastFetchedAt) < BLOCKED_RETRY_HOURS * 3_600_000) return;
   src.lastFetchedAt = stamp;
   const page = await fetchSourceText(url, env.AI, fetcher);
   if (!page.ok) {

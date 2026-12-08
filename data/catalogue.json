@@ -500,7 +500,7 @@
       "priceMonthly": 7699,
       "cancelUrl": "https://www.virginmedia.com/help/cancel-virgin-media",
       "sourceUrl": "https://www.virginmedia.com/shop/tv",
-      "quote": "'Currently £76.99* a month for 24 months'; '£95.94* from month 25'.",
+      "quote": "Currently £76.99* a month for 24 months, £95.94* from month 25.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -520,7 +520,7 @@
       "priceMonthly": 449,
       "priceAnnual": 4749,
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
-      "quote": "If you are a higher education student, or are aged 18–24 ... for only £4.49 per month or £47.49 a year—that's 50% off the usual cost.",
+      "quote": "If you are a higher education student, or are aged 18–24 , you can become a Prime member and enjoy its many benefits, including fast, free, unlimited delivery, exclusive deals events, incredible savings, award-winning entertainment on Prime Video and Amazon Music, and much more, for only £4.49 per month or £47.49 a year—that’s 50% off the usual cost.",
       "checkedAt": "2026-12-08",
       "note": "Students or ages 18 to 24"
     },
@@ -531,7 +531,7 @@
       "priceMonthly": 499,
       "priceAnnual": 4999,
       "cancelUrl": "https://help.uber.com/en-GB/riders/article/how-can-i-cancel-my-uber-one-membership?nodeId=8f62fc7a-6cc9-4ac7-a59a-3f5627bf616c",
-      "sourceUrl": "https://www.uber.com/gb/en/u/uber-one/",
+      "sourceUrl": "https://www.uber.com/gb/en/uber-one/",
       "quote": "Sign up now for just £4.99/month or £49.99/year.",
       "checkedAt": "2026-12-08"
     },
@@ -785,7 +785,7 @@
       "directPlanName": "NOW Entertainment",
       "sourceUrl": "https://www.nowtv.com/plans/new/entertainment",
       "checkedAt": "2026-12-08",
-      "quote": "£4.99 a month ... 6-month minimum term ... £7.99pm unless cancelled.",
+      "quote": "6-month minimum term, then £7.99pm unless cancelled.",
       "cancelUrl": "https://www.nowtv.com/gb/help/article/how-do-i-cancel-now"
     },
     {
@@ -880,8 +880,8 @@
     {
       "id": "youtube-premium-lite",
       "name": "YouTube Premium Lite",
-      "directPriceMonthly": 799,
-      "directPlanName": "YouTube Premium Lite",
+      "directPriceMonthly": null,
+      "directPlanName": "only stated on Monzo's page, not YouTube's",
       "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-plan-price-change",
       "checkedAt": "2026-12-08",
       "quote": "We’ve also added YouTube Premium Lite membership to Perks and Max (usually worth £7.99 a month)."
@@ -947,7 +947,7 @@
       "to": "prime-video",
       "kind": "included",
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
-      "quote": "Prime Video, a one-stop entertainment destination offering customers a vast collection of premium programming…",
+      "quote": "Prime Video, a one-stop entertainment destination offering customers a vast collection of premium programming",
       "checkedAt": "2026-12-08"
     },
     {
@@ -971,7 +971,7 @@
       "to": "prime-video",
       "kind": "included",
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
-      "quote": "Prime Video, a one-stop entertainment destination offering customers a vast collection of premium programming…",
+      "quote": "Prime Video, a one-stop entertainment destination offering customers a vast collection of premium programming",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1171,7 +1171,7 @@
       "to": "breakdown-cover",
       "kind": "included",
       "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
-      "quote": "Breakdown cover",
+      "quote": "You'll get worldwide travel insurance, mobile phone insurance and UK breakdown cover, all for just £12.50 a month.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1179,7 +1179,7 @@
       "to": "phone-insurance",
       "kind": "included",
       "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
-      "quote": "Mobile phone insurance",
+      "quote": "You'll get worldwide travel insurance, mobile phone insurance and UK breakdown cover, all for just £12.50 a month.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1187,7 +1187,7 @@
       "to": "travel-insurance",
       "kind": "included",
       "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
-      "quote": "Worldwide travel insurance",
+      "quote": "You'll get worldwide travel insurance, mobile phone insurance and UK breakdown cover, all for just £12.50 a month.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1519,7 +1519,7 @@
       "to": "breakdown-cover",
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
-      "quote": "UK and European breakdown cover.",
+      "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1527,7 +1527,7 @@
       "to": "phone-insurance",
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
-      "quote": "Family mobile phone insurance",
+      "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1535,7 +1535,7 @@
       "to": "travel-insurance",
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
-      "quote": "Worldwide family travel insurance",
+      "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1543,7 +1543,7 @@
       "to": "breakdown-cover",
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
-      "quote": "UK car breakdown cover.",
+      "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1551,7 +1551,7 @@
       "to": "phone-insurance",
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
-      "quote": "Family mobile phone insurance.",
+      "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1559,7 +1559,7 @@
       "to": "tastecard",
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
-      "quote": "Tastecard membership.",
+      "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1567,7 +1567,7 @@
       "to": "travel-insurance",
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
-      "quote": "Worldwide family travel insurance.",
+      "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1575,7 +1575,7 @@
       "to": "phone-insurance",
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
-      "quote": "Mobile phone insurance.",
+      "quote": "Reward Silver £12 monthly fee European travel insurance. Mobile phone insurance.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1583,7 +1583,7 @@
       "to": "travel-insurance",
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
-      "quote": "European travel insurance.",
+      "quote": "Reward Silver £12 monthly fee European travel insurance. Mobile phone insurance.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1593,7 +1593,7 @@
       "duration": "3 months",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
-      "quote": "Pick an Extra for up to three months, on us ... Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn.",
+      "quote": "Pick an Extra for up to three months, on us, including Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1603,7 +1603,7 @@
       "duration": "3 months",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
-      "quote": "Pick an Extra for up to three months, on us ... Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn.",
+      "quote": "Pick an Extra for up to three months, on us, including Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1613,7 +1613,7 @@
       "duration": "3 months",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
-      "quote": "Pick an Extra for up to three months, on us ... Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn.",
+      "quote": "Pick an Extra for up to three months, on us, including Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1623,7 +1623,7 @@
       "duration": "3 months",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
-      "quote": "Pick an Extra for up to three months, on us ... Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn.",
+      "quote": "Pick an Extra for up to three months, on us, including Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1634,7 +1634,7 @@
       "tier": "Standard",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
-      "quote": "Pick an Extra for up to three months, on us ... Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn.",
+      "quote": "Pick an Extra for up to three months, on us, including Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1644,7 +1644,7 @@
       "duration": "6 months",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
-      "quote": "Get an Extra of your choice for up to six months … Discover something new on Audible, Cafeyn or Amazon Music.",
+      "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1654,7 +1654,7 @@
       "duration": "6 months",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
-      "quote": "Get an Extra of your choice for up to six months … Select Amazon Prime or Disney+.",
+      "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1664,7 +1664,7 @@
       "duration": "6 months",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
-      "quote": "Get an Extra of your choice for up to six months … Discover something new on Audible, Cafeyn or Amazon Music.",
+      "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1674,7 +1674,7 @@
       "duration": "6 months",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
-      "quote": "Get an Extra of your choice for up to six months … Discover something new on Audible, Cafeyn or Amazon Music.",
+      "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1685,7 +1685,7 @@
       "tier": "Standard",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
-      "quote": "Get an Extra of your choice for up to six months … Select Amazon Prime or Disney+.",
+      "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1695,7 +1695,7 @@
       "duration": "6 months",
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
-      "quote": "Get an Extra of your choice for up to six months … Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
+      "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1731,7 +1731,7 @@
       "to": "breakdown-cover",
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
-      "quote": "UK and European breakdown cover.",
+      "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1739,7 +1739,7 @@
       "to": "phone-insurance",
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
-      "quote": "Family mobile phone insurance",
+      "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1747,7 +1747,7 @@
       "to": "travel-insurance",
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
-      "quote": "Worldwide family travel insurance",
+      "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1755,7 +1755,7 @@
       "to": "breakdown-cover",
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
-      "quote": "UK car breakdown cover.",
+      "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1763,7 +1763,7 @@
       "to": "phone-insurance",
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
-      "quote": "Family mobile phone insurance.",
+      "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1771,7 +1771,7 @@
       "to": "tastecard",
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
-      "quote": "Tastecard membership.",
+      "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1779,7 +1779,7 @@
       "to": "travel-insurance",
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
-      "quote": "Worldwide family travel insurance.",
+      "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1787,7 +1787,7 @@
       "to": "phone-insurance",
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
-      "quote": "Mobile phone insurance.",
+      "quote": "Reward Silver £12 monthly fee European travel insurance. Mobile phone insurance.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1795,7 +1795,7 @@
       "to": "travel-insurance",
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
-      "quote": "European travel insurance.",
+      "quote": "Reward Silver £12 monthly fee European travel insurance. Mobile phone insurance.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1873,7 +1873,7 @@
       "kind": "trial",
       "duration": "6 months",
       "sourceUrl": "https://www.tescomobile.com/help/clubcard/clubcard-plus-on-us-faqs",
-      "quote": "There's nothing to pay for the first 6 months, but you need to give your card details when you join. ... Subscription price of £7.99 per month automatically charged if not cancelled before expiry of free period.",
+      "quote": "New and upgrading customers will receive 6 months free Clubcard Plus subscription with eligible tariff. Subscription price of £7.99 per month automatically charged if not cancelled before expiry of free period.",
       "checkedAt": "2026-12-08"
     },
     {
@@ -1890,7 +1890,10 @@
       "from": "uber-one",
       "to": "disney-plus",
       "kind": "conditional",
-      "condition": ["annualBilling", "newCustomer"],
+      "condition": [
+        "annualBilling",
+        "newCustomer"
+      ],
       "tier": "Standard",
       "note": "Free for 12 months. Not if you have Disney+ now or claimed before. Keep annual Uber One all year. Claim by 24 May 2027.",
       "sourceUrl": "https://www.uber.com/gb/en/blog/disney-uberone/",

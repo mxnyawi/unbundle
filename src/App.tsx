@@ -70,17 +70,22 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   useEffect(() => {
     if (!initial.fromShare) return;
     history.replaceState(null, "", "/check");
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setSelection(initial.selection)));
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => setSelection(initial.selection));
+    });
     return () => cancelAnimationFrame(id);
   }, [initial]);
 
   useEffect(() => {
+    // Looking at a friend's link must not replace your own saved plans. Their
+    // selection is saved as yours only once you change it yourself.
+    if (initial.fromShare && (selection === EMPTY_SELECTION || selection === initial.selection)) return;
     try {
       localStorage.setItem(STORAGE_KEY, encodeSelection(selection));
     } catch {
       // ignore
     }
-  }, [selection]);
+  }, [selection, initial]);
 
   const result = useMemo(() => reach(ix, selection, today), [selection, today]);
 

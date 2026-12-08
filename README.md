@@ -156,11 +156,19 @@ of the ~50 pages is read several times a day.
 4. About once a week per page, it also asks for perks the page includes that
    we do not list. Only plain inclusions that pass the same checks are added.
    Choices, trials and offers are logged as suggestions for a person.
-5. A claim missing from a readable page for 14 days is taken down. It comes
-   back if the wording returns.
+5. A claim is taken down once a page we could read has lacked it twice, 14 or
+   more days apart. It comes back if the wording returns. A page that refuses
+   three times is left for a person and asked again once a day at most.
 6. The result is validated against the schema before it goes live. It is
    stored in KV and put into the page HTML, so visitors get today's data
-   with no extra request.
+   with no extra request. If the stored copy cannot be used, the site serves
+   the copy in git, and `/api/health` and `/status` say so and why.
+
+Share-link preview images are kept in the edge cache, never in KV, so no
+flood of made-up links can use up the store's daily writes. Pages carry a
+content security policy and send no path in the `Referer` header. `npm run
+build`, which Cloudflare runs on every deploy, runs the unit tests first, so
+a failing test stops the deploy.
 
 Corrections only apply while the claim in git is unchanged. Once a person
 edits it, their edit wins. Model use is capped at `AI_DAILY_CALLS` (default

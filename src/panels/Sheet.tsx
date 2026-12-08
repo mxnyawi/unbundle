@@ -226,6 +226,12 @@ function trapFocus(e: KeyboardEvent, root: HTMLElement) {
   if (focusable.length === 0) return;
   const first = focusable[0]!;
   const last = focusable[focusable.length - 1]!;
+  // Focus fell out of the sheet (the focused control was replaced): bring it back.
+  if (!root.contains(document.activeElement)) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+    return;
+  }
   if (e.shiftKey && (document.activeElement === first || document.activeElement === root)) {
     e.preventDefault();
     last.focus();

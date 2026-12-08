@@ -1187,6 +1187,18 @@ h1 {
   font-size: 12px;
 }
 
+/* The provider's own words, as quoted from the page the proof link opens. */
+.source-quote {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.combo-proof {
+  font-size: 12px;
+}
+
 .dependents {
   margin: 0;
   padding: 12px 14px;

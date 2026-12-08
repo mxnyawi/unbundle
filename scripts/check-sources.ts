@@ -15,11 +15,16 @@ const sources = sourcesOf(catalogue).filter((s) => !filter || s.url.includes(fil
 const now = new Date().toISOString();
 
 let problems = 0;
+let changed = 0;
 for (const source of sources) {
   const r = await checkSource(source, null, now);
   const mark = r.state === "ok" ? "ok      " : r.state === "quote-missing" ? "REVIEW  " : "MANUAL  ";
   if (r.state !== "ok") problems++;
+  if (r.state === "quote-missing") changed++;
   console.log(`${mark}${source.url}`);
   for (const q of r.missingQuotes) console.log(`          missing: "${q.slice(0, 100)}${q.length > 100 ? "…" : ""}"`);
 }
 console.log(`\n${sources.length} sources, ${problems} need a person to look.`);
+// A quote that vanished means the perk may have changed: fail, so GitHub tells
+// the maintainers. Pages that refuse automated access only need a manual look.
+if (changed > 0) process.exitCode = 1;

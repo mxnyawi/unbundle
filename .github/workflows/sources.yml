@@ -2,7 +2,8 @@ name: Source check
 
 # Weekly read-only check that every quoted sentence is still on its source page.
 # The Worker's cron does this daily in production; this run makes the result
-# visible in GitHub too.
+# visible in GitHub too. It fails when a quote has gone, so GitHub emails the
+# maintainers; pages that block automated access are listed but don't fail it.
 on:
   schedule:
     - cron: "17 7 * * 1"

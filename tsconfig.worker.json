@@ -17,7 +17,8 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": [
-      "@cloudflare/workers-types"
+      "@cloudflare/workers-types",
+      "@cloudflare/vitest-plugin/types"
     ]
   },
   "include": [
@@ -26,6 +27,7 @@
     "src/lib",
     "tests/unit/worker.test.ts",
     "tests/unit/refresh.test.ts",
-    "tests/unit/fixture.ts"
+    "tests/unit/fixture.ts",
+    "tests/workers"
   ]
 }

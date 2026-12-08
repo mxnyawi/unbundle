@@ -21,12 +21,14 @@
   "include": [
     "vite.config.ts",
     "vitest.config.ts",
+    "vitest.workers.config.ts",
     "playwright.config.ts",
     "scripts",
     "tests"
   ],
   "exclude": [
     "tests/unit/worker.test.ts",
-    "tests/unit/refresh.test.ts"
+    "tests/unit/refresh.test.ts",
+    "tests/workers"
   ]
 }

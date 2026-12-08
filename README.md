@@ -61,7 +61,7 @@ Needs Node 22+.
 ```bash
 npm install
 npm run dev          # Vite + the Worker in workerd, http://localhost:5173
-npm test             # unit tests: reach, state, refresh job, Worker routes
+npm test             # unit tests, then the Worker inside workerd (real KV, Durable Object, cron)
 npm run test:e2e     # Playwright, desktop + mobile, against a production build
 npm run validate     # catalogue schema and integrity
 npm run check-sources  # check every claim against its live page (read-only)
@@ -152,7 +152,8 @@ worker/index.ts         Hono routes, live catalogue, scheduled() handler
 worker/refresh/         the refresh job: fetch, claims, AI checks, live overlay
 scripts/                validate, check-sources, requote, add-claims, pull-live, build-og-assets
 worker/og/              share-link preview images
-tests/unit/             Vitest
+tests/unit/             Vitest in Node
+tests/workers/          Vitest inside workerd (@cloudflare/vitest-plugin)
 tests/e2e/              Playwright
 ```
 

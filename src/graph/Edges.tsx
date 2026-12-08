@@ -1,3 +1,4 @@
+import { linkHorizontal, linkVertical } from "d3-shape";
 import type { ReachResult } from "../lib/reach";
 import type { ColumnOf } from "./Graph";
 
@@ -19,22 +20,15 @@ interface Props {
   staggerMs: number;
 }
 
-/** Cubic curve from the right edge of a to the left edge of b, or top-down on phones. */
+const across = linkHorizontal<{ source: [number, number]; target: [number, number] }, [number, number]>();
+const down = linkVertical<{ source: [number, number]; target: [number, number] }, [number, number]>();
+
+/** Curve from the right edge of a to the left edge of b, or top-down on phones. */
 export function curve(a: Box, b: Box, horizontal: boolean): string {
-  if (horizontal) {
-    const x1 = a.x + a.w;
-    const y1 = a.y + a.h / 2;
-    const x2 = b.x;
-    const y2 = b.y + b.h / 2;
-    const dx = (x2 - x1) * 0.55;
-    return `M${x1} ${y1} C${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-  }
-  const x1 = a.x + a.w / 2;
-  const y1 = a.y + a.h;
-  const x2 = b.x + b.w / 2;
-  const y2 = b.y;
-  const dy = Math.max(24, (y2 - y1) * 0.5);
-  return `M${x1} ${y1} C${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+  const link = horizontal
+    ? across({ source: [a.x + a.w, a.y + a.h / 2], target: [b.x, b.y + b.h / 2] })
+    : down({ source: [a.x + a.w / 2, a.y + a.h], target: [b.x + b.w / 2, b.y] });
+  return link ?? "";
 }
 
 /**

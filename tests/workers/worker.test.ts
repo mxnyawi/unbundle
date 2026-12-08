@@ -1,0 +1,77 @@
+// Runs inside workerd (see vitest.workers.config.ts): real KV, the real
+// Metrics Durable Object and the Worker's own scheduled handler.
+import { createExecutionContext, createScheduledController, waitOnExecutionContext } from "cloudflare:test";
+import { env, exports } from "cloudflare:workers";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import worker, { type Env } from "../../worker/index";
+import { bundled } from "../../src/lib/catalogue-core";
+import { claimsByUrl, claimsOf } from "../../worker/refresh/claims";
+
+const today = () => new Date().toISOString().slice(0, 10);
+// The Worker under test, as wrangler.jsonc's main exports it.
+const self = (exports as unknown as { default: Fetcher }).default;
+const get = (path: string) => self.fetch(`https://unbundle.test${path}`);
+
+afterEach(() => vi.restoreAllMocks());
+
+describe("metrics in the Durable Object", () => {
+  it("counts known events and ignores anything else", async () => {
+    const post = (e: string) => self.fetch(`https://unbundle.test/api/event?e=${e}`, { method: "POST" });
+    for (const e of ["session", "session", "overlap", "not-an-event"]) expect((await post(e)).status).toBe(204);
+
+    const status = (await (await get("/api/status")).json()) as { metrics: { week: Record<string, number> } };
+    expect(status.metrics.week).toEqual({ session: 2, overlap: 1 });
+  });
+});
+
+describe("the cron, end to end", () => {
+  it("reads a batch of sources, confirms their quotes and publishes the dates", async () => {
+    const byUrl = claimsByUrl(claimsOf(bundled));
+    // Each source page states exactly the quotes the catalogue cites from it.
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const quotes = (byUrl.get(url) ?? []).map((c) => c.quote).filter(Boolean);
+      return new Response(`<html><body>${quotes.map((q) => `<p>${q}</p>`).join("")}</body></html>`, {
+        headers: { "content-type": "text/html" },
+      });
+    });
+    const ai = { run: vi.fn(async () => ({ response: "{}" })), toMarkdown: vi.fn() };
+
+    const ctx = createExecutionContext();
+    await worker.scheduled(createScheduledController(), { ...(env as unknown as Env), AI: ai as unknown as Ai }, ctx);
+    await waitOnExecutionContext(ctx);
+
+    const read = fetchSpy.mock.calls.map(([input]) => (input instanceof Request ? input.url : String(input)));
+    expect(read.length).toBe(Number((env as unknown as Env).SOURCE_BATCH));
+
+    const status = (await (await get("/api/status")).json()) as {
+      sources: { url: string; state: string; claims: number; confirmedToday: number }[];
+    };
+    for (const url of read) {
+      const s = status.sources.find((x) => x.url === url)!;
+      expect(s.state).toBe("ok");
+      expect(s.confirmedToday).toBe(s.claims);
+    }
+
+    // The live catalogue served to visitors now carries today's date on those edges.
+    const live = (await (await get("/api/catalogue")).json()) as typeof bundled;
+    const checked = live.edges.filter((e) => read.includes(e.sourceUrl));
+    expect(checked.length).toBeGreaterThan(0);
+    for (const e of checked) expect(e.checkedAt).toBe(today());
+  });
+
+  it("marks a source that refuses as failing and changes no claim", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("no", { status: 403 }));
+    const before = await (await get("/api/catalogue")).text();
+
+    const ctx = createExecutionContext();
+    const ai = { run: vi.fn(async () => ({ response: "{}" })), toMarkdown: vi.fn() };
+    await worker.scheduled(createScheduledController(), { ...(env as unknown as Env), AI: ai as unknown as Ai }, ctx);
+    await waitOnExecutionContext(ctx);
+
+    const status = (await (await get("/api/status")).json()) as { sources: { state: string; failures: number }[] };
+    expect(status.sources.some((s) => s.failures === 1)).toBe(true);
+    expect(await (await get("/api/catalogue")).text()).toBe(before);
+    expect(ai.run).not.toHaveBeenCalled();
+  });
+});

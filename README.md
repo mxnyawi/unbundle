@@ -133,8 +133,10 @@ Optional:
 - Set the repository variable `SITE_URL` to `https://unbundle.uk`. Once a week,
   the `Sync live data` workflow then copies what the job learned back into
   `data/catalogue.json` as a pull request.
-- Add a `GITHUB_TOKEN` secret (issues: write) so the job opens an issue when
-  it cannot repair a quote on its own.
+- Give the Worker a `GITHUB_TOKEN` secret (a fine-grained token with
+  issues: write on this repo; `npx wrangler secret put GITHUB_TOKEN`) so the
+  job opens an issue when it cannot repair a quote on its own. This is a
+  Cloudflare secret, not a GitHub Actions one.
 
 Locally, `npm run dev` and the tests run without a Cloudflare account. The AI
 binding is left out, so PDFs are skipped. Set `UNBUNDLE_REMOTE=1` to use your

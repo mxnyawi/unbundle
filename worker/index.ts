@@ -9,7 +9,7 @@ import { summarise } from "./og/summary";
 import { DEFAULT_DAILY_CALLS, DEFAULT_MODEL } from "./refresh/ai";
 import { claimsByUrl, claimsOf } from "./refresh/claims";
 import { runRefresh, type RefreshEnv } from "./refresh/run";
-import { LIVE_KEY, loadState } from "./refresh/state";
+import { basisOf, LIVE_KEY, loadState, type LiveMeta } from "./refresh/state";
 import { isEvent, type Metrics } from "./metrics";
 
 export { Metrics } from "./metrics";
@@ -32,11 +32,18 @@ export interface Env {
 
 export const app = new Hono<{ Bindings: Env }>();
 
+const BASIS = basisOf(bundled);
+
 /** The catalogue the refresh job last published, or the bundled one before its first run. */
 export async function liveCatalogue(env: Env): Promise<Catalogue> {
   try {
-    const live = (await env.FRESHNESS.get(LIVE_KEY, { type: "json", cacheTtl: 300 })) as Catalogue | null;
-    if (live?.version === 1 && Array.isArray(live.edges)) return live;
+    const { value: live, metadata } = await env.FRESHNESS.getWithMetadata<Catalogue, LiveMeta>(LIVE_KEY, {
+      type: "json",
+      cacheTtl: 300,
+    });
+    // A copy built from older bundled data would undo this deploy's catalogue
+    // changes, so serve the bundled data until the refresh job rebuilds it.
+    if (metadata?.basis === BASIS && live?.version === 1 && Array.isArray(live.edges)) return live;
   } catch {
     // KV unavailable: the bundled data is still true, only possibly older.
   }

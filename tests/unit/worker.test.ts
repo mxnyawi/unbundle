@@ -3,20 +3,28 @@ import indexHtml from "../../index.html?raw";
 import { app, refreshEnv, withoutGraphHeader, type Env } from "../../worker/index";
 import { bundled } from "../../src/lib/catalogue-core";
 import { runRefresh } from "../../worker/refresh/run";
-import { LIVE_KEY } from "../../worker/refresh/state";
+import { basisOf, LIVE_KEY } from "../../worker/refresh/state";
 import { encodeSelection } from "../../src/lib/state";
 
 function memoryKV(): KVNamespace {
   const store = new Map<string, string>();
+  const meta = new Map<string, unknown>();
+  const read = (key: string, opts?: string | { type?: string }) => {
+    const v = store.get(key);
+    if (v === undefined) return null;
+    const type = typeof opts === "string" ? opts : opts?.type;
+    return type === "json" ? JSON.parse(v) : v;
+  };
   return {
     async get(key: string, opts?: string | { type?: string }) {
-      const v = store.get(key);
-      if (v === undefined) return null;
-      const type = typeof opts === "string" ? opts : opts?.type;
-      return type === "json" ? JSON.parse(v) : v;
+      return read(key, opts);
     },
-    async put(key: string, value: string) {
+    async getWithMetadata(key: string, opts?: string | { type?: string }) {
+      return { value: read(key, opts), metadata: meta.get(key) ?? null };
+    },
+    async put(key: string, value: string, opts?: { metadata?: unknown }) {
       store.set(key, value);
+      meta.set(key, opts?.metadata ?? null);
     },
   } as unknown as KVNamespace;
 }
@@ -70,7 +78,7 @@ describe("worker", () => {
   it("serves the live catalogue inside the page and from the API", async () => {
     const e = env();
     const live = { ...bundled, updatedAt: "2026-12-09", edges: bundled.edges.slice(1) };
-    await e.FRESHNESS.put(LIVE_KEY, JSON.stringify(live));
+    await e.FRESHNESS.put(LIVE_KEY, JSON.stringify(live), { metadata: { basis: basisOf(bundled) } });
     const api = (await (await app.request("/api/catalogue", {}, e)).json()) as { updatedAt: string; edges: unknown[] };
     expect(api).toMatchObject({ updatedAt: "2026-12-09" });
     expect(api.edges).toHaveLength(bundled.edges.length - 1);
@@ -78,6 +86,20 @@ describe("worker", () => {
     const inline = html.match(/<script type="application\/json" id="catalogue-data">(.*?)<\/script>/)?.[1];
     expect(JSON.parse(inline!).updatedAt).toBe("2026-12-09");
     expect(inline).not.toContain("<");
+  });
+
+  it("ignores a live catalogue built from older data than this deploy", async () => {
+    const e = env();
+    const stale = { ...bundled, updatedAt: "2026-12-09", edges: bundled.edges.slice(1) };
+    await e.FRESHNESS.put(LIVE_KEY, JSON.stringify(stale), { metadata: { basis: "older" } });
+    const api = (await (await app.request("/api/catalogue", {}, e)).json()) as { edges: unknown[] };
+    expect(api.edges).toHaveLength(bundled.edges.length);
+    // The next refresh run rebuilds it from this deploy's data, the same day.
+    const fetcher = (async () => new Response("<p>nothing</p>", { headers: { "content-type": "text/html" } })) as typeof fetch;
+    const run = await runRefresh(refreshEnv({ ...e, SOURCE_BATCH: "1" }), bundled, new Date("2026-12-08T06:00:00Z"), fetcher);
+    expect(run.published).toBe(true);
+    const meta = await e.FRESHNESS.getWithMetadata(LIVE_KEY);
+    expect(meta.metadata).toEqual({ basis: basisOf(bundled) });
   });
 
   it("rewrites share-link previews without storing anything", async () => {

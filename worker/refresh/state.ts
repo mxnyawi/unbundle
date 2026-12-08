@@ -2,7 +2,7 @@
  * What the refresh job remembers between runs. It lives in one KV value so a
  * run costs one read and at most two writes (this and the live catalogue).
  */
-import type { Edge } from "../../data/schema";
+import type { Catalogue, Edge } from "../../data/schema";
 
 export type SourceState = {
   state: "ok" | "review" | "blocked";
@@ -60,11 +60,30 @@ export type RefreshState = {
   log: LogEntry[];
   /** Day the live catalogue was last rebuilt. Retirement depends on the date, so rebuild daily. */
   publishedDay: string;
+  /** basisOf() the bundled catalogue the live one was last built from. */
+  basis?: string;
 };
 
 export const STATE_KEY = "refresh:v2";
 export const LIVE_KEY = "catalogue:v2";
 export const LOG_LIMIT = 200;
+
+/** Metadata stored with the live catalogue in KV. */
+export type LiveMeta = { basis: string };
+
+/**
+ * A fingerprint of a bundled catalogue (FNV-1a over its JSON). A live copy
+ * built from other data is stale: a deploy changed the catalogue since.
+ */
+export function basisOf(c: Catalogue): string {
+  const text = JSON.stringify(c);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return `${(h >>> 0).toString(16)}-${text.length}`;
+}
 
 export function emptyState(): RefreshState {
   return { version: 2, cursor: 0, sources: {}, claims: {}, overlay: {}, added: [], ai: { day: "", calls: 0 }, log: [], publishedDay: "" };

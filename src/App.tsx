@@ -7,6 +7,8 @@ import { track, trackLcp } from "./metrics";
 import { formatPence, todayISO } from "./lib/money";
 import { layoutColumns } from "./graph/layout";
 import { Graph } from "./graph/Graph";
+import { PhoneView } from "./phone/PhoneView";
+import { useMediaQuery } from "./hooks/useMediaQuery";
 import { Overlaps, SavingsPanel } from "./panels/SavingsPanel";
 import { RollingNumber } from "./panels/RollingNumber";
 import { Sheet } from "./panels/Sheet";
@@ -52,6 +54,8 @@ function Main() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const today = todayISO();
+  // Phones get card trees instead of the drawn graph (src/phone/PhoneView.tsx).
+  const wide = useMediaQuery("(min-width: 960px)");
 
   useEffect(() => {
     if (!initial.fromShare) return;
@@ -174,13 +178,27 @@ function Main() {
       </TopActions>
 
       <main className="layout">
-        <Graph
-          columns={columns}
-          result={result}
-          onToggle={togglePaid}
-          onDetails={(id) => openSheet({ kind: "item", id })}
-          onSearch={() => openSheet({ kind: "search" })}
-        />
+        {wide ? (
+          <Graph
+            columns={columns}
+            result={result}
+            onToggle={togglePaid}
+            onDetails={(id) => openSheet({ kind: "item", id })}
+            onSearch={() => openSheet({ kind: "search" })}
+          />
+        ) : (
+          <PhoneView
+            result={result}
+            paid={selection.paid}
+            columns={columns}
+            showAgeToggle={showAgeToggle}
+            age18to24={selection.age18to24 === true}
+            onToggle={togglePaid}
+            onDetails={(id) => openSheet({ kind: "item", id })}
+            onSearch={() => openSheet({ kind: "search" })}
+            onAge={(v) => setSelection((s) => ({ ...s, age18to24: v }))}
+          />
+        )}
         <SavingsPanel
           result={result}
           age18to24={selection.age18to24 === true}

@@ -15,11 +15,11 @@
   --display: "Unbounded Variable", "Unbounded", system-ui, sans-serif;
   --body: "Manrope Variable", "Manrope", system-ui, sans-serif;
 
-  /* Motion. Strong ease-out for things that arrive; quick ease-in for retreat. */
+  /* Motion. Strong ease-out for things that arrive and for quick retreats;
+     ease-in-out for moves on screen; the drawer curve for the sheet. Never ease-in. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --draw: 420ms;
   --retract: 160ms;
 
   color-scheme: light;
@@ -182,20 +182,6 @@ h1 {
   height: 8px;
   border-radius: 50%;
   background: var(--lit);
-}
-
-.hint[data-idle="true"] .hint-dot {
-  animation: hint-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes hint-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.25;
-  }
 }
 
 .top-actions {
@@ -493,7 +479,12 @@ h1 {
   position: relative;
   transition:
     background-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.node-more:active {
+  transform: scale(0.97);
 }
 
 /* 44px hit area without the visual weight. */
@@ -524,7 +515,12 @@ h1 {
   gap: 8px;
   transition:
     border-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.add-plan:active {
+  transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -871,7 +867,7 @@ h1 {
 .roll-strip {
   display: flex;
   flex-direction: column;
-  transition: transform 280ms var(--ease-in-out);
+  transition: transform 280ms var(--ease-out);
 }
 
 .roll-strip span {
@@ -887,11 +883,14 @@ h1 {
   z-index: 40;
   background: rgba(25, 28, 51, 0.32);
   opacity: 0;
+  /* While closing it must not swallow taps meant for the page. */
+  pointer-events: none;
   transition: opacity 280ms var(--ease-out);
 }
 
 .sheet-backdrop[data-open="true"] {
   opacity: 1;
+  pointer-events: auto;
   transition: opacity 420ms var(--ease-drawer);
 }
 
@@ -1219,6 +1218,11 @@ h1 {
   border: 1.5px solid transparent;
   background: var(--card);
   text-align: left;
+  transition: transform 160ms var(--ease-out);
+}
+
+.result:active {
+  transform: scale(0.98);
 }
 
 .result[data-active="true"] {
@@ -1400,4 +1404,368 @@ h1 {
   .link-button:hover {
     text-decoration-color: currentColor;
   }
+}
+
+/* ---------- Phone layout (src/phone/PhoneView.tsx) ----------
+   Short trees instead of a drawn graph: every connector stays inside its
+   card. Motion: a card rises 6px and fades in (200ms); its connectors draw
+   from the top, row by row (30ms apart, capped), and each row's text fades
+   in as its elbow lands. Exits are instant. Reduced motion: all instant. */
+
+.phone {
+  --d: 0ms;
+  display: grid;
+  gap: 4px;
+}
+
+.m-h {
+  margin: 20px 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.picker .m-h {
+  margin-top: 0;
+}
+
+.picker-group + .picker-group {
+  margin-top: 14px;
+}
+
+.picker-label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.picker .add-plan {
+  margin-top: 14px;
+}
+
+.m-empty {
+  margin: 20px 0 0;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1.5px dashed var(--rest);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.m-card {
+  margin-bottom: 12px;
+  padding: 2px 14px 8px;
+  border-radius: 20px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    border-color 150ms ease;
+}
+
+@starting-style {
+  .m-card {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.m-card[data-hot="true"] {
+  border-color: var(--overlap-border);
+}
+
+.m-card-head {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  color: var(--ink);
+  transition: opacity 160ms var(--ease-out);
+}
+
+.m-card-name {
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.m-card-meta {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.m-card[data-hot="true"] .m-card-meta {
+  color: var(--overlap-text);
+  font-weight: 700;
+}
+
+.m-chevron {
+  flex: none;
+  color: var(--muted);
+}
+
+.m-card-head .badge + .m-chevron,
+.m-card-head .m-card-name + .m-chevron {
+  margin-left: auto;
+}
+
+.m-card-none {
+  display: block;
+  padding: 0 0 8px;
+}
+
+/* The tree. Each row draws its own elbow (a rounded corner from the rail
+   above into its text); ::before carries the rail on past it, coloured for
+   the sibling it leads to. */
+.m-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m-tree .m-tree {
+  padding-left: 17px;
+}
+
+.m-row {
+  --rail: var(--rest);
+  position: relative;
+  padding-left: 30px;
+}
+
+.m-row[data-applies="true"] {
+  --rail: var(--lit);
+}
+
+.m-row[data-hot="true"] {
+  --rail: var(--overlap);
+}
+
+.m-elbow {
+  position: absolute;
+  left: 9px;
+  top: 0;
+  width: 14px;
+  height: 22px;
+  border-left: 2px solid var(--rail);
+  border-bottom: 2px solid var(--rail);
+  border-bottom-left-radius: 10px;
+  clip-path: inset(0 0 0 0);
+  transition:
+    clip-path 220ms var(--ease-out) calc(var(--i, 0) * 30ms),
+    border-color 150ms ease;
+}
+
+/* A nested tree hangs from the label above it. */
+.m-tree .m-tree > .m-row:first-child > .m-elbow {
+  top: -8px;
+  height: 30px;
+}
+
+.m-row[data-dashed="true"] > .m-elbow {
+  border-left-style: dashed;
+  border-bottom-style: dashed;
+}
+
+@starting-style {
+  .m-elbow {
+    clip-path: inset(0 100% 100% 0);
+  }
+}
+
+.m-row:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 22px;
+  bottom: 0;
+  border-left: 2px solid var(--rest);
+  transform-origin: top;
+  transition:
+    transform 220ms var(--ease-out) calc(var(--i, 0) * 30ms + 120ms),
+    border-color 150ms ease;
+}
+
+.m-row:has(+ .m-row[data-applies="true"])::before {
+  border-left-color: var(--lit);
+}
+
+.m-row:has(+ .m-row[data-hot="true"])::before {
+  border-left-color: var(--overlap);
+}
+
+.m-row:has(+ .m-row[data-dashed="true"])::before {
+  border-left-style: dashed;
+}
+
+@starting-style {
+  .m-row:not(:last-child)::before {
+    transform: scaleY(0);
+  }
+}
+
+.m-row-line,
+.m-tree > .m-row > .m-row-text {
+  transition: opacity 180ms var(--ease-out) calc(var(--i, 0) * 30ms + 80ms);
+}
+
+@starting-style {
+  .m-row-line,
+  .m-tree > .m-row > .m-row-text {
+    opacity: 0;
+  }
+}
+
+.m-row-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.m-row-text {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  text-align: left;
+  color: var(--ink);
+}
+
+button.m-row-text {
+  transition: opacity 160ms var(--ease-out);
+}
+
+.m-row-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.m-row[data-applies="false"] .m-row-name {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.m-row-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.m-choice {
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pay-toggle {
+  flex: none;
+  min-height: 36px;
+  margin: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1.5px solid transparent;
+  background: var(--ground);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+/* Ink on the overlap fill, as the overlap chips do: orange text there is under 4.5:1. */
+.pay-toggle[aria-pressed="true"] {
+  background: var(--overlap-fill);
+  border-color: var(--overlap);
+  color: var(--ink);
+}
+
+.pay-toggle[aria-pressed="true"] svg {
+  color: var(--overlap-text);
+}
+
+.pay-toggle:active {
+  transform: scale(0.97);
+}
+
+/* Full-width rows dim on press: scaling one would pull it away from its card. */
+.m-card-head:active,
+button.m-row-text:active {
+  opacity: 0.6;
+}
+
+.m-list {
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+}
+
+.m-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 52px;
+}
+
+.m-age {
+  margin-top: 8px;
 }

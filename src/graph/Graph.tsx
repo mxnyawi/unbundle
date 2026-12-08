@@ -18,6 +18,7 @@ interface Props {
 export type ColumnOf = Map<string, 0 | 1 | 2>;
 
 const DRAW_MS = 280;
+const isOn = (s: string) => s === "active" || s === "option" || s === "trial";
 const COLUMN_STAGGER_MS = 90;
 
 export function Graph({ columns, result, onToggle, onDetails, onSearch }: Props) {
@@ -63,13 +64,22 @@ export function Graph({ columns, result, onToggle, onDetails, onSearch }: Props)
     else nodes.current.delete(id);
   };
 
+  // Edges on now, and those on after the last commit: only an edge that is
+  // arriving in this change makes a node wait. A tap on an already-lit chip,
+  // or a deselect, answers at once.
+  const onNow = new Set(result.edges.filter((r) => isOn(r.state)).map((r) => r.index));
+  const wasOn = useRef<Set<number>>(new Set());
+  useLayoutEffect(() => {
+    wasOn.current = onNow;
+  });
+
   /** When a node lights, wait for the edge that reaches it to land first. */
   const landDelay = (id: string): number => {
     const node = result.nodes.get(id);
     if (!node) return 0;
     let delay = 0;
     for (const v of node.via) {
-      if (v.state === "off" || v.state === "blocked") continue;
+      if (!onNow.has(v.index) || wasOn.current.has(v.index)) continue;
       const col = columnOf.get(v.edge.from) ?? 0;
       delay = Math.max(delay, col * COLUMN_STAGGER_MS + DRAW_MS * 0.8);
     }

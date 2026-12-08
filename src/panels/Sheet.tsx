@@ -17,6 +17,8 @@ interface Drag {
   id: number;
   y0: number;
   dy: number;
+  /** Measured once per drag, not on every move. */
+  height: number;
   samples: { dy: number; t: number }[];
 }
 
@@ -104,14 +106,20 @@ export function Sheet({ open, label, onClose, onClosed, children }: Props) {
     sheet.dataset.dragging = "true";
     shade.dataset.dragging = "true";
     sheet.style.transform = `translateY(${dy}px)`;
-    shade.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / sheet.offsetHeight));
+    const height = drag.current?.height ?? sheet.offsetHeight;
+    shade.style.opacity = String(Math.max(0, 1 - Math.max(0, dy) / height));
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
-    // Mouse users have the close button; a second finger must not hijack the drag.
-    if (e.pointerType === "mouse" || drag.current) return;
-    drag.current = { id: e.pointerId, y0: e.clientY, dy: 0, samples: [{ dy: 0, t: e.timeStamp }] };
+    // Mouse users have the close button; a second finger must not hijack the
+    // drag; a closing sheet is not caught.
+    const sheet = ref.current;
+    if (e.pointerType === "mouse" || drag.current || !shown || !sheet) return;
+    // Caught mid-motion, the sheet stays where it is and follows from there.
+    const at = currentOffset(sheet);
+    drag.current = { id: e.pointerId, y0: e.clientY - at, dy: at, height: sheet.offsetHeight, samples: [{ dy: at, t: e.timeStamp }] };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    if (Math.abs(at) > 0.5) setDragStyle(at);
   };
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -133,7 +141,7 @@ export function Sheet({ open, label, onClose, onClosed, children }: Props) {
     const first = d.samples[0]!;
     const last = d.samples[d.samples.length - 1]!;
     const velocity = (last.dy - first.dy) / Math.max(1, last.t - first.t);
-    const height = ref.current?.offsetHeight ?? 600;
+    const height = d.height;
     const dismiss = d.dy > Math.min(DISMISS_DISTANCE, height * 0.4) || (d.dy > 16 && velocity > DISMISS_VELOCITY);
     setDragStyle(null);
     if (dismiss) onClose();
@@ -170,6 +178,13 @@ export function Sheet({ open, label, onClose, onClosed, children }: Props) {
       </div>
     </>
   );
+}
+
+/** Where the sheet is right now, mid-transition included. */
+function currentOffset(el: HTMLElement): number {
+  const t = getComputedStyle(el).transform;
+  if (!t || t === "none") return 0;
+  return new DOMMatrixReadOnly(t).m42;
 }
 
 function trapFocus(e: KeyboardEvent, root: HTMLElement) {

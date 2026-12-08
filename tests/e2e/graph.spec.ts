@@ -1,4 +1,25 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+// Desktop draws the graph; phones show card trees (src/phone/PhoneView.tsx).
+// These helpers do the same thing in either layout.
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const phone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 960;
+const plan = (page: Page, name: string) =>
+  phone(page) ? page.getByRole("button", { name, exact: true }) : page.getByRole("button", { name: new RegExp(`^${esc(name)} `) });
+const payToo = (page: Page, perk: string) =>
+  phone(page)
+    ? page.getByRole("button", { name: `I pay too for ${perk}` }).first()
+    : page.getByRole("button", { name: new RegExp(`^${perk}, included`) });
+const details = (page: Page, name: string) =>
+  phone(page) ? page.locator(".m-row-text", { hasText: new RegExp(`^${esc(name)}`) }).first() : page.getByRole("button", { name: `Details for ${name}` });
+const paidFor = (page: Page, name: string) =>
+  phone(page)
+    ? page.getByRole("button", { name, exact: true, pressed: true })
+    : page.getByRole("button", { name: new RegExp(`^${name} .*, you pay for this`) });
+const doubled = (page: Page, perk: string, times: number) =>
+  phone(page)
+    ? page.locator("#paid-twice .m-card-head", { hasText: perk }).filter({ hasText: `×${times}` })
+    : page.getByRole("button", { name: new RegExp(`^${perk} ×${times}.*paid more than once`) });
 
 const saving = (page: import("@playwright/test").Page) =>
   page.locator(".saving-number .visually-hidden").filter({ visible: false }).first();
@@ -15,23 +36,23 @@ test("empty state asks what you pay for", async ({ page }) => {
 });
 
 test("a TV plan plus paying Netflix directly is an overlap", async ({ page }) => {
-  await page.getByRole("button", { name: /^Sky Ultimate TV/ }).click();
-  await page.getByRole("button", { name: /^Netflix, included/ }).click();
-  await expect(page.getByRole("button", { name: /^Netflix ×2.*, included, paid more than once/ })).toBeVisible();
+  await plan(page, "Sky Ultimate TV").click();
+  await payToo(page, "Netflix").click();
+  await expect(doubled(page, "Netflix", 2)).toBeVisible();
   await expect(saving(page)).toHaveText("£7.99");
 });
 
 test("Uber One received through a bank does not unlock its Disney+ offer", async ({ page }) => {
-  await page.getByRole("button", { name: /^Monzo Perks/ }).click();
-  await page.getByRole("button", { name: "Details for Disney+" }).click();
+  await plan(page, "Monzo Perks").click();
+  await details(page, "Disney+").click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByText("New customers only").first()).toBeVisible();
   await expect(sheet.getByText("You don't have this yet.")).toBeVisible();
 });
 
 test("the perk sheet links to proof and closes with Escape", async ({ page }) => {
-  await page.getByRole("button", { name: /^Sky Ultimate TV/ }).click();
-  await page.getByRole("button", { name: "Details for Netflix" }).click();
+  await plan(page, "Sky Ultimate TV").click();
+  await details(page, "Netflix").click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("heading", { name: "Netflix" })).toBeVisible();
   await expect(sheet.getByRole("link", { name: /^Proof/ }).first()).toHaveAttribute("href", /^https:\/\//);
@@ -43,15 +64,15 @@ test("search adds a plan that is not on the graph", async ({ page }) => {
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("combobox").fill("apple one fam");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: /^Apple One Family .*, you pay for this/ })).toBeVisible();
+  await expect(paidFor(page, "Apple One Family")).toBeVisible();
 });
 
 test("a shared link restores the sender's selection", async ({ page }) => {
-  await page.getByRole("button", { name: /^Sky Ultimate TV/ }).click();
+  await plan(page, "Sky Ultimate TV").click();
   const encoded = await page.evaluate(() => localStorage.getItem("unbundle:v1"));
   await page.evaluate(() => localStorage.clear());
   await page.goto(`/s/${encoded}`);
-  await expect(page.getByRole("button", { name: /^Sky Ultimate TV .*, you pay for this/ })).toBeVisible();
+  await expect(paidFor(page, "Sky Ultimate TV")).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -65,8 +86,8 @@ test("reduced motion still updates state instantly", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto("/");
-  await page.getByRole("button", { name: /^Sky Ultimate TV/ }).click();
-  await expect(page.getByRole("button", { name: /^Netflix, included/ })).toBeVisible();
+  await plan(page, "Sky Ultimate TV").click();
+  await expect(payToo(page, "Netflix")).toBeVisible();
   await context.close();
 });
 
@@ -84,7 +105,8 @@ test("the sheet springs back from a slow pull and closes on a flick", async ({ p
     });
   };
   const sheet = page.getByRole("dialog");
-  await page.getByRole("button", { name: "Details for Netflix" }).click();
+  await plan(page, "Sky Ultimate TV").click();
+  await details(page, "Netflix").click();
   await expect(sheet).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 0)");
   const box = (await page.locator(".sheet-handle").boundingBox())!;
   const y = box.y + box.height / 2;

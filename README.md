@@ -6,7 +6,10 @@ for, and where you pay twice.**
 Tap the plans you pay for: bank accounts, phone plans, TV packages,
 memberships. Lines light up to every perk they include, chains included
 (bank → Uber One → Disney+). Anything you get more than once turns orange, and
-one number shows the monthly money you could stop paying.
+one number shows the monthly money you could stop paying. On a phone the
+same result is laid out as short trees instead of a graph: what you get
+twice first, then a card per plan with what it includes and the chains it
+passes on, so no line ever crosses another.
 
 - No sign-up, no bank linking. Your selections stay in your browser and in a
   share link you choose to send.
@@ -146,7 +149,9 @@ data/catalogue.json     plans, perks, edges: the source of truth
 data/schema.ts          Zod schema, run at build
 research/2026-12-08/    raw verification findings, demand report, merge script
 src/lib/reach.ts        pure function: selections -> lit, counts, saving
-src/graph/              layout, SVG edges, nodes
+src/lib/tree.ts         pure: the reach result arranged as trees for phones
+src/graph/              desktop graph: layout, SVG edges, nodes
+src/phone/              phone layout: plan chips and card trees
 src/panels/             savings panel, perk sheet, search, sheet
 worker/index.ts         Hono routes, live catalogue, scheduled() handler
 worker/refresh/         the refresh job: fetch, claims, AI checks, live overlay

@@ -1,7 +1,7 @@
 import type { ReachResult } from "../lib/reach";
 import { RollingNumber } from "./RollingNumber";
 import { formatPence } from "../lib/money";
-import { viaText } from "./text";
+import { unpricedDoubles, viaText } from "./text";
 
 interface Props {
   result: ReachResult;
@@ -18,6 +18,7 @@ export function SavingsPanel({ result, age18to24, showAgeToggle, onAge, onOpen, 
       <div>
         <RollingNumber pence={result.saving} className="saving-number" />
         <div className="saving-caption">a month you pay twice</div>
+        {unpricedDoubles(result) && <div className="saving-caption">{unpricedDoubles(result)}</div>}
       </div>
       <Overlaps result={result} onOpen={onOpen} />
       <div className="included">

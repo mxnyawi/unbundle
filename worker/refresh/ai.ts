@@ -6,8 +6,8 @@
  */
 import { z } from "zod";
 import type { Edge } from "../../data/schema";
-import type { Claim } from "./claims";
-import { hasQuote, loose, quoteStatesPrice } from "./text";
+import { statesPrices, type Claim } from "./claims";
+import { hasQuote, loose } from "./text";
 
 export const DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 /** Model calls per day. Each is a few thousand tokens, well inside the free 10,000 neurons. */
@@ -188,7 +188,8 @@ export function accept(answer: Answer, ask: Ask, perkName: (id: string) => strin
     }
     // Plan and perk claims carry a price; the quote must state the one we will show.
     const pence = a.verdict === "changed" && a.price_pence != null ? a.price_pence : claim.pence;
-    if (pence !== null && pence > 0 && !quoteStatesPrice(quote, pence)) continue;
+    // A plan billed yearly too keeps its yearly price, so the new quote must state both.
+    if (!statesPrices(quote, pence, claim.penceAnnual)) continue;
     out.push(pence === claim.pence ? { kind: "requote", claim, quote } : { kind: "requote", claim, quote, pence });
   }
 

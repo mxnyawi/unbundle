@@ -411,7 +411,7 @@ function metaOf(p: Purchase): string {
   const kind = kindOf(ix, p.id);
   const parts = [kind ? KIND_LABEL[kind] ?? "Plan" : "On its own"];
   if (p.owned) parts.push("you already pay for it");
-  else if (p.yearly) parts.push(`billed yearly at ${formatPence(Math.round(p.monthly * 12))}`);
+  else if (p.yearly) parts.push(`billed yearly at ${formatPence(ix.plans.get(p.id)?.priceAnnual ?? p.monthly * 12)}`);
   const picks = Object.values(p.picks).flat();
   if (picks.length > 0) parts.push(`pick ${listOf(picks.map((id) => nameOf(ix, id)))} as your extra`);
   return sentence(parts.join(", "));

@@ -131,6 +131,31 @@ list below for a person. The refresh job now treats such error pages as a
 refusal, so it never takes claims down on the strength of a page it could
 not really read.
 
+## Review: rules the build now enforces (same day)
+
+A full review re-read all 56 source pages. Every quote is still on its page,
+except the two Uber pages, which answer HTTP 406. It also turned four habits
+into rules that `npm run validate` and the refresh job both enforce:
+
+- A price needs its proof. A plan or perk with a price must carry a quote
+  that states that figure, the yearly one too. "£0" needs "no monthly fee".
+- An inclusion's source must be on the provider's own site or the perk's own.
+- A redirect to another site counts as a page we could not read.
+- Only "pick one" edges take `group` and `picks`; a group's edges must agree.
+
+Open points for a person, none of which blocks the build:
+
+- [ ] YouTube Premium Lite's £7.99 is Monzo's figure ("usually £7.99"), not
+  YouTube's. Sky states discovery+ at "RRP £3.99pm" the same way, and that
+  one is left unpriced. Pick one rule for prices quoted by a partner.
+- [ ] Nine inclusions rest on a quote of under four words ("Breakdown
+  cover", "Tastecard membership."). Such words stay on a page after a plan
+  drops the perk. `npm run validate` lists them; each needs a full sentence.
+- [ ] Seventeen quotes join two passages with "...". Both parts are checked,
+  but nothing checks they sit together. Worth one passage each.
+- [ ] Sky's £24 and £15 are new-customer prices on an offer that ends on
+  9 December 2026.
+
 ## Freshness from here
 
 - Every edge shows "checked N days ago" in the app.
@@ -138,7 +163,9 @@ not really read.
   live site current on its own (see "How the site stays current" in the
   README). Every change it makes is listed on `/status`.
 - A quote it cannot repair is flagged on `/status`. With `GITHUB_TOKEN` set,
-  it also opens an issue. After 14 days missing, the claim is taken down.
+  it also opens an issue. The claim is taken down once a page we could read
+  has lacked it twice, 14 or more days apart. One bad read followed by
+  refusals takes nothing down.
 - A source that fails three times is marked for a manual check. The job never
   retries around a block.
 - Run the same check locally with `npm run check-sources`.

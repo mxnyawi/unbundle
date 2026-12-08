@@ -11,7 +11,7 @@
  * 4. Now and then, ask it for perks the page includes that we do not list.
  * 5. Rebuild the live catalogue, validate it, and store it for the site.
  */
-import type { Catalogue } from "../../data/schema";
+import { ownSiteCheck, type Catalogue } from "../../data/schema";
 import { accept, askModel, DEFAULT_DAILY_CALLS, DEFAULT_MODEL, type Ask, type TextModel } from "./ai";
 import { claimKey, claimsByUrl, claimsOf, edgeId, judge, type Claim } from "./claims";
 import { fetchSourceText, type ToMarkdown } from "./fetch";
@@ -143,11 +143,13 @@ async function refreshSource(
       if (cs.missingSince) log(state, { at: stamp, key: claim.key, url, change: "restored", detail: "Quote is back on the page." });
       cs.confirmedAt = today;
       cs.missingSince = null;
+      cs.missingSeenAt = null;
     } else if (verdict === "missing") {
       if (!cs.missingSince) {
         cs.missingSince = today;
         log(state, { at: stamp, key: claim.key, url, change: "missing", detail: `Quote not on the page: "${(claim.quote ?? "").slice(0, 120)}"` });
       }
+      cs.missingSeenAt = today;
       missing.push(claim);
     }
     state.claims[claim.key] = cs;
@@ -190,6 +192,12 @@ async function refreshSource(
             change: a.pence !== undefined ? "price" : "requoted",
             detail: a.pence !== undefined ? `Price now ${a.pence}p: "${a.quote.slice(0, 140)}"` : `New wording: "${a.quote.slice(0, 140)}"`,
           });
+        } else if (a.kind === "add" && !ownSiteCheck(effective)(a.edge)) {
+          // Read on a partner's page, not the provider's: a person decides.
+          const detail = `${a.edge.from} may include ${a.edge.to}: "${a.edge.quote.slice(0, 160)}"`;
+          if (!state.log.some((l) => l.change === "suggested" && l.detail === detail)) {
+            log(state, { at: stamp, key: url, url, change: "suggested", detail });
+          }
         } else if (a.kind === "add") {
           const key = claimKey("edge", edgeId(a.edge.from, a.edge.to));
           state.added.push(a.edge);

@@ -8,6 +8,34 @@ const TODAY = "2026-12-08";
 const run = (paid: string[], extra: Partial<Selection> = {}) =>
   reach(ix, { paid, annual: [], ...extra }, TODAY);
 
+describe("catalogue rules", () => {
+  const parse = (change: (c: typeof fixtureInput) => void) => {
+    const c = structuredClone(fixtureInput);
+    change(c);
+    return Catalogue.safeParse(c);
+  };
+  const messages = (r: ReturnType<typeof parse>) => (r.success ? [] : r.error.issues.map((i) => i.message));
+
+  it("refuses a price its quote does not state", () => {
+    expect(messages(parse((c) => void (c.plans[0]!.priceMonthly = 950)))[0]).toMatch(/monzo-perks: the quote does not state its monthly price/);
+    expect(messages(parse((c) => void (c.plans[2]!.priceAnnual = 5999)))[0]).toMatch(/uber-one: the quote does not state its annual price/);
+    expect(messages(parse((c) => void delete c.perks[0]!.quote))[0]).toMatch(/perk disney-plus: a price needs a source/);
+    expect(messages(parse((c) => void (c.plans[0]!.priceMonthly = 0)))[0]).toMatch(/does not state its monthly price/);
+    expect(parse((c) => void Object.assign(c.plans[0]!, { priceMonthly: 0, quote: "No monthly fee." })).success).toBe(true);
+  });
+
+  it("refuses an inclusion sourced on someone else's site", () => {
+    const r = parse((c) => void (c.edges[0]!.sourceUrl = "https://www.news-site.co.uk/best-bank-perks"));
+    expect(messages(r)[0]).toMatch(/news-site\.co\.uk is neither the provider's site nor the perk's/);
+    expect(parse((c) => void (c.edges[0]!.sourceUrl = "https://help.example.com/perks")).success).toBe(true);
+  });
+
+  it("keeps pick-one fields on pick-one edges", () => {
+    expect(messages(parse((c) => void (c.edges[0]!.picks = 2)))[0]).toMatch(/only pickOne edges take picks/);
+    expect(messages(parse((c) => void (c.edges.find((e) => e.group === "extras")!.picks = 2)))[0]).toMatch(/disagree on picks/);
+  });
+});
+
 describe("reach", () => {
   it("matches the design canvas default scenario: £14.98 paid twice", () => {
     const r = run(["monzo-perks", "sky-ultimate-tv", "uber-one", "disney-plus"]);
@@ -110,6 +138,39 @@ describe("reach", () => {
     expect(r.includedValue).toBe(999 + 599 + 1099);
     // Monzo: Uber One 4.99; Railcard and Greggs have no price.
     expect(run(["monzo-perks"]).includedValue).toBe(499);
+  });
+
+  it("counts what an unchosen option would bring only if the pick is spent on it", () => {
+    // EE Works lets you pick Duo or Netflix. Duo brings Apple Music and Disney+.
+    const open = run(["ee-works"]);
+    const viaDuo = open.edges.find((e) => e.edge.from === "duo" && e.edge.to === "apple-music")!;
+    expect(viaDuo.state).toBe("option");
+    expect(viaDuo.reason).toBe("Only if you pick Duo");
+    // One pick: you hold one thing, worth the dearest option on its own.
+    expect(open.includedCount).toBe(1);
+    expect(open.includedValue).toBe(1500);
+
+    // One pick cannot cover both Netflix and what Duo brings: save the larger.
+    const r = run(["ee-works", "apple-music", "netflix"]);
+    expect(r.saving).toBe(1099);
+    expect(r.nodes.get("apple-music")!.saving).toBe(1099);
+    expect(r.nodes.get("netflix")!.saving).toBe(0);
+
+    // But one pick of Duo covers everything Duo brings.
+    expect(run(["ee-works", "apple-music", "disney-plus"]).saving).toBe(1099 + 999);
+
+    // Once Duo is picked, its perks are plain inclusions.
+    const picked = run(["ee-works", "apple-music"], { picks: { "ee-works#big": ["duo"] } });
+    expect(picked.edges.find((e) => e.edge.from === "duo" && e.edge.to === "apple-music")!.state).toBe("active");
+    expect(picked.saving).toBe(1099);
+    expect(picked.includedCount).toBe(3);
+  });
+
+  it("never values the same item twice across pick-one groups", () => {
+    // Both groups offer Netflix (£5.99); it is counted once, then the next dearest.
+    const r = run(["ee-extras", "ee-works"]);
+    expect(r.includedCount).toBe(2);
+    expect(r.includedValue).toBe(1500 + 1099);
   });
 
   it("terminates on cycles", () => {

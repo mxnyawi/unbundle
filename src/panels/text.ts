@@ -18,7 +18,7 @@ export function edgeStatus(r: EdgeResult): string {
     case "active":
       return edge.kind === "conditional" ? conditionLabel(edge) : "Included";
     case "option":
-      return "Pick one of a set";
+      return edge.kind === "pickOne" ? "Pick one of a set" : (r.reason ?? "Depends on your pick");
     case "trial":
       return r.reason ?? "Trial only";
     case "blocked":
@@ -51,4 +51,13 @@ function labelOf(c: string | undefined): string {
     default:
       return "Conditions apply";
   }
+}
+
+/**
+ * A double with no public price adds nothing to the total, so say it is
+ * there: "1 more has no public price", or nothing.
+ */
+export function unpricedDoubles(result: { overlaps: readonly NodeResult[] }): string {
+  const n = result.overlaps.filter((o) => o.paid && o.monthlyPrice == null).length;
+  return n === 0 ? "" : `${n} more ${n === 1 ? "has" : "have"} no public price`;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Catalogue, type CatalogueInput } from "../../data/schema";
 import { accept, excerpt, namesPerk, parseAnswer, type Answer, type Ask } from "../../worker/refresh/ai";
-import { claimsOf } from "../../worker/refresh/claims";
+import { claimsOf, judge } from "../../worker/refresh/claims";
 import { applyOverlay, finalise } from "../../worker/refresh/live";
 import { MAX_FAILURES, runRefresh, type RefreshEnv } from "../../worker/refresh/run";
 import { emptyState, LIVE_KEY, STATE_KEY, type RefreshState } from "../../worker/refresh/state";
@@ -192,6 +192,43 @@ describe("refresh run", () => {
     expect(live(kv).edges).toHaveLength(1);
   });
 
+  it("does not take a claim down on one bad read followed by refusals", async () => {
+    const kv = memoryKV();
+    const gone = page("<p>Acme Max costs £10.00 a month.</p>");
+    await runRefresh(env(kv), base(), day("2026-12-01"), fakeFetch({ [A]: { body: gone }, [B]: { body: pageB } }));
+    // The page then refuses us for a fortnight: nothing new was learned.
+    const refused = fakeFetch({ [A]: { status: 403 }, [B]: { body: pageB } });
+    await runRefresh(env(kv), base(), day("2026-12-10"), refused);
+    await runRefresh(env(kv), base(), day("2026-12-20"), refused);
+    expect(live(kv).edges).toHaveLength(1);
+    // Read again, still missing: now it goes.
+    await runRefresh(env(kv), base(), day("2026-12-21"), fakeFetch({ [A]: { body: gone }, [B]: { body: pageB } }));
+    expect(live(kv).edges).toHaveLength(0);
+  });
+
+  it("treats a redirect to another site as a page it could not read", async () => {
+    const kv = memoryKV();
+    const elsewhere = (async (input: RequestInfo | URL) => {
+      const res = new Response(page("<p>Please sign in to continue.</p>"), { headers: { "content-type": "text/html" } });
+      if (String(input) === A) Object.defineProperty(res, "url", { value: "https://login.other.example/sso" });
+      return res;
+    }) as typeof fetch;
+    await runRefresh(env(kv), base(), day("2026-12-01"), elsewhere);
+    const s = await state(kv);
+    expect(s.sources[A]!.reason).toBe("redirected to another site");
+    expect(s.claims["edge:acme-max->flixo"]).toBeUndefined();
+  });
+
+  it("checks a yearly price as well as the monthly one", () => {
+    const c = base();
+    Object.assign(c.plans[0]!, { priceAnnual: 10000, quote: "Acme Max costs £10.00 a month or £100 a year" });
+    const plan = claimsOf(Catalogue.parse(c)).find((x) => x.key === "plan:acme-max")!;
+    expect(judge(plan, loose("Acme Max costs £10.00 a month or £100 a year"))).toBe("confirmed");
+    expect(judge({ ...plan, penceAnnual: 11000 }, loose("Acme Max costs £10.00 a month or £100 a year"))).toBe("missing");
+    expect(quoteStatesPrice("Unlock a world of benefits with no monthly fee.", 0)).toBe(true);
+    expect(quoteStatesPrice("Free railcard for four years", 0)).toBe(false);
+  });
+
   it("checks a condition quote too, rewords it, but never takes the edge down over it", async () => {
     const withCondition = (): Catalogue => {
       const c = base();
@@ -260,7 +297,7 @@ describe("refresh run", () => {
   it("never publishes an invalid catalogue", async () => {
     const kv = memoryKV();
     const s = emptyState();
-    s.added.push({ from: "acme-max", to: "tunely", kind: "included", sourceUrl: "http://insecure.example", quote: "Acme Max includes Tunely Music", checkedAt: "2026-12-01", expiresAt: null });
+    s.added.push({ from: "acme-max", to: "tunely", kind: "included", sourceUrl: "http://acme.example/insecure", quote: "Acme Max includes Tunely Music", checkedAt: "2026-12-01", expiresAt: null });
     kv.store.set(STATE_KEY, JSON.stringify(s));
     expect(finalise(applyOverlay(base(), s), s, "2026-12-08")).toBeNull();
     const r = await runRefresh(env(kv), base(), day("2026-12-08"), fakeFetch({ [A]: { body: pageA } }));

@@ -20,12 +20,12 @@ describe("bestCombos", () => {
     expect(ids(r.combos[0]!)).toEqual(["netflix", "uber-one"]);
     expect(r.combos[0]!.monthly).toBe(417 + 599);
     expect(r.combos[0]!.purchases.find((p) => p.id === "uber-one")!.yearly).toBe(true);
-    // Club Lloyds with Disney+ as its pick, then both on their own, then Sky.
-    expect(r.combos.map((c) => c.monthly)).toEqual([1016, 1099, 1598, 2400, 3417]);
+    // Club Lloyds with Disney+ as its pick, both on their own, Duo with Netflix, then Sky.
+    expect(r.combos.map((c) => c.monthly)).toEqual([1016, 1099, 1598, 2099, 2400]);
     expect(r.combos[1]!.purchases.find((p) => p.id === "club-lloyds")!.picks).toEqual({
       [pickKey({ from: "club-lloyds", group: "lifestyle" })]: ["disney-plus"],
     });
-    expect(r.combos[3]!.sources).toEqual([
+    expect(r.combos[4]!.sources).toEqual([
       { id: "netflix", from: "sky-ultimate-tv" },
       { id: "disney-plus", from: "sky-ultimate-tv" },
     ]);

@@ -5,7 +5,7 @@
  */
 import { extractText, getDocumentProxy } from "unpdf";
 import { htmlToText } from "../../worker/refresh/text";
-import { refusal, USER_AGENT } from "../../worker/refresh/fetch";
+import { movedSite, refusal, USER_AGENT } from "../../worker/refresh/fetch";
 
 export type PageText = { ok: true; text: string } | { ok: false; reason: string };
 
@@ -28,6 +28,7 @@ async function load(url: string): Promise<PageText> {
     return { ok: false, reason: `network: ${(e as Error).message}` };
   }
   if (!res.ok) return { ok: false, reason: `HTTP ${res.status}` };
+  if (movedSite(url, res.url)) return { ok: false, reason: "redirected to another site" };
   const type = res.headers.get("content-type") ?? "";
   if (type.includes("pdf") || new URL(url).pathname.toLowerCase().endsWith(".pdf")) {
     const pdf = await getDocumentProxy(new Uint8Array(await res.arrayBuffer()));

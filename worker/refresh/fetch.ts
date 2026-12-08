@@ -4,7 +4,7 @@
  * PDFs are converted with Workers AI toMarkdown, which runs off the Worker's
  * CPU budget and costs no neurons.
  */
-import { htmlToText, markdownToText } from "./text";
+import { htmlToText, markdownToText, siteOf } from "./text";
 
 export const USER_AGENT = "unbundle-freshness/1.0 (+https://github.com/mxnyawi/unbundle)";
 
@@ -34,6 +34,11 @@ export async function fetchSourceText(url: string, ai: ToMarkdown | undefined, f
   if (!res.ok) {
     await res.body?.cancel();
     return { ok: false, status: res.status, reason: `HTTP ${res.status}` };
+  }
+  // A redirect to another site (a login or consent page) is not the source.
+  if (movedSite(url, res.url)) {
+    await res.body?.cancel();
+    return { ok: false, status: res.status, reason: "redirected to another site" };
   }
 
   const type = res.headers.get("content-type") ?? "";
@@ -67,4 +72,14 @@ export async function fetchSourceText(url: string, ai: ToMarkdown | undefined, f
 export function refusal(text: string): boolean {
   if (text.length > 6000) return false;
   return /\b(Error 1007|Access Denied|Request unsuccessful|Pardon Our Interruption|Just a moment\.\.\.|Attention Required|verify you are (a )?human|enable JavaScript and cookies|captcha)/i.test(text);
+}
+
+/** Did a redirect leave the site that was asked for? */
+export function movedSite(asked: string, final: string): boolean {
+  if (!final) return false;
+  try {
+    return siteOf(final) !== siteOf(asked);
+  } catch {
+    return false;
+  }
 }

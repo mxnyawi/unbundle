@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { catalogue, ix } from "./lib/catalogue";
+import { unpricedDoubles } from "./panels/text";
 import { conditionsOf, EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
 import { decodeSelection, encodeSelection } from "./lib/state";
 import { track, trackLcp, trackVisit } from "./metrics";
@@ -281,6 +282,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
                   <h2 className="sheet-title">Your doubles</h2>
                   <p className="sheet-sub">
                     {formatPence(result.saving)} a month you could stop paying.
+                    {unpricedDoubles(result) && ` ${unpricedDoubles(result)}.`}
                   </p>
                 </div>
                 <CloseButton onClick={closeSheet} />

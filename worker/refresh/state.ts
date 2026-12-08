@@ -26,6 +26,8 @@ export type ClaimState = {
   confirmedAt: string | null;
   /** First day the quote was missing from a page we could read. */
   missingSince: string | null;
+  /** Latest day a readable page still lacked the quote. */
+  missingSeenAt?: string | null;
 };
 
 /**

@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import type { ReachResult } from "../lib/reach";
+import type { NodeResult, ReachResult } from "../lib/reach";
 import { ix } from "../lib/catalogue";
 import { formatPence } from "../lib/money";
 import type { Columns } from "./layout";
@@ -86,6 +86,16 @@ export function Graph({ columns, result, onToggle, onDetails, onSearch }: Props)
     return delay;
   };
 
+  // Say "included" only for what is really held; a pick or a trial says so.
+  const included = (n: NodeResult): string | false =>
+    n.via.some((v) => v.state === "active")
+      ? "included"
+      : n.via.some((v) => v.state === "option")
+        ? "one you could pick"
+        : n.via.some((v) => v.state === "trial")
+          ? "trial or offer, not counted"
+          : false;
+
   const renderNode = (id: string, kind: "plan" | "member" | "perk") => {
     const n = result.nodes.get(id);
     if (!n) return null;
@@ -94,8 +104,10 @@ export function Graph({ columns, result, onToggle, onDetails, onSearch }: Props)
     const reached = n.via.some((v) => v.state !== "off" && v.state !== "blocked");
     const meta =
       kind === "plan"
-        ? plan?.priceMonthly != null
-          ? formatPence(plan.priceMonthly)
+        ? n.paid && n.monthlyPrice != null
+          ? formatPence(n.monthlyPrice)
+          : plan?.priceMonthly != null
+            ? formatPence(plan.priceMonthly)
           : plan?.priceAnnual != null
             ? `${formatPence(plan.priceAnnual)}/yr`
             : ""
@@ -107,7 +119,7 @@ export function Graph({ columns, result, onToggle, onDetails, onSearch }: Props)
     const status =
       kind === "plan"
         ? [n.paid && "you pay for this"]
-        : [reached && "included", n.overlap && "paid more than once", n.paid && "you also pay directly"];
+        : [included(n), n.overlap && "paid more than once", n.paid && "you also pay directly"];
     const said = status.filter(Boolean).join(", ");
     const visible = [n.name, n.overlap && `×${n.count}`, meta].filter(Boolean).join(" ");
     const delay = reached || n.overlap ? landDelay(id) : 0;

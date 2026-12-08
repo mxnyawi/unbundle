@@ -40,9 +40,13 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
     ? `You have it ${times(node.count)}.`
     : node.paid
       ? "You pay for this."
-      : node.count === 1
+      : node.via.some((v) => v.state === "active")
         ? "Included in a plan you pay for."
-        : plan
+        : node.via.some((v) => v.state === "option")
+          ? "One you could pick in your plan."
+          : node.via.some((v) => v.state === "trial")
+            ? "A trial or offer, not counted."
+            : plan
           ? "Not one of yours yet."
           : "You don't have this yet.";
 
@@ -174,7 +178,11 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
         <div className="sheet-saving">
           <span className="sheet-saving-label">Cancel your own plan</span>
           <span className="sheet-saving-value tabular">
-            {node.saving > 0 ? `${formatPence(node.saving * 12)}/yr` : "£0.00"}
+            {node.saving > 0
+              ? `${formatPence(annual && plan?.priceAnnual != null ? plan.priceAnnual : node.saving * 12)}/yr`
+              : node.monthlyPrice == null
+                ? "Price not known"
+                : "Depends on your pick"}
           </span>
         </div>
       )}

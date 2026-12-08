@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { quoteStatesPrice, siteOf } from "../worker/refresh/text";
 
 /**
  * The catalogue is a directed graph: plans (things you pay for) point at
@@ -127,6 +128,12 @@ export const Edge = z
     if (e.kind !== "pickOne" && e.group) {
       ctx.addIssue({ code: "custom", message: `only pickOne edges take a group (${e.from}->${e.to})` });
     }
+    if (e.kind !== "pickOne" && e.picks !== undefined) {
+      ctx.addIssue({ code: "custom", message: `only pickOne edges take picks (${e.from}->${e.to})` });
+    }
+    if (e.kind !== "trial" && e.duration !== undefined) {
+      ctx.addIssue({ code: "custom", message: `only trial edges take a duration (${e.from}->${e.to})` });
+    }
   });
 
 export const Catalogue = z
@@ -156,9 +163,41 @@ export const Catalogue = z
       if (nodeIds.has(p.id)) ctx.addIssue({ code: "custom", message: `duplicate id ${p.id}` });
       nodeIds.add(p.id);
     }
+    // No price without its proof: the quote has to state every figure shown.
+    for (const p of c.plans) {
+      for (const [label, pence] of [["monthly", p.priceMonthly], ["annual", p.priceAnnual]] as const) {
+        if (pence == null) continue;
+        if (!p.quote || !quoteStatesPrice(p.quote, pence)) {
+          ctx.addIssue({ code: "custom", message: `plan ${p.id}: the quote does not state its ${label} price` });
+        }
+      }
+    }
+    for (const p of c.perks) {
+      if (p.directPriceMonthly == null) continue;
+      if (!p.sourceUrl || !p.checkedAt || !p.quote || !quoteStatesPrice(p.quote, p.directPriceMonthly)) {
+        ctx.addIssue({ code: "custom", message: `perk ${p.id}: a price needs a source, a date and a quote that states it` });
+      }
+    }
+    const onOwnSite = ownSiteCheck(c);
+    const groupPicks = new Map<string, number>();
+
     const planIds = new Set(c.plans.map((p) => p.id));
     const seen = new Set<string>();
     for (const e of c.edges) {
+      if (!onOwnSite(e)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `edge ${e.from}->${e.to}: ${siteOf(e.sourceUrl)} is neither the provider's site nor the perk's`,
+        });
+      }
+      if (e.kind === "pickOne") {
+        const key = `${e.from}#${e.group}`;
+        const picks = e.picks ?? 1;
+        if (groupPicks.has(key) && groupPicks.get(key) !== picks) {
+          ctx.addIssue({ code: "custom", message: `pick-one group ${key}: its edges disagree on picks` });
+        }
+        groupPicks.set(key, picks);
+      }
       if (!planIds.has(e.from)) {
         ctx.addIssue({ code: "custom", message: `edge from ${e.from}: not a plan` });
       }
@@ -171,6 +210,31 @@ export const Catalogue = z
       seen.add(key);
     }
   });
+
+/**
+ * An inclusion is proved on the provider's own site, or on the perk's own.
+ * Returns a check for one edge: is its source on either?
+ */
+export function ownSiteCheck(c: {
+  plans: readonly { id: string; providerId: string; sourceUrl: string }[];
+  perks: readonly { id: string; sourceUrl: string | null }[];
+}): (e: { from: string; to: string; sourceUrl: string }) => boolean {
+  const providerSites = new Map<string, Set<string>>();
+  for (const p of c.plans) {
+    const sites = providerSites.get(p.providerId) ?? new Set<string>();
+    sites.add(siteOf(p.sourceUrl));
+    providerSites.set(p.providerId, sites);
+  }
+  const planById = new Map(c.plans.map((p) => [p.id, p]));
+  const ownSite = new Map<string, string>();
+  for (const p of [...c.plans, ...c.perks]) if (p.sourceUrl) ownSite.set(p.id, siteOf(p.sourceUrl));
+  return (e) => {
+    const plan = planById.get(e.from);
+    if (!plan) return true; // reported as an unknown plan instead
+    const site = siteOf(e.sourceUrl);
+    return providerSites.get(plan.providerId)?.has(site) === true || ownSite.get(e.to) === site;
+  };
+}
 
 export type Provider = z.infer<typeof Provider>;
 export type ProviderKind = z.infer<typeof ProviderKind>;

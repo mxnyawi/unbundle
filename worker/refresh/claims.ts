@@ -15,6 +15,8 @@ export type Claim = {
   quote: string | null;
   /** The price this claim asserts, when it asserts one. */
   pence: number | null;
+  /** The yearly price it asserts as well, for plans billed either way. */
+  penceAnnual?: number | null;
   /** Plain words for the model and the status page. */
   label: string;
 };
@@ -43,6 +45,7 @@ export function claimsOf(c: Catalogue): Claim[] {
       url: p.sourceUrl,
       quote: p.quote ?? null,
       pence: p.priceMonthly,
+      penceAnnual: p.priceAnnual,
       label: `${p.name} costs ${p.priceMonthly === null ? "an unknown amount" : `${p.priceMonthly}p`} a month`,
     });
   }
@@ -93,6 +96,11 @@ export function claimsByUrl(claims: Claim[]): Map<string, Claim[]> {
   return byUrl;
 }
 
+/** Every price a claim shows must be in its quote: monthly, yearly, or both. */
+export function statesPrices(quote: string, pence: number | null, penceAnnual?: number | null): boolean {
+  return [pence, penceAnnual].every((p) => p == null || quoteStatesPrice(quote, p));
+}
+
 export type Verdict = "confirmed" | "missing" | "unquoted";
 
 /**
@@ -102,7 +110,7 @@ export type Verdict = "confirmed" | "missing" | "unquoted";
 export function judge(claim: Claim, looseText: string): Verdict {
   if (!claim.quote) return "unquoted";
   if (!hasQuote(looseText, claim.quote)) return "missing";
-  if (claim.pence !== null && claim.pence > 0 && !quoteStatesPrice(claim.quote, claim.pence)) return "missing";
+  if (!statesPrices(claim.quote, claim.pence, claim.penceAnnual)) return "missing";
   return "confirmed";
 }
 

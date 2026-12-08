@@ -1,34 +1,36 @@
 // The launch video. One continuous camera, no slides:
 //   a question types itself → the camera pulls back into the mess of
 //   subscriptions you pay for, with the doubles picked out → everything stops →
-//   unbundle sweeps across → organise, understand, filter → the address types
-//   itself, echoing the opening. Every beat has its own length and its own look.
+//   unbundle sweeps across → organise, understand, filter → what it adds up
+//   to → the address types itself, echoing the opening. Every beat has its own
+//   length and its own look; the pace builds to the freeze, then releases.
 import type { CSSProperties } from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, EASE_IN_OUT, EASE_OUT, POP, SNAP } from "./theme";
-import { LoopBack, Pill, Stage, Tag, Tick, Words, useIn, useT } from "./parts";
+import { LoopBack, Money, Pill, Stage, Tag, Tick, Words, useIn, useT } from "./parts";
 import { NETFLIX_PLANS, PLAN_NAMES, columns, includes, proof } from "./data";
-import { PLAN_PRICES, PRICES, pounds } from "./facts";
+import { PLAN_PRICES, PRICES, SCENARIOS, pounds } from "./facts";
 
-export const LAUNCH_SECONDS = 19;
+export const LAUNCH_SECONDS = 19.6;
 const LOOP = 0.4;
 const EASE_DRAWER = Easing.bezier(0.32, 0.72, 0, 1);
 
 // Beats, in seconds. Deliberately uneven: a slow open, an accelerating middle,
 // one held breath, then three short demonstrations of different lengths.
 const B = {
-  zoom: 2.3, // the camera starts pulling back
-  chaos: 3.1, // fully pulled back; the mess keeps growing
-  netflix: 3.9,
-  disney: 4.9,
-  uber: 5.6,
-  stop: 6.25, // everything freezes
-  sweep: 6.75, // unbundle sweeps across
-  tagline: 7.6,
-  organise: 9.4,
-  understand: 11.0,
-  filter: 13.2,
-  end: 15.4,
+  zoom: 2.2, // a snap pull-back
+  chaos: 2.8, // fully pulled back; the camera creeps in as the mess grows
+  netflix: 4.1, // three punch-ins, each shorter than the last
+  disney: 5.0,
+  uber: 5.7,
+  stop: 6.25, // everything freezes: the held breath
+  sweep: 6.7, // unbundle sweeps across
+  tagline: 7.45,
+  organise: 8.9,
+  understand: 10.35,
+  filter: 12.45,
+  impact: 14.35, // what the doubles add up to: the longest still hold
+  end: 16.5,
 };
 
 /** Deterministic noise in [0, 1). */
@@ -119,13 +121,14 @@ type Thing = {
 };
 type Double = "netflix" | "disney" | "uber";
 
-// World coordinates, centred on the question. The camera ends at 0.55 scale,
+// World coordinates, centred on the question. The doubles stay clear of the
+// bottom band, where the captions sit. The camera ends at 0.55 scale,
 // so the visible world is about ±1745 × ±980.
 const THINGS: Thing[] = [
   // The doubles, spread across the frame so the lines between them cross it.
   { kind: "statement", x: -1180, y: -640, title: "Netflix.com", pence: PRICES.netflix, tags: { netflix: "Paid direct" }, at: 2.2 },
   { kind: "plan", x: 1180, y: -650, title: "EE All Rounder", pence: PLAN_PRICES["ee-all-rounder"], group: "phone", tags: { netflix: "Netflix, your EE extra" }, at: 2.2 },
-  { kind: "plan", x: -80, y: 700, title: "Sky Ultimate TV", pence: PLAN_PRICES["sky-ultimate-tv"], group: "tv", tags: { netflix: "Includes Netflix", disney: "Includes Disney+" }, at: 2.4 },
+  { kind: "plan", x: -160, y: 350, title: "Sky Ultimate TV", pence: PLAN_PRICES["sky-ultimate-tv"], group: "tv", tags: { netflix: "Includes Netflix", disney: "Includes Disney+" }, at: 2.4 },
   { kind: "toast", x: 1220, y: 360, title: "Disney+", body: `Renews tomorrow, ${pounds(PRICES["disney-plus"])}`, tags: { disney: "Paid direct" }, at: 2.45 },
   { kind: "toast", x: -1260, y: 330, title: "Uber One", body: `Renews in 3 days, ${pounds(PRICES["uber-one"])}`, tags: { uber: "Paid direct" }, at: 2.5 },
   { kind: "plan", x: 760, y: -280, title: "Monzo Max", pence: PLAN_PRICES["monzo-max"], group: "bank", tags: { uber: "Includes Uber One" }, at: 2.35 },
@@ -142,7 +145,7 @@ const THINGS: Thing[] = [
   { kind: "price", x: -1000, y: -240, title: "Apple Music", pence: PRICES["apple-music"], at: 2.4 },
   { kind: "plan", x: -1380, y: 740, title: "EE Full Works", pence: PLAN_PRICES["ee-full-works"], group: "phone", at: 2.2 },
   { kind: "calendar", x: 1500, y: 700, title: "3", body: "The Times renews", at: 2.3 },
-  { kind: "email", x: -520, y: 260, title: "HBO Max", body: "Your plan is changing", at: 2.55 },
+  { kind: "email", x: -760, y: 250, title: "HBO Max", body: "Your plan is changing", at: 2.55 },
   { kind: "toast", x: 560, y: 270, title: "YouTube Premium Lite", body: "Renewed", at: 2.5 },
   // Arriving faster and faster while the doubles are picked out.
   { kind: "toast", x: -980, y: -520, title: "Audible", body: "Your credit expires soon", at: 3.3 },
@@ -171,17 +174,19 @@ function Mess() {
   // Time stops at B.stop: the held breath before the sweep.
   const f = Math.min(frame, s(B.stop));
 
-  // The camera: a small push in (anticipation), a fast pull back, then a slow drift.
-  const push = interpolate(f, [s(B.zoom - 0.35), s(B.zoom)], [1, 1.04], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const pull = interpolate(f, [s(B.zoom), s(B.chaos)], [0, 1], { easing: EASE_IN_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const drift = interpolate(f, [s(B.chaos), s(B.stop)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const z = push * (1 + (0.55 - 1) * pull) * (1 - 0.06 * drift);
-  const rot = -1.4 * drift;
-  const cy = 40 * drift;
-
+  // The camera: a snap pull back (fast out, soft landing), then a slow creep in
+  // that tightens the frame as the mess grows. Each double gets a hard punch-in.
+  const pull = interpolate(f, [s(B.zoom), s(B.chaos)], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const creep = interpolate(f, [s(B.chaos), s(B.stop)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const cap = CAPTIONS.find((c) => f >= s(c.at) && f < s(c.until));
-  const shown = THINGS.filter((t) => f >= s(t.at) - 12);
-  const lit = cap ? shown.filter((t) => t.tags?.[cap.tag]) : [];
+  const punch = cap ? 1 + 0.07 * (CAPTIONS.indexOf(cap) + 1) : 1;
+  const z = (1 + (0.5 - 1) * pull) * (1 + 0.08 * creep) * punch;
+  const rot = -1.4 * creep;
+  const cy = 30 * creep;
+
+  // Each thing keeps its own index, so its tilt and bob never change as others arrive.
+  const shown = THINGS.map((t, i) => ({ t, i })).filter(({ t }) => f >= s(t.at) - 12);
+  const lit = cap ? shown.filter(({ t }) => t.tags?.[cap.tag]).map(({ t }) => t) : [];
 
   // The question stays where it was typed, the one still thing in the middle.
   const question = "What are you paying for twice?";
@@ -189,9 +194,13 @@ function Mess() {
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 960, top: 540, transform: `rotate(${rot}deg) scale(${z}) translate(0px, ${-cy}px)` }}>
-        {shown.map((t, i) => (
-          <ThingCard key={t.title + i} t={t} i={i} f={f} lit={cap ? t.tags?.[cap.tag] : undefined} dim={!!cap && !t.tags?.[cap.tag]} />
-        ))}
+        {/* The picked-out copies are drawn last, so nothing lands on top of them. */}
+        {shown
+          .map(({ t, i }) => ({ t, i, on: !!(cap && t.tags?.[cap.tag]) }))
+          .sort((a, b) => Number(a.on) - Number(b.on))
+          .map(({ t, i }) => (
+            <ThingCard key={t.title} t={t} i={i} f={f} creep={creep} lit={cap ? t.tags?.[cap.tag] : undefined} dim={!!cap && !t.tags?.[cap.tag]} />
+          ))}
         {cap && <Thread key={cap.tag} points={lit.map((t) => [t.x, t.y])} at={s(cap.at)} f={f} />}
         <div style={{ position: "absolute", left: 0, top: 0, transform: "translate(-50%, -50%)" }}>
           <div style={{ padding: "0.2em 0.35em", borderRadius: 28, background: pull > 0 ? `rgb(243 241 251 / ${pull * 92}%)` : "transparent" }}>
@@ -204,7 +213,7 @@ function Mess() {
       {cap && (
         <div key={cap.tag} style={{ position: "absolute", left: 0, right: 0, bottom: 110, display: "flex", justifyContent: "center" }}>
           <div style={{ background: C.ink, color: C.white, borderRadius: 999, padding: "18px 44px 22px", fontSize: 68, fontWeight: 850, letterSpacing: "-0.03em" }}>
-            <Words text={cap.text} at={s(cap.at)} stagger={2} highlight={{ [cap.hl]: "#ff9a5c" }} />
+            <Words text={cap.text} at={s(cap.at) - 5} stagger={2} highlight={{ [cap.hl]: "#ff9a5c" }} />
           </div>
         </div>
       )}
@@ -226,7 +235,7 @@ function Thread({ points, at, f }: { points: number[][]; at: number; f: number }
   );
 }
 
-function ThingCard({ t, i, f, lit, dim }: { t: Thing; i: number; f: number; lit?: string; dim: boolean }) {
+function ThingCard({ t, i, f, creep, lit, dim }: { t: Thing; i: number; f: number; creep: number; lit?: string; dim: boolean }) {
   const { fps } = useVideoConfig();
   const at = Math.round(t.at * fps);
   const p = useIn(at, POP);
@@ -235,7 +244,9 @@ function ThingCard({ t, i, f, lit, dim }: { t: Thing; i: number; f: number; lit?
   const rot = (rnd(i, 4) - 0.5) * 9;
   const ring = lit ? `inset 0 0 0 7px ${C.twice}, ` : "";
   const shadow = `${ring}0 2px 0 rgb(25 28 51 / 6%), 0 30px 60px -32px rgb(25 28 51 / 45%)`;
-  const base: CSSProperties = { position: "absolute", left: t.x, top: t.y + wob, transform: `translate(-50%, -50%) rotate(${rot}deg) scale(${(0.88 + 0.12 * p) * (lit ? 1.08 : 1)})`, opacity: Math.min(1, p * 1.6) * (dim ? 0.4 : 1), boxShadow: shadow };
+  // Parallax: nearer things spread outward a little faster as the camera creeps in.
+  const depth = 1 + 0.07 * rnd(i, 5) * creep;
+  const base: CSSProperties = { position: "absolute", left: t.x * depth, top: t.y * depth + wob, transform: `translate(-50%, -50%) rotate(${rot}deg) scale(${(0.88 + 0.12 * p) * (lit ? 1.08 : 1)})`, opacity: Math.min(1, p * 1.6) * (dim ? 0.4 : 1), boxShadow: shadow };
   const note = lit && <div style={{ marginTop: 10, fontSize: 40, fontWeight: 850, color: C.twice, whiteSpace: "nowrap" }}>{lit}</div>;
 
   switch (t.kind) {
@@ -339,11 +350,12 @@ function Product() {
   return (
     <AbsoluteFill style={{ transform: `translateY(${rise}%)` }}>
       <Stage>
-        {frame < s(B.end) && (
+        {frame < s(B.impact) && (
           <Words key={word} text={word} at={wordAt} style={{ position: "absolute", left: 160, top: 110, fontSize: 140, fontWeight: 900, letterSpacing: "-0.05em", lineHeight: 1 }} />
         )}
         {frame < s(B.filter + 0.3) && <Organise />}
-        {frame >= s(B.filter) && frame < s(B.end + 0.3) && <Filter />}
+        {frame >= s(B.filter) && frame < s(B.impact + 0.3) && <Filter />}
+        {frame >= s(B.impact) && frame < s(B.end + 0.3) && <Impact />}
         {frame >= s(B.end) && <End />}
       </Stage>
     </AbsoluteFill>
@@ -437,7 +449,7 @@ function Filter() {
   const s = (x: number) => Math.round(x * fps);
   const typeAt = s(B.filter + 0.35);
   const settle = useT(s(B.filter + 0.95), s(0.4), EASE_IN_OUT);
-  const out = useT(s(B.end), s(0.2), EASE_IN_OUT);
+  const out = useT(s(B.impact), s(0.2), EASE_IN_OUT);
   const count = useIn(s(B.filter + 1.3), POP);
   const cols = 4;
   const cell = { w: 392, h: 46, gx: 10, gy: 6 };
@@ -484,6 +496,23 @@ function FilterChip({ name, x, y, w, h, at, hit, fade }: { name: string; x: numb
       )}
       {name}
     </div>
+  );
+}
+
+/** The release: one number, held longest. It counts up from nothing, then sits still. */
+function Impact() {
+  const { fps } = useVideoConfig();
+  const s = (x: number) => Math.round(x * fps);
+  const p = useIn(s(B.impact + 0.15), POP);
+  const out = useT(s(B.end), s(0.2), EASE_IN_OUT);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: 1 - out }}>
+      <Words text="Your Netflix, Disney+ and Uber One doubles" at={s(B.impact + 0.1)} stagger={2} style={{ fontSize: 56, fontWeight: 750, color: C.muted, justifyContent: "center" }} />
+      <div style={{ fontSize: 280, fontWeight: 900, letterSpacing: "-0.06em", color: C.twice, lineHeight: 1.05, opacity: Math.min(1, p * 2), transform: `scale(${0.92 + 0.08 * p})` }}>
+        <Money to={SCENARIOS.launch.saving} at={s(B.impact + 0.2)} dur={s(0.6)} />
+      </div>
+      <Words text="a month you could keep" at={s(B.impact + 0.75)} stagger={2} style={{ fontSize: 64, fontWeight: 800, justifyContent: "center" }} />
+    </AbsoluteFill>
   );
 }
 

@@ -40,6 +40,8 @@ export const SCENARIOS = {
   netflix3: { paid: ["ee-all-rounder", "sky-ultimate-tv", "netflix"], saving: 799 },
   monzo: { paid: ["monzo-max", "uber-one"], saving: 499 },
   ee: { paid: ["ee-full-works", "apple-one"], saving: 1895 },
+  /** The launch video: Netflix three times, Disney+ and Uber One twice. */
+  launch: { paid: ["ee-all-rounder", "sky-ultimate-tv", "monzo-max", "netflix", "disney-plus", "uber-one"], saving: 799 + 699 + 499 },
   /** The big one: four plans and four subscriptions that are all doubles. */
   stack: {
     paid: ["sky-ultimate-tv", "monzo-max", "ee-full-works", "netflix", "disney-plus", "uber-one", "apple-one"],

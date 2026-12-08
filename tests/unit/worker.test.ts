@@ -76,7 +76,19 @@ describe("worker", () => {
     const html = await res.text();
     expect(html).toMatch(/<title>.*a month, paid twice · unbundle<\/title>/);
     expect(html).toContain("Netflix");
-    expect(html).toMatch(/og:image" content="http:\/\/localhost\/og-default.png"/);
+    expect(html).toContain(`og:image" content="http://localhost/og/${encoded}.png"`);
+  });
+
+  it("draws a preview image for a share link and keeps it", async () => {
+    const e = env();
+    const encoded = encodeSelection({ paid: ["sky-ultimate-tv", "netflix"], annual: [] });
+    const first = await app.request(`/og/${encoded}.png`, {}, e);
+    expect(first.headers.get("content-type")).toBe("image/png");
+    const png = new Uint8Array(await first.arrayBuffer());
+    expect([...png.slice(0, 4)]).toEqual([137, 80, 78, 71]);
+    const second = await app.request(`/og/${encoded}.png`, {}, e);
+    expect(new Uint8Array(await second.arrayBuffer())).toEqual(png);
+    expect((await app.request("/og/not-a-state.png", {}, e)).headers.get("location")).toBe("/og-default.png");
   });
 
   it("serves the plain app for a malformed share link", async () => {

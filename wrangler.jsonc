@@ -8,7 +8,7 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     // The Worker serves these so it can put the live catalogue into the page.
-    "run_worker_first": ["/", "/status", "/api/*", "/s/*"]
+    "run_worker_first": ["/", "/status", "/api/*", "/s/*", "/og/*"]
   },
   "kv_namespaces": [{ "binding": "FRESHNESS" }],
   // Workers AI: converts PDF sources to text and suggests new wording when a

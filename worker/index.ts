@@ -3,7 +3,9 @@ import type { Catalogue } from "../data/schema";
 import { bundled } from "../src/lib/catalogue-core";
 import { indexCatalogue, reach } from "../src/lib/reach";
 import { decodeSelection } from "../src/lib/state";
-import { formatPence, todayISO } from "../src/lib/money";
+import { todayISO } from "../src/lib/money";
+import { renderCard } from "./og/render";
+import { summarise } from "./og/summary";
 import { DEFAULT_DAILY_CALLS, DEFAULT_MODEL } from "./refresh/ai";
 import { claimsByUrl, claimsOf } from "./refresh/claims";
 import { runRefresh, type RefreshEnv } from "./refresh/run";
@@ -109,26 +111,41 @@ app.get("/status", async (c) => {
  */
 app.get("/s/:state", async (c) => {
   const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
-  const selection = decodeSelection(c.req.param("state"));
+  const state = c.req.param("state");
+  const selection = decodeSelection(state);
   if (!selection) return new Response(injectCatalogue(html, catalogue), { headers: htmlHeaders });
-  const result = reach(indexCatalogue(catalogue), selection, todayISO());
-  const title =
-    result.saving > 0
-      ? `${formatPence(result.saving)} a month, paid twice`
-      : result.includedValue > 0
-        ? `${formatPence(result.includedValue)} a month, already included`
-        : `${result.includedCount} perks, already paid for`;
-  const doubles = result.overlaps.slice(0, 3).map((n) => n.name);
-  const description = doubles.length
-    ? `Paying more than once for ${doubles.join(", ")}. Tap what you pay for to check yours.`
-    : "Tap the UK plans you pay for. See every subscription they already include.";
+  const s = summarise(reach(indexCatalogue(catalogue), selection, todayISO()));
   const page = rewriteMeta(html, {
-    title: `${title} · unbundle`,
-    ogTitle: title,
-    description,
-    image: new URL("/og-default.png", c.req.url).toString(),
+    title: `${s.title} · unbundle`,
+    ogTitle: s.title,
+    description: s.description,
+    image: new URL(`/og/${state}.png`, c.req.url).toString(),
   });
   return new Response(injectCatalogue(page, catalogue), { headers: htmlHeaders });
+});
+
+/**
+ * The preview image for a share link, drawn once and kept in KV. The key
+ * includes the catalogue date, so a changed perk redraws it.
+ */
+app.get("/og/:file", async (c) => {
+  const file = c.req.param("file");
+  const state = file.endsWith(".png") ? file.slice(0, -4) : "";
+  const selection = decodeSelection(state);
+  if (!selection) return c.redirect("/og-default.png", 302);
+  const catalogue = await liveCatalogue(c.env);
+  const key = `og:v1:${catalogue.updatedAt}:${state}`;
+  const headers = { "content-type": "image/png", "cache-control": "public, max-age=86400" };
+  const cached = await c.env.FRESHNESS.get(key, { type: "arrayBuffer", cacheTtl: 86_400 }).catch(() => null);
+  if (cached) return new Response(cached, { headers });
+  const png = await renderCard(summarise(reach(indexCatalogue(catalogue), selection, todayISO())).card);
+  const store = c.env.FRESHNESS.put(key, png, { expirationTtl: 30 * 86_400 }).catch(() => undefined);
+  try {
+    c.executionCtx.waitUntil(store);
+  } catch {
+    await store; // no execution context (tests)
+  }
+  return new Response(png, { headers });
 });
 
 const escapeHtml = (s: string) =>

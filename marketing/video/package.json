@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "node render.mjs"
+    "render": "node render.mjs",
+    "stills": "node render.mjs --stills",
+    "verify": "tsx verify.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",

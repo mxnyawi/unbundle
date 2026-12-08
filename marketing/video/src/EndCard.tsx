@@ -13,6 +13,7 @@ export function EndCard({ at, ctaAt, out, card = true }: { at: number; ctaAt: nu
   const { fps } = useVideoConfig();
   const s = (x: number) => Math.round(x * fps);
   const cta = useIn(ctaAt, POP);
+  const fine = useIn(ctaAt + s(0.5));
   if (frame < at) return null;
   return (
     <AbsoluteFill style={{ opacity: 1 - out }}>
@@ -41,7 +42,7 @@ export function EndCard({ at, ctaAt, out, card = true }: { at: number; ctaAt: nu
         <Words text="No sign-up and no bank login" at={ctaAt + s(0.25)} mode="blur" stagger={2} style={{ fontSize: 34, fontWeight: 600, color: C.muted, marginTop: 26 }} />
       </div>
       {card && <AnswerCard at={at + s(0.15)} width={800} style={{ position: "absolute", right: 160, top: 150 }} />}
-      <div style={{ position: "absolute", left: 160, right: 160, bottom: 72, fontSize: 28, color: C.muted, opacity: useIn(ctaAt + s(0.5)) }}>
+      <div style={{ position: "absolute", left: 160, width: 760, bottom: 100, fontSize: 28, color: C.muted, opacity: fine }}>
         Netflix and Disney+ on Sky come with adverts. Prices checked {DATE_CHECKED}.
       </div>
     </AbsoluteFill>

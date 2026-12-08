@@ -1,13 +1,15 @@
 // Direction C: the receipt. A month of plans and subscriptions prints out. You
 // tap your plans, and each one marks the lines it already covers. The doubles
-// come off the total, and a stamp lands with what you pay twice.
-import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+// come off the total, and a stamp lands with what you pay twice. The receipt
+// stays to the end, so the close echoes the open.
+import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, EASE_IN_OUT, EASE_OUT, POP } from "./theme";
-import { Chip, Money, Stage, Strike, Tap, Tick, Words, useIn, useT } from "./parts";
+import { Chip, LoopBack, Money, Stage, Strike, Tap, Tick, Words, useIn, useT } from "./parts";
 import { EndCard } from "./EndCard";
 import { RECEIPT, SCENARIOS, pounds } from "./facts";
 
-export const C_SECONDS = 13.6;
+export const C_SECONDS = 14;
+const LOOP = 0.4;
 
 // Which receipt line each plan covers, and what its note says.
 const COVERS: Record<string, { by: "sky" | "monzo" | "ee"; note: string }> = {
@@ -17,21 +19,32 @@ const COVERS: Record<string, { by: "sky" | "monzo" | "ee"; note: string }> = {
   "Apple One": { by: "ee", note: "Your EE extra" },
 };
 
-const PAPER = { left: 1000, top: 70, width: 720, line: 74 };
+const PAPER = { left: 1000, top: 100, width: 720, line: 74 };
 
-export function Receipt() {
+export const Receipt = () => {
+  const { fps } = useVideoConfig();
+  return (
+    <>
+      <Scene />
+      <LoopBack at={Math.round((C_SECONDS - LOOP) * fps)} dur={Math.round(LOOP * fps)}>
+        <Scene />
+      </LoopBack>
+    </>
+  );
+};
+
+function Scene() {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = (x: number) => Math.round(x * fps);
 
-  // Beats, in seconds. The stamp lands at 51%, the year figure at 60%.
-  const T = { sub: 1.2, chips: 1.6, sky: 2.6, monzo: 3.6, ee: 4.6, total: 5.6, stamp: 7.0, year: 8.2, end: 9.6, cta: 10.6, loop: C_SECONDS - 0.4 };
+  // Beats, in seconds. The stamp lands at 54%, the year figure, the payoff, at 63%.
+  const T = { sub: 1.2, chips: 1.6, sky: 2.6, monzo: 3.8, ee: 5.0, total: 6.2, stamp: 7.6, year: 8.8, end: 10.4, cta: 11.2 };
   const press = { sky: s(T.sky), monzo: s(T.monzo), ee: s(T.ee) };
 
   // The printer runs from before frame 0, so the first frame already reads as a receipt.
-  const printedAt = (f: number) => interpolate(f, [-s(0.3), s(0.9)], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const out = useT(s(T.end), s(0.3), EASE_IN_OUT);
-  const loop = useT(s(T.loop), s(0.4), EASE_OUT);
+  const printed = interpolate(frame, [-s(1.2), s(0.3)], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const out = useT(s(T.end), s(0.2), EASE_IN_OUT);
   const leftSwap = useT(s(T.year), s(0.2), EASE_IN_OUT);
   const yearIn = useIn(s(T.year + 0.1), POP);
 
@@ -40,7 +53,7 @@ export function Receipt() {
     { key: "monzo" as const, label: "Monzo Max", group: "bank" as const },
     { key: "ee" as const, label: "EE Full Works", group: "phone" as const },
   ];
-  const chipPos = (i: number) => ({ x: 160, y: 500 + i * 100 });
+  const chipPos = (i: number) => ({ x: 160, y: 520 + i * 100 });
 
   return (
     <Stage>
@@ -53,39 +66,31 @@ export function Receipt() {
           highlight={{ twice: C.twice }}
         />
         <div style={{ opacity: 1 - leftSwap }}>
-          <div style={{ position: "absolute", left: 160, top: 440, fontSize: 30, fontWeight: 700, color: C.muted, opacity: useIn(s(T.sub)) }}>Or tap your plans on unbundle</div>
+          <div style={{ position: "absolute", left: 160, top: 420, fontSize: 44, fontWeight: 800, letterSpacing: "-0.02em", opacity: useIn(s(T.sub)) }}>Or tap your plans on unbundle</div>
           {chips.map((c, i) => (
             <div key={c.key} style={{ position: "absolute", left: chipPos(i).x, top: chipPos(i).y }}>
               <Chip label={c.label} group={c.group} at={s(T.chips) + i * 3} pressAt={press[c.key]} size={1.15} />
             </div>
           ))}
         </div>
-        <div style={{ position: "absolute", left: 160, top: 470, width: 760, opacity: Math.min(1, yearIn * 1.5), transform: `translateY(${(1 - yearIn) * 30}px)` }}>
-          <div style={{ fontSize: 44, fontWeight: 800 }}>That's</div>
-          <div style={{ fontSize: 150, fontWeight: 900, letterSpacing: "-0.05em", color: C.twice, lineHeight: 1 }}>
-            <Money from={SCENARIOS.stack.saving} to={SCENARIOS.stack.saving * 12} at={s(T.year + 0.1)} dur={s(0.5)} />
+        {/* The month on the stamp becomes a year here: it counts up from the stamp's figure. */}
+        {frame >= s(T.year) && (
+          <div style={{ position: "absolute", left: 160, top: 450, width: 800 }}>
+            <Words text="Over a year, that's" at={s(T.year)} style={{ fontSize: 52, fontWeight: 800 }} />
+            <div style={{ fontSize: 150, fontWeight: 900, letterSpacing: "-0.05em", color: C.twice, lineHeight: 1.05, opacity: Math.min(1, yearIn * 2), transform: `scale(${0.9 + 0.1 * yearIn})`, transformOrigin: "left center" }}>
+              <Money from={SCENARIOS.stack.saving} to={SCENARIOS.stack.saving * 12} at={s(T.year + 0.1)} dur={s(0.5)} />
+            </div>
+            <Words text="paid twice" at={s(T.year + 0.4)} mode="blur" style={{ fontSize: 52, fontWeight: 800 }} />
           </div>
-          <div style={{ fontSize: 52, fontWeight: 800 }}>a year, paid twice</div>
-        </div>
+        )}
       </div>
       <Tap path={chips.map((c, i) => ({ x: chipPos(i).x + 140, y: chipPos(i).y + 40, at: press[c.key] }))} />
 
-      {/* The receipt. It slides off to the right for the end card. */}
-      <div style={{ transform: `translateX(${out * 1000}px)` }}>
-        <Paper printed={printedAt(frame)} press={press} totalAt={s(T.total)} stampAt={s(T.stamp)} live />
-      </div>
+      {/* The receipt stays through the end card. */}
+      <Paper printed={printed} press={press} totalAt={s(T.total)} stampAt={s(T.stamp)} />
 
-      <EndCard at={s(T.end + 0.1)} ctaAt={s(T.cta)} out={loop} />
+      <EndCard at={s(T.end + 0.1)} ctaAt={s(T.cta)} out={0} card={false} />
 
-      {/* The opening comes back over the last 0.4 s, so the post loops. */}
-      {frame >= s(T.loop) && (
-        <AbsoluteFill style={{ opacity: loop }}>
-          <Stage>
-            <Words text="Spot the four you pay twice" at={-40} style={{ position: "absolute", left: 160, top: 150, width: 760, fontSize: 104, fontWeight: 850, letterSpacing: "-0.04em", lineHeight: 1 }} highlight={{ twice: C.twice }} />
-            <Paper printed={printedAt(0)} press={{ sky: 1e6, monzo: 1e6, ee: 1e6 }} totalAt={1e6} stampAt={1e6} live={false} />
-          </Stage>
-        </AbsoluteFill>
-      )}
     </Stage>
   );
 }
@@ -95,13 +100,11 @@ function Paper({
   press,
   totalAt,
   stampAt,
-  live,
 }: {
   printed: number;
   press: Record<"sky" | "monzo" | "ee", number>;
   totalAt: number;
   stampAt: number;
-  live: boolean;
 }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -109,7 +112,7 @@ function Paper({
   const height = 150 + RECEIPT.lines.length * PAPER.line + 210;
   // The stamp hits, and the paper jolts with it.
   const stamp = useIn(stampAt, POP);
-  const jolt = live ? interpolate(frame, [stampAt, stampAt + 3, stampAt + 8], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  const jolt = interpolate(frame, [stampAt, stampAt + 3, stampAt + 8], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const newTotal = useIn(totalAt + s(0.3));
   return (
     <div style={{ position: "absolute", left: PAPER.left, top: PAPER.top, width: PAPER.width, height: height + 20, overflow: "hidden" }}>

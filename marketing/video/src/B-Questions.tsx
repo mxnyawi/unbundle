@@ -1,49 +1,47 @@
-// Direction B: a quiz. Three quick rounds, one per plan, each a question the
-// viewer tries to answer before the reveal. Then the real question, which the
-// app answers. Each round has its own ground colour, the app's group pastels,
+// Direction B: a quiz. Two quick rounds, each a question the viewer tries to
+// answer before the reveal; the first ends on the problem (paying twice). Then
+// the real question, which the app answers. Each round has its own ground colour, the app's group pastels,
 // and wipes in over the last.
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { ReactNode } from "react";
-import { C, EASE_IN_OUT, EASE_OUT, POP, type Group } from "./theme";
-import { AnswerCard, Chip, Strike, Tap, Tick, Words, useIn, useT, Stage } from "./parts";
+import { C, EASE_IN_OUT, POP, type Group } from "./theme";
+import { AnswerCard, Chip, LoopBack, Stage, Strike, Tap, Tick, Words, useIn } from "./parts";
 import { CARD_SPOT, EndCard } from "./EndCard";
-import { COUNTS, PLAN_INCLUDES, PLAN_OPTIONS } from "./facts";
+import { COUNTS, PLAN_INCLUDES } from "./facts";
 
-export const B_SECONDS = 16;
+export const B_SECONDS = 13.4;
+const LOOP = 0.4;
 
 const BG: Record<Group | "base", string> = { base: C.bg, tv: C.tv, bank: C.bank, phone: C.phone, own: C.own };
 
-export function Questions() {
-  const frame = useCurrentFrame();
+export const Questions = () => {
+  const { fps } = useVideoConfig();
+  return (
+    <>
+      <Scene />
+      <LoopBack at={Math.round((B_SECONDS - LOOP) * fps)} dur={Math.round(LOOP * fps)}>
+        <Scene />
+      </LoopBack>
+    </>
+  );
+};
+
+function Scene() {
   const { fps } = useVideoConfig();
   const s = (x: number) => Math.round(x * fps);
 
-  // Round starts, in seconds. The app's answer (the payoff) lands at about 71%.
-  const R = { one: 0, two: 3.3, three: 6.5, four: 9.6, card: 10.7, end: 12.3, cta: 13.0, loop: B_SECONDS - 0.4 };
-  const loop = useT(s(R.loop), s(0.4), EASE_OUT);
+  // Round starts, in seconds. The app's answer lands at 59% and its figure settles at 65%.
+  const R = { one: 0, two: 3.5, four: 6.8, card: 7.9, end: 9.8, cta: 10.5 };
 
   return (
     <Stage>
-      <Round from={-999} to={s(R.two)} bg="tv" n={1} reveal={s(1.75)} question="Which come with Sky Ultimate TV?">
-        <Sky reveal={s(1.75)} />
+      <Round from={-999} to={s(R.two)} bg="tv" n={1} reveal={s(2.0)} question="Which come with Sky Ultimate TV?">
+        <Sky reveal={s(2.0)} />
       </Round>
-      <Round from={s(R.two)} to={s(R.three)} bg="bank" n={2} reveal={s(R.two + 1.6)} question="What does Monzo Max include?">
-        <Monzo at={s(R.two)} reveal={s(R.two + 1.6)} />
+      <Round from={s(R.two)} to={s(R.four)} bg="bank" n={2} reveal={s(R.two + 2.0)} question="What does Monzo Max include?">
+        <Monzo at={s(R.two)} reveal={s(R.two + 2.0)} />
       </Round>
-      <Round from={s(R.three)} to={s(R.four)} bg="phone" n={3} reveal={s(R.three + 1.7)} question="What can EE Full Works cover?">
-        <EE reveal={s(R.three + 1.7)} />
-      </Round>
-      <Final at={s(R.four)} cardAt={s(R.card)} endAt={s(R.end)} ctaAt={s(R.cta)} loop={loop} />
-      {/* The first round comes back over the last 0.4 s, so the post loops. */}
-      {frame >= s(R.loop) && (
-        <AbsoluteFill style={{ opacity: loop }}>
-          <Stage bg={BG.tv}>
-            <RoundBody n={1} question="Which come with Sky Ultimate TV?" questionAt={-40} timer={0}>
-              <Sky reveal={1e6} />
-            </RoundBody>
-          </Stage>
-        </AbsoluteFill>
-      )}
+      <Final at={s(R.four)} cardAt={s(R.card)} endAt={s(R.end)} ctaAt={s(R.cta)} />
     </Stage>
   );
 }
@@ -88,11 +86,11 @@ function Round({
 function RoundBody({ n, question, questionAt, timer, children }: { n: number; question: string; questionAt: number; timer: number; children: ReactNode }) {
   return (
     <>
-      <div style={{ position: "absolute", left: 160, top: 100, fontSize: 34, fontWeight: 800, display: "flex", gap: 18, alignItems: "center" }}>
+      <div style={{ position: "absolute", left: 160, top: 96, fontSize: 44, fontWeight: 850, letterSpacing: "-0.02em", display: "flex", gap: 20, alignItems: "center" }}>
         <span>unbundle quiz</span>
-        <span style={{ color: C.muted, fontWeight: 700 }}>{n} of 3</span>
+        <span style={{ color: C.muted, fontWeight: 700 }}>{n} of 2</span>
       </div>
-      <Words key={question} text={question} at={questionAt} style={{ position: "absolute", left: 160, top: 160, right: 160, fontSize: 100, fontWeight: 850, letterSpacing: "-0.04em", lineHeight: 1 }} />
+      <Words key={question} text={question} at={questionAt} style={{ position: "absolute", left: 160, top: 170, right: 160, fontSize: 100, fontWeight: 850, letterSpacing: "-0.04em", lineHeight: 1 }} />
       {children}
       {/* The countdown: a bar that runs out at the reveal. */}
       <div style={{ position: "absolute", left: 160, right: 160, bottom: 100, height: 14, borderRadius: 99, background: "rgb(25 28 51 / 10%)" }}>
@@ -152,7 +150,7 @@ function Sky({ reveal }: { reveal: number }) {
         ))}
       </div>
       <div style={{ position: "absolute", left: 160, top: 720, fontSize: 60, fontWeight: 850, letterSpacing: "-0.03em" }}>
-        <Words text="Three are in, Apple TV+ isn't" at={reveal + 14} mode="blur" />
+        <Words text="Pay for them too? That's twice" at={reveal + 14} mode="blur" highlight={{ twice: C.twice }} />
       </div>
     </>
   );
@@ -223,31 +221,14 @@ function Extra({ name, at }: { name: string; at: number }) {
   );
 }
 
-function EE({ reveal }: { reveal: number }) {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const opts = PLAN_OPTIONS["ee-full-works"];
-  const w = (1600 - 4 * 24) / 5;
-  return (
-    <>
-      <div style={{ position: "absolute", left: 160, right: 160, top: 440, display: "flex", gap: 24 }}>
-        {opts.map((label, i) => (
-          <Option key={label} label={label.replace(" Ultimate", "")} right at={reveal - Math.round(1.55 * fps) + i * 3} reveal={reveal + i * 3} w={w} sub="Option" />
-        ))}
-      </div>
-      <div style={{ position: "absolute", left: 160, top: 720, fontSize: 60, fontWeight: 850, letterSpacing: "-0.03em", opacity: frame >= reveal ? 1 : 0 }}>
-        <Words text="All five, and you pick one" at={reveal + Math.round(0.4 * fps)} mode="blur" />
-      </div>
-    </>
-  );
-}
-
 /** The real question, the app's answer, then the call to action. The answer card stays put throughout. */
-function Final({ at, cardAt, endAt, ctaAt, loop }: { at: number; cardAt: number; endAt: number; ctaAt: number; loop: number }) {
+function Final({ at, cardAt, endAt, ctaAt }: { at: number; cardAt: number; endAt: number; ctaAt: number }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = (x: number) => Math.round(x * fps);
+  const label = useIn(at + s(0.35));
   if (frame < at) return null;
+  // The answer rises from below, unlike the rounds, which wipe in from the left.
   const wipe = interpolate(frame, [at, at + s(0.35)], [100, 0], { easing: EASE_IN_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const leftOut = interpolate(frame, [endAt, endAt + s(0.2)], [0, 1], { easing: EASE_IN_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const chips = [
@@ -263,11 +244,11 @@ function Final({ at, cardAt, endAt, ctaAt, loop }: { at: number; cardAt: number;
   const pos = (i: number) => ({ x: 160 + (i % 2) * 380, y: 470 + Math.floor(i / 2) * 96 });
   const press = (i: number) => at + s(0.55) + i * 6;
   return (
-    <AbsoluteFill style={{ clipPath: `inset(0 ${wipe}% 0 0)`, opacity: 1 - loop }}>
+    <AbsoluteFill style={{ clipPath: `inset(${wipe}% 0 0 0)` }}>
       <Stage>
         <div style={{ opacity: 1 - leftOut }}>
           <Words text="So what do you pay twice?" at={at + 6} style={{ position: "absolute", left: 160, top: 150, width: 760, fontSize: 100, fontWeight: 850, letterSpacing: "-0.04em", lineHeight: 1 }} highlight={{ "twice?": C.twice }} />
-          <div style={{ position: "absolute", left: 160, top: 410, fontSize: 30, fontWeight: 700, color: C.muted, opacity: useIn(at + s(0.35)) }}>Tap what you pay for, on unbundle</div>
+          <div style={{ position: "absolute", left: 160, top: 380, fontSize: 44, fontWeight: 800, letterSpacing: "-0.02em", opacity: label }}>Tap them on unbundle</div>
           {chips.map((c, i) => (
             <div key={c.label} style={{ position: "absolute", left: pos(i).x, top: pos(i).y }}>
               <Chip label={c.label} group={c.group} at={at + s(0.4) + i * 2} pressAt={press(i)} />

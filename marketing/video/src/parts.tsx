@@ -1,7 +1,7 @@
 // Shared pieces. Everything is driven by useCurrentFrame(): no CSS transitions,
 // so every render is identical frame for frame.
 import type { CSSProperties, ReactNode } from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Freeze, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { C, EASE_OUT, FONT, POP, SNAP, type Group } from "./theme";
 import { SCENARIOS, pounds } from "./facts";
 
@@ -10,6 +10,21 @@ export function useIn(at: number, config: typeof SNAP | typeof POP = SNAP) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   return spring({ frame: frame - at, fps, config });
+}
+
+/**
+ * Over the last `dur` frames, the scene's own frame 0 sharpens in on top, so
+ * the post loops on X without a jump: the last frame is the first.
+ */
+export function LoopBack({ at, dur, children }: { at: number; dur: number; children: ReactNode }) {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [at, at + dur], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  if (frame < at) return null;
+  return (
+    <AbsoluteFill style={{ opacity: p, filter: `blur(${(1 - p) * 8}px)` }}>
+      <Freeze frame={0}>{children}</Freeze>
+    </AbsoluteFill>
+  );
 }
 
 /** 0 → 1 eased over `dur` frames from `at`. */
@@ -164,8 +179,8 @@ export function Pill({ label, price, twice, at, size = 1 }: { label: string; pri
 export function Tag({ pence, flipAt, backAt, back, size = 1 }: { pence: number; flipAt?: number; backAt?: number; back: string; size?: number }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const f = flipAt == null ? 0 : spring({ frame: frame - flipAt, fps, config: { damping: 16, stiffness: 200, mass: 0.7 } });
-  const g = backAt == null ? 0 : spring({ frame: frame - backAt, fps, config: { damping: 16, stiffness: 200, mass: 0.7 } });
+  const f = flipAt == null ? 0 : spring({ frame: frame - flipAt, fps, config: { damping: 18, stiffness: 200, mass: 0.7 } });
+  const g = backAt == null ? 0 : spring({ frame: frame - backAt, fps, config: { damping: 18, stiffness: 200, mass: 0.7 } });
   const angle = f * 180 + g * 180;
   const face: CSSProperties = {
     position: "absolute",

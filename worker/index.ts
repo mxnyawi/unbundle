@@ -2,15 +2,18 @@ import { Hono } from "hono";
 import type { Catalogue } from "../data/schema";
 import { bundled } from "../src/lib/catalogue-core";
 import { indexCatalogue, reach } from "../src/lib/reach";
-import { decodeSelection } from "../src/lib/state";
+import { decodeSelection, encodeSelection } from "../src/lib/state";
 import { todayISO } from "../src/lib/money";
 import { renderCard } from "./og/render";
 import { summarise } from "./og/summary";
 import { DEFAULT_DAILY_CALLS, DEFAULT_MODEL } from "./refresh/ai";
 import { claimsByUrl, claimsOf } from "./refresh/claims";
+import { attention, notes, type Attention } from "./refresh/health";
 import { runRefresh, type RefreshEnv } from "./refresh/run";
+import { DEFAULT_VERIFY_MODEL } from "./refresh/verify";
 import { basisOf, emptyState, LIVE_KEY, loadState, type LiveMeta } from "./refresh/state";
 import { isEvent, type Metrics } from "./metrics";
+import { SECURITY_HEADERS } from "./headers";
 
 export { Metrics } from "./metrics";
 
@@ -25,6 +28,8 @@ export interface Env {
   /** Workers AI: reads PDFs and suggests new wording when a quote disappears. */
   AI?: Ai;
   AI_MODEL?: string;
+  /** The second model. It must agree before the first model's change goes live. */
+  AI_VERIFY_MODEL?: string;
   AI_DAILY_CALLS?: string;
   /** Source pages read per cron run. */
   SOURCE_BATCH?: string;
@@ -35,38 +40,97 @@ export interface Env {
   METRICS?: DurableObjectNamespace<Metrics>;
 }
 
-export const app = new Hono<{ Bindings: Env }>();
+export const app = new Hono<{ Bindings: Env }>({ strict: false });
+
+app.use("*", async (c, next) => {
+  await next();
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+    // The policy is for pages; the other headers suit every response.
+    if (name === "content-security-policy" && !(c.res.headers.get("content-type") ?? "").includes("text/html")) continue;
+    c.res.headers.set(name, value);
+  }
+});
 
 const BASIS = basisOf(bundled);
 
-/** The catalogue the refresh job last published, or the bundled one before its first run. */
-export async function liveCatalogue(env: Env): Promise<Catalogue> {
-  if (!env.FRESHNESS) return bundled;
+/**
+ * Which catalogue is being served, and why. "bundled" means the copy in git:
+ * true when it was committed, but without anything the refresh job has since
+ * corrected or taken down. /api/health and /status say so, so it never
+ * happens unseen.
+ */
+export type Serving = { catalogue: Catalogue; from: "live" | "bundled"; why: string };
+
+export async function serving(env: Env): Promise<Serving> {
+  if (!env.FRESHNESS) return { catalogue: bundled, from: "bundled", why: "no store bound (a preview build)" };
   try {
     const { value: live, metadata } = await env.FRESHNESS.getWithMetadata<Catalogue, LiveMeta>(LIVE_KEY, {
       type: "json",
       cacheTtl: 300,
     });
-    // A copy built from older bundled data would undo this deploy's catalogue
-    // changes, so serve the bundled data until the refresh job rebuilds it.
-    if (metadata?.basis === BASIS && live?.version === 1 && Array.isArray(live.edges)) return live;
+    if (!live) return { catalogue: bundled, from: "bundled", why: "the refresh job has not published yet" };
+    // A copy built from older bundled data, or under older rules, would undo
+    // this deploy's changes: serve the bundled data until the job rebuilds it.
+    if (metadata?.basis !== BASIS) return { catalogue: bundled, from: "bundled", why: "waiting for the refresh job to rebuild after a deploy" };
+    if (live.version === 1 && Array.isArray(live.edges)) return { catalogue: live, from: "live", why: "" };
+    return { catalogue: bundled, from: "bundled", why: "the stored copy is not a catalogue" };
   } catch {
-    // KV unavailable: the bundled data is still true, only possibly older.
+    return { catalogue: bundled, from: "bundled", why: "the store could not be read" };
   }
-  return bundled;
 }
 
-app.get("/api/health", async (c) => c.json({ ok: true, catalogue: (await liveCatalogue(c.env)).updatedAt }));
+/** The catalogue the refresh job last published, or the bundled one before its first run. */
+export async function liveCatalogue(env: Env): Promise<Catalogue> {
+  return (await serving(env)).catalogue;
+}
+
+/**
+ * Is the site looking after itself? `attention` lists what a person has to
+ * do; when it is empty there is nothing. A daily check in GitHub reads this.
+ */
+app.get("/api/health", async (c) => {
+  const s = await serving(c.env);
+  const base = { catalogue: s.catalogue.updatedAt, serving: s.from, ...(s.why ? { why: s.why } : {}) };
+  // A preview build has no store and no job: nothing to watch.
+  if (!c.env.FRESHNESS) return c.json({ ok: true, ...base, attention: [] });
+  const now = new Date();
+  const state = await loadState(c.env.FRESHNESS).catch(() => null);
+  const needs: Attention[] = state ? attention(state, s.catalogue, s, now) : [{ code: "store", detail: "The refresh job's record could not be read." }];
+  c.header("cache-control", "no-store");
+  return c.json({
+    ok: needs.length === 0,
+    ...base,
+    lastRunAt: state?.lastRunAt ?? null,
+    publishedDay: state?.publishedDay || null,
+    attention: needs,
+    ...(state ? { notes: notes(state, now) } : {}),
+  });
+});
 
 app.get("/api/catalogue", async (c) => {
+  const s = await serving(c.env);
   c.header("cache-control", "public, max-age=300");
-  return c.json(await liveCatalogue(c.env));
+  // Lets the sync job tell whether this copy was built from the data it has.
+  if (s.from === "live") c.header("x-catalogue-basis", BASIS);
+  return c.json(s.catalogue);
 });
+
+/** Did the page itself send this request? Browsers say so; scripts elsewhere cannot fake it from a page. */
+function sameOrigin(req: Request): boolean {
+  const site = req.headers.get("sec-fetch-site");
+  if (site) return site === "same-origin";
+  const origin = req.headers.get("origin");
+  try {
+    return !!origin && new URL(origin).host === new URL(req.url).host;
+  } catch {
+    return false;
+  }
+}
 
 /** One anonymous event: adds one to today's count. Nothing about the visitor is read or kept. */
 app.post("/api/event", async (c) => {
   const event = c.req.query("e") ?? "";
-  if (!isEvent(event) || !c.env.METRICS) return c.body(null, 204);
+  if (!isEvent(event) || !c.env.METRICS || !sameOrigin(c.req.raw)) return c.body(null, 204);
   const stub = c.env.METRICS.get(c.env.METRICS.idFromName("global"));
   const add = stub.add(todayISO(), event).catch(() => undefined);
   try {
@@ -90,7 +154,13 @@ async function metrics(env: Env) {
 }
 
 app.get("/api/status", async (c) => {
-  const [catalogue, state, counts] = await Promise.all([liveCatalogue(c.env), c.env.FRESHNESS ? loadState(c.env.FRESHNESS) : emptyState(), metrics(c.env)]);
+  const [served, state, counts] = await Promise.all([
+    serving(c.env),
+    // A store that cannot be read still gets a status page, with nothing checked.
+    c.env.FRESHNESS ? loadState(c.env.FRESHNESS).catch(() => emptyState()) : emptyState(),
+    metrics(c.env),
+  ]);
+  const catalogue = served.catalogue;
   // Report on every page the bundled or live catalogue cites, so retired claims stay visible.
   const byUrl = claimsByUrl([...claimsOf(bundled), ...claimsOf(catalogue)]);
   const today = todayISO();
@@ -113,7 +183,11 @@ app.get("/api/status", async (c) => {
   return c.json({
     generatedAt: new Date().toISOString(),
     catalogueUpdatedAt: catalogue.updatedAt,
+    serving: served.from,
+    servingWhy: served.why,
     model: c.env.AI_MODEL ?? DEFAULT_MODEL,
+    reviewer: c.env.AI_VERIFY_MODEL ?? DEFAULT_VERIFY_MODEL,
+    attention: c.env.FRESHNESS ? attention(state, catalogue, served, new Date()) : [],
     ai: { day: state.ai.day, calls: state.ai.calls, limit: Number(c.env.AI_DAILY_CALLS ?? DEFAULT_DAILY_CALLS) },
     sources,
     log: state.log.slice(0, 80),
@@ -200,22 +274,30 @@ app.get("/s/:state", async (c) => {
 });
 
 /**
- * The preview image for a share link, drawn once and kept in KV. The key
- * includes the catalogue date, so a changed perk redraws it.
+ * The preview image for a share link, drawn once and kept in the edge cache.
+ * It is never written to KV: the store's daily writes belong to the refresh
+ * job, and a flood of made-up share links must not be able to use them up.
+ * The cache key is the selection in its one canonical form (known ids only,
+ * sorted) plus the catalogue date, so a changed perk redraws it.
  */
 app.get("/og/:file", async (c) => {
   const file = c.req.param("file");
   const state = file.endsWith(".png") ? file.slice(0, -4) : "";
-  const selection = decodeSelection(state);
-  if (!selection) return c.redirect("/og-default.png", 302);
+  const decoded = decodeSelection(state);
+  if (!decoded) return c.redirect("/og-default.png", 302);
   const catalogue = await liveCatalogue(c.env);
-  const key = `og:v1:${catalogue.updatedAt}:${state}`;
+  const ix = indexCatalogue(catalogue);
+  const known = (id: string) => ix.plans.has(id) || ix.perks.has(id);
+  const selection = { ...decoded, paid: decoded.paid.filter(known), annual: decoded.annual.filter(known) };
+  if (selection.paid.length === 0) return c.redirect("/og-default.png", 302);
+
   const headers = { "content-type": "image/png", "cache-control": "public, max-age=86400" };
-  const kv = c.env.FRESHNESS;
-  const cached = kv ? await kv.get(key, { type: "arrayBuffer", cacheTtl: 86_400 }).catch(() => null) : null;
-  if (cached) return new Response(cached, { headers });
-  const png = await renderCard(summarise(reach(indexCatalogue(catalogue), selection, todayISO())).card);
-  const store = kv ? kv.put(key, png, { expirationTtl: 30 * 86_400 }).catch(() => undefined) : Promise.resolve();
+  const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
+  const key = new Request(new URL(`/og-cache/${catalogue.updatedAt}/${encodeSelection(selection)}.png`, c.req.url));
+  const cached = await cache?.match(key).catch(() => undefined);
+  if (cached) return cached;
+  const png = await renderCard(summarise(reach(ix, selection, todayISO())).card);
+  const store = cache ? cache.put(key, new Response(png, { headers })).catch(() => undefined) : Promise.resolve();
   try {
     c.executionCtx.waitUntil(store);
   } catch {
@@ -236,17 +318,18 @@ export function rewriteMeta(
     (h: string) =>
       h.replace(
         new RegExp(`(<meta ${attr}="${name.replace(/[:]/g, "\\$&")}" content=")[^"]*(")`),
-        `$1${escapeHtml(value)}$2`,
+        // A function, so a "$" in a plan's name is never read as a pattern.
+        (_all, open: string, close: string) => `${open}${escapeHtml(value)}${close}`,
       );
   return [
-    (h: string) => h.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(meta.title)}</title>`),
+    (h: string) => h.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(meta.title)}</title>`),
     set("name", "description", meta.description),
     set("property", "og:title", meta.ogTitle),
     set("property", "og:description", meta.description),
     set("property", "og:image", meta.image),
     (h: string) =>
       meta.canonical
-        ? h.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${escapeHtml(meta.canonical)}$2`)
+        ? h.replace(/(<link rel="canonical" href=")[^"]*(")/, (_all, open: string, close: string) => `${open}${escapeHtml(meta.canonical!)}${close}`)
         : h,
   ].reduce((h, f) => f(h), html);
 }
@@ -262,6 +345,10 @@ export default {
   async scheduled(_event, env, ctx) {
     // Only production has the store (and the schedule); nothing to refresh without it.
     if (!env.FRESHNESS) return;
-    ctx.waitUntil(runRefresh(refreshEnv({ ...env, FRESHNESS: env.FRESHNESS }), bundled).then(() => undefined));
+    ctx.waitUntil(
+      runRefresh(refreshEnv({ ...env, FRESHNESS: env.FRESHNESS }), bundled).then((run) => {
+        if (!run.valid) console.error("refresh: the rebuilt catalogue failed validation and was not published");
+      }),
+    );
   },
 } satisfies ExportedHandler<Env>;

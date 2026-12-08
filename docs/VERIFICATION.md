@@ -104,8 +104,9 @@ find. All 74 changes passed. Along the way:
   Rounder's row). The table's column headings do not survive text
   extraction, so a person matched each row to its plan.
 
-`npm run check-sources` now passes on every page except Uber One, which
-answers automated requests with HTTP 406.
+`npm run check-sources` then passed on every page except Uber One, which
+answered HTTP 406. That turned out not to be a refusal (see the review
+below).
 
 ## Five more providers (same day)
 
@@ -131,6 +132,44 @@ list below for a person. The refresh job now treats such error pages as a
 refusal, so it never takes claims down on the strength of a page it could
 not really read.
 
+## Review: rules the build now enforces (same day)
+
+A full review re-read all 56 source pages. Every quote is on its page. It
+also turned four habits into rules that `npm run validate` and the refresh
+job both enforce:
+
+- A price needs its proof. A plan or perk with a price must carry a quote
+  that states that figure, the yearly one too. "£0" needs "no monthly fee".
+- An inclusion's source must be on the provider's own site or the perk's own.
+- A redirect to another site counts as a page we could not read.
+- Only "pick one" edges take `group` and `picks`; a group's edges must agree.
+
+What the review changed in the data:
+
+- **Uber's HTTP 406 was not a block.** Uber answers 406 to a request that
+  says it accepts anything, and its robots.txt allows both pages. Asking for
+  `text/html` in British English, still under our own name, gets the page.
+  Both Uber quotes are confirmed, the Disney+ terms give the same end date
+  (24 May 2027), and the Uber One page has moved to `/gb/en/uber-one/`.
+- **35 inclusions were requoted** with one passage each. Quotes of two or
+  three words ("Breakdown cover", "Tastecard membership.") and quotes that
+  joined two passages with "..." are gone. NatWest and RBS inclusions now
+  quote the row that names the account and its fee with the benefit.
+- **YouTube Premium Lite has no price.** The £7.99 was Monzo's figure, not
+  YouTube's, and YouTube's own page shows no price without JavaScript. It is
+  treated like discovery+, whose price Sky states: included, adding £0.
+- `npm run validate` now warns about any quote of under four words or one
+  that joins passages.
+
+Still open:
+
+- [ ] Revolut (HTTP 403), Lloyds, Halifax and Just Eat (an error page) refuse
+  automated requests under any honest name. These are real blocks, and we do
+  not disguise the reader to pass them. A person reads them in a browser.
+- [ ] Sky's £24 and £15 are new-customer prices on an offer that ends on
+  9 December 2026. The refresh job will flag the quote when it changes.
+- [ ] audible.co.uk now redirects to another site. It carries no claim.
+
 ## Freshness from here
 
 - Every edge shows "checked N days ago" in the app.
@@ -138,7 +177,43 @@ not really read.
   live site current on its own (see "How the site stays current" in the
   README). Every change it makes is listed on `/status`.
 - A quote it cannot repair is flagged on `/status`. With `GITHUB_TOKEN` set,
-  it also opens an issue. After 14 days missing, the claim is taken down.
+  it also opens an issue. The claim is taken down once a page we could read
+  has lacked it twice, 14 or more days apart. One bad read followed by
+  refusals takes nothing down.
 - A source that fails three times is marked for a manual check. The job never
   retries around a block.
 - Run the same check locally with `npm run check-sources`.
+
+## Two models, no reviewer (same day)
+
+The job now runs without a person approving its changes.
+
+- **Second opinion.** A second model from another family reads the same page
+  and must agree with every change the first proposes. For a price it reads
+  the figure itself and is never told the first model's. A change goes live
+  only when the quote is on the page word for word, the quote states the
+  price, and both models read the same number.
+- **Feedback loop.** A rejected change goes back to the first model once,
+  with the reviewer's reason. Still rejected, it is logged as "Models
+  disagreed" and nothing changes. No reviewer answer also means no change.
+- **Discovery.** With the same two checks the job may add choices, trials
+  (the length must be in the quote), new-customer offers, perks it has not
+  seen (the name must be in the quote) and new plans of a provider we list
+  (the price must be in the quote). Near-duplicates of names we list, lone
+  choices, and prices over three times the old one stay suggestions.
+- **Moved pages.** A redirect within the same site, seen three reads running
+  with every claim still proved, updates the source address.
+- **Git follows.** The weekly sync validates, tests and merges itself. It
+  waits for a person only if more than 12 claims were taken down at once.
+- **Alarm.** `/api/health` lists what needs a person. A daily workflow reads
+  it, opens an issue and emails the owner. See "Running without anyone
+  watching" in the README.
+
+Not tested against the real models here: this environment has no Workers AI
+account. The loop is covered by unit tests with stand-in models. The first
+days of `/status` after deploy are the real test; watch for "Models
+disagreed" entries, which show the reviewer doing its job.
+
+Still for a person: Revolut, Just Eat, Lloyds and Halifax (they refuse the
+job, so their claims are due a check by hand every 60 days), and any provider
+or source page the catalogue does not cite yet.

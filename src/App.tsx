@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { catalogue, ix } from "./lib/catalogue";
+import { unpricedDoubles } from "./panels/text";
 import { conditionsOf, EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
 import { decodeSelection, encodeSelection } from "./lib/state";
 import { track, trackLcp, trackVisit } from "./metrics";
@@ -69,17 +70,22 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   useEffect(() => {
     if (!initial.fromShare) return;
     history.replaceState(null, "", "/check");
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setSelection(initial.selection)));
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => setSelection(initial.selection));
+    });
     return () => cancelAnimationFrame(id);
   }, [initial]);
 
   useEffect(() => {
+    // Looking at a friend's link must not replace your own saved plans. Their
+    // selection is saved as yours only once you change it yourself.
+    if (initial.fromShare && (selection === EMPTY_SELECTION || selection === initial.selection)) return;
     try {
       localStorage.setItem(STORAGE_KEY, encodeSelection(selection));
     } catch {
       // ignore
     }
-  }, [selection]);
+  }, [selection, initial]);
 
   const result = useMemo(() => reach(ix, selection, today), [selection, today]);
 
@@ -281,6 +287,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
                   <h2 className="sheet-title">Your doubles</h2>
                   <p className="sheet-sub">
                     {formatPence(result.saving)} a month you could stop paying.
+                    {unpricedDoubles(result) && ` ${unpricedDoubles(result)}.`}
                   </p>
                 </div>
                 <CloseButton onClick={closeSheet} />

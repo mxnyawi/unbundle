@@ -17,14 +17,20 @@ interface LogEntry {
   at: string;
   key: string;
   url: string;
-  change: "requoted" | "price" | "added" | "retired" | "restored" | "missing" | "blocked" | "suggested";
+  change: "requoted" | "price" | "added" | "retired" | "restored" | "missing" | "blocked" | "suggested" | "invalid" | "disputed" | "moved";
   detail: string;
 }
 
 interface StatusResponse {
   generatedAt: string;
   catalogueUpdatedAt: string;
+  /** "bundled" means the copy in git is being served, without the refresh job's corrections. */
+  serving?: "live" | "bundled";
+  servingWhy?: string;
   model: string;
+  reviewer?: string;
+  /** What a person has to do. Empty means nothing. */
+  attention?: { code: string; detail: string }[];
   ai: { day: string; calls: number; limit: number };
   sources: SourceStatus[];
   log: LogEntry[];
@@ -94,6 +100,9 @@ const CHANGE: Record<LogEntry["change"], string> = {
   missing: "Quote missing",
   blocked: "Needs a person",
   suggested: "Possible new perk",
+  invalid: "Not published",
+  disputed: "Models disagreed",
+  moved: "Page moved",
 };
 
 const shortUrl = (url: string) => {
@@ -147,19 +156,35 @@ export function Status() {
       <p className="saving-caption">
         {catalogue.edges.length} perk links from {sources.length} source pages, last updated {ago(catalogue.updatedAt)}.
         A job re-reads every page several times a day. A quote still on its page confirms the claim. When wording
-        changes, Workers AI suggests new wording, and we keep it only if the page says it word for word. A claim
-        missing for 14 days is taken down.
+        changes, one model suggests new wording and we keep it only if the page says it word for word and a second
+        model, reading the page itself, agrees. A price changes only when both models read the same figure. A claim
+        still missing when the page is read again 14 days later is taken down.
       </p>
+      {data?.attention && data.attention.length > 0 && (
+        <div role="status">
+          <h2>Needs a person</h2>
+          <ul className="change-log">
+            {data.attention.map((a) => (
+              <li key={a.detail}>{a.detail}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {data?.serving === "bundled" && (
+        <p className="saving-caption" role="status">
+          Showing the catalogue as saved in git, without the job's latest corrections: {data.servingWhy}.
+        </p>
+      )}
       {/* Always one line, so the tables below do not move when the live check arrives. */}
       <p className="saving-caption">
         {data
           ? `${review} pages under review, ${blocked} need a person. Model reads today: ${data.ai.calls} of ${data.ai.limit}.`
           : error
-            ? "The live check is unavailable right now. Dates below come from the catalogue."
+            ? "The live check is unavailable right now, so there is no table to show. Each claim still shows its own date in the app."
             : "Reading the live check…"}
       </p>
       {/* Drawn once the live check answers (or fails), so the rows never re-flow in place. */}
-      {(data || error) && (
+      {data && (
         <>
         <h2>Sources</h2>
         <div className="table-scroll">

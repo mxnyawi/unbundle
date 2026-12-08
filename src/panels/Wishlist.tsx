@@ -3,7 +3,7 @@ import type { ProviderKind } from "../../data/schema";
 import type { Edge } from "../../data/schema";
 import { bestCombos, kindOf, MAX_WISHES, newCustomerOffers, type Combo, type Purchase } from "../lib/best";
 import { catalogue, ix } from "../lib/catalogue";
-import { formatPence } from "../lib/money";
+import { checkedAgo, formatPence, todayISO } from "../lib/money";
 import { conditionsOf, nameOf, type Selection } from "../lib/reach";
 import { CloseButton } from "./Sheet";
 
@@ -381,6 +381,11 @@ function ComboCard({ combo, first, waiting }: { combo: Combo; first: boolean; wa
             </div>
             <span className="combo-meta">{metaOf(p)}</span>
             <span className="combo-gives">Gives you {listOf(givesOf(combo, p))}</span>
+            {proofsOf(combo, p).map((e) => (
+              <a key={e.to} className="combo-proof" href={e.sourceUrl} target="_blank" rel="noopener noreferrer">
+                Proof for {nameOf(ix, e.to)}, {checkedAgo(e.checkedAt, todayISO())}
+              </a>
+            ))}
             {p.covers
               .filter((id) => waiting.has(id))
               .map((id) => (
@@ -411,10 +416,19 @@ function metaOf(p: Purchase): string {
   const kind = kindOf(ix, p.id);
   const parts = [kind ? KIND_LABEL[kind] ?? "Plan" : "On its own"];
   if (p.owned) parts.push("you already pay for it");
-  else if (p.yearly) parts.push(`billed yearly at ${formatPence(Math.round(p.monthly * 12))}`);
+  else if (p.yearly) parts.push(`billed yearly at ${formatPence(ix.plans.get(p.id)?.priceAnnual ?? p.monthly * 12)}`);
   const picks = Object.values(p.picks).flat();
   if (picks.length > 0) parts.push(`pick ${listOf(picks.map((id) => nameOf(ix, id)))} as your extra`);
   return sentence(parts.join(", "));
+}
+
+/** The claims a purchase rests on: one per wish it brings through a plan. */
+function proofsOf(combo: Combo, p: Purchase): Edge[] {
+  return p.covers.flatMap((id) => {
+    const from = combo.sources.find((s) => s.id === id)?.from;
+    const via = from ? combo.result.nodes.get(id)?.via.find((v) => v.edge.from === from && v.state === "active") : undefined;
+    return via ? [via.edge] : [];
+  });
 }
 
 /** The wishes this purchase covers, with the tier where it differs. */

@@ -1,13 +1,23 @@
 name: Sync live data
 
 # The Worker keeps the live site current on its own. Once a week this copies
-# what it learned (confirmed dates, new wording, prices, added and removed
-# perks) back into data/catalogue.json as a pull request, so git stays the
-# record and a person can see every change.
+# what it learned (confirmed dates, new wording, prices, moved pages, new
+# plans and perks, and claims taken down) back into data/catalogue.json, so
+# git stays the record.
 #
-# Set the repository variable SITE_URL (https://unbundle.uk)
-# to turn it on, and allow GitHub Actions to create pull requests in
-# Settings > Actions > General.
+# Nobody has to review it. Every change on the live site was already agreed
+# by two models and proved by a quote on the provider's page; here the result
+# is validated and tested again, opened as a pull request so each sync is
+# visible, and merged. It is left open for a person, and the run fails so
+# GitHub sends an email, only when an unusual amount was taken down at once.
+#
+# Set up, once:
+# - Repository variable SITE_URL (https://unbundle.uk) turns it on.
+# - Settings > Actions > General: allow GitHub Actions to create pull requests.
+# - Optional: variable SYNC_AUTO_MERGE=off leaves every pull request open.
+# - Optional: secret SYNC_TOKEN, a fine-grained token with contents and pull
+#   requests write. Only needed if main has a rule the built-in token cannot
+#   pass (required reviews or status checks).
 on:
   schedule:
     - cron: "17 7 * * 1"
@@ -17,32 +27,57 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: sync-live-data
+  cancel-in-progress: false
+
 jobs:
   sync:
     if: vars.SITE_URL != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The token is handed to git only in the last step, after npm has run.
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx tsx scripts/pull-live.ts
+      - run: npm ci --ignore-scripts
+      - id: pull
+        run: npx tsx scripts/pull-live.ts
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-      - run: npm run validate && npm test
-      - name: Open a pull request if anything changed
+          SYNC_SUMMARY: ${{ runner.temp }}/sync.md
+      - run: npm run validate && npm run typecheck && npm test
+      - name: Open a pull request and merge it
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          SUMMARY: ${{ runner.temp }}/sync.md
+          HOLD: ${{ steps.pull.outputs.hold }}
+          AUTO: ${{ vars.SYNC_AUTO_MERGE }}
         run: |
           if git diff --quiet data/catalogue.json; then echo "No changes."; exit 0; fi
+          # The sync may change the catalogue and nothing else.
+          if [ -n "$(git status --porcelain | grep -v '^ M data/catalogue.json$')" ]; then
+            echo "Files other than data/catalogue.json changed:"; git status --porcelain; exit 1
+          fi
           branch="sync/live-data"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$branch"
-          git commit -am "Sync live catalogue from ${{ vars.SITE_URL }}"
-          git push -f origin "$branch"
-          gh pr view "$branch" >/dev/null 2>&1 || gh pr create --head "$branch" \
-            --title "Sync live catalogue" \
-            --body "Changes the refresh job made on the live site this week. Every quote was checked against its page; see /status for the log."
+          git commit -am "Sync live catalogue from $SITE_URL"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
+          if gh pr view "$branch" --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$branch" --body-file "$SUMMARY"
+          else
+            gh pr create --head "$branch" --title "Sync live catalogue" --body-file "$SUMMARY"
+          fi
+          if [ "$HOLD" = "true" ]; then
+            gh pr comment "$branch" --body "An unusual amount was taken down at once, so this is left for a person to look at before merging."
+            echo "Left open: a lot was taken down at once."; exit 1
+          fi
+          if [ "$AUTO" = "off" ]; then echo "Left open: SYNC_AUTO_MERGE is off."; exit 0; fi
+          gh pr merge "$branch" --squash --delete-branch

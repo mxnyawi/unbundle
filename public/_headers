@@ -1,0 +1,6 @@
+# Files served straight from the asset store. Pages get their fuller set of
+# headers, the content policy included, from the Worker (worker/index.ts).
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin

@@ -140,18 +140,34 @@ export function isLive(edge: Edge, today: string): boolean {
   return !edge.expiresAt || edge.expiresAt >= today;
 }
 
-export function reach(ix: Indexed, selection: Selection, today: string): ReachResult {
-  const paid = new Set(selection.paid.filter((id) => ix.plans.has(id) || ix.perks.has(id)));
-  const annual = new Set(selection.annual.filter((id) => paid.has(id)));
-  // You cannot be new to something you already pay for.
-  const newTo = new Set((selection.newTo ?? []).filter((id) => !paid.has(id)));
-  const edges = ix.catalogue.edges;
-  const live = edges.map((e) => isLive(e, today));
+interface Context {
+  paid: ReadonlySet<string>;
+  annual: ReadonlySet<string>;
+  newTo: ReadonlySet<string>;
+  age18to24: boolean;
+  live: readonly boolean[];
+}
 
-  // A plan is "on" (its edges fire) when paid for, or reached by an edge that
-  // passes membership on. Iterate to a fixpoint so chains of any length work
-  // (bank -> membership -> streaming) and cycles terminate.
-  const on = new Set<string>([...paid].filter((id) => ix.plans.has(id)));
+interface Propagated {
+  states: EdgeState[];
+  reasons: (string | undefined)[];
+  /** Plans whose edges fire: paid for, or reached by an edge that passes membership on. */
+  on: Set<string>;
+}
+
+/**
+ * Which edges fire, for one way of filling the "pick one" groups.
+ *
+ * A plan is "firm" when you pay for it or a firm plan plainly includes it. A
+ * plan reached only as an unchosen option (EE lets you pick Apple One) is on,
+ * so the graph can show what it would bring, but everything it brings is
+ * itself only an option: you get it only if you spend the pick on that plan.
+ * Iterates to a fixpoint, so chains of any length work and cycles terminate.
+ */
+function propagate(ix: Indexed, ctx: Context, picks: Selection["picks"]): Propagated {
+  const edges = ix.catalogue.edges;
+  const firm = new Set<string>([...ctx.paid].filter((id) => ix.plans.has(id)));
+  const on = new Set<string>(firm);
   const states: EdgeState[] = edges.map(() => "off");
   const reasons: (string | undefined)[] = edges.map(() => undefined);
 
@@ -159,19 +175,45 @@ export function reach(ix: Indexed, selection: Selection, today: string): ReachRe
   while (changed) {
     changed = false;
     edges.forEach((edge, i) => {
-      if (!live[i] || !on.has(edge.from)) return;
-      const [state, reason] = edgeState(ix, edge, paid, annual, newTo, selection.age18to24 === true, selection.picks);
+      if (!ctx.live[i] || !on.has(edge.from)) return;
+      let [state, reason] = edgeState(ix, edge, ctx.paid, ctx.annual, ctx.newTo, ctx.age18to24, picks);
+      if (state === "active" && !firm.has(edge.from)) {
+        state = "option";
+        reason = `Only if you pick ${nameOf(ix, edge.from)}`;
+      }
       if (states[i] !== state) {
         states[i] = state;
         reasons[i] = reason;
         changed = true;
       }
-      if ((state === "active" || state === "option") && ix.plans.has(edge.to) && !on.has(edge.to)) {
+      if (!ix.plans.has(edge.to)) return;
+      if (state === "active" && !firm.has(edge.to)) {
+        firm.add(edge.to);
+        on.add(edge.to);
+        changed = true;
+      } else if (state === "option" && !on.has(edge.to)) {
         on.add(edge.to);
         changed = true;
       }
     });
   }
+  return { states, reasons, on };
+}
+
+export function reach(ix: Indexed, selection: Selection, today: string): ReachResult {
+  const paid = new Set(selection.paid.filter((id) => ix.plans.has(id) || ix.perks.has(id)));
+  const annual = new Set(selection.annual.filter((id) => paid.has(id)));
+  // You cannot be new to something you already pay for.
+  const newTo = new Set((selection.newTo ?? []).filter((id) => !paid.has(id)));
+  const edges = ix.catalogue.edges;
+  const ctx: Context = {
+    paid,
+    annual,
+    newTo,
+    age18to24: selection.age18to24 === true,
+    live: edges.map((e) => isLive(e, today)),
+  };
+  const { states, reasons, on } = propagate(ix, ctx, selection.picks);
 
   const edgeResults: EdgeResult[] = edges.map((edge, index) => ({
     index,
@@ -206,43 +248,117 @@ export function reach(ix: Indexed, selection: Selection, today: string): ReachRe
   }
 
   // Saving: what you pay directly for something you already get free.
-  // Items covered by a plain inclusion are saved in full. Items covered only by
-  // "pick one" options compete for each group's picks; assign picks to the
-  // most valuable items first (greedy on a transversal matroid is optimal).
+  // Items covered by a plain inclusion are saved in full. Items covered only
+  // through open "pick one" groups depend on how the picks are spent, so try
+  // the ways of spending them and keep the one that saves the most.
   const pickOnly: NodeResult[] = [];
   for (const node of nodes.values()) {
     if (!node.overlap || !node.paid || node.monthlyPrice == null) continue;
     if (node.via.some((r) => r.state === "active")) node.saving = node.monthlyPrice;
     else pickOnly.push(node);
   }
-  assignPicks(pickOnly);
+  if (pickOnly.length > 0) {
+    let best = new Set<string>();
+    let bestValue = 0;
+    for (const variant of pickVariants(ix, edgeResults, new Set(pickOnly.map((n) => n.id)))) {
+      const tried = propagate(ix, ctx, { ...selection.picks, ...variant });
+      const covered = pickOnly.filter((n) => (ix.incoming.get(n.id) ?? []).some((i) => tried.states[i] === "active"));
+      const value = covered.reduce((sum, n) => sum + (n.monthlyPrice ?? 0), 0);
+      if (value > bestValue) {
+        bestValue = value;
+        best = new Set(covered.map((n) => n.id));
+      }
+    }
+    for (const node of pickOnly) node.saving = best.has(node.id) ? node.monthlyPrice ?? 0 : 0;
+  }
 
   const overlaps = [...nodes.values()]
     .filter((n) => n.overlap)
     .sort((a, b) => b.saving - a.saving || b.count - a.count || a.name.localeCompare(b.name));
   const saving = overlaps.reduce((sum, n) => sum + n.saving, 0);
-  const includedCount = [...nodes.values()].filter((n) =>
-    n.via.some((r) => r.state === "active" || r.state === "option"),
-  ).length;
 
+  // What you really hold at once: every plain inclusion, plus as many options
+  // of each open "pick one" group as it lets you pick. An option counts for
+  // its own price only, and nothing is counted twice, so the value is a floor.
+  const counted = new Set<string>();
   let includedValue = 0;
-  const bestPick = new Map<string, number>();
   for (const node of nodes.values()) {
-    const price = monthlyPriceOf(ix, node.id, annual);
-    if (price == null) continue;
-    if (node.via.some((r) => r.state === "active")) {
-      includedValue += price;
-      continue;
-    }
-    for (const r of node.via) {
-      if (r.state !== "option") continue;
-      const key = `${r.edge.from}#${r.edge.group}`;
-      bestPick.set(key, Math.max(bestPick.get(key) ?? 0, price));
+    if (!node.via.some((r) => r.state === "active")) continue;
+    counted.add(node.id);
+    includedValue += monthlyPriceOf(ix, node.id, annual) ?? 0;
+  }
+  const groups = new Map<string, { picks: number; options: string[] }>();
+  for (const r of edgeResults) {
+    if (r.state !== "option" || r.edge.kind !== "pickOne") continue;
+    // A group inside a plan that is itself only an option needs that pick first.
+    const parent = nodes.get(r.edge.from)!;
+    if (!parent.paid && !parent.via.some((v) => v.state === "active")) continue;
+    const g = groups.get(pickKey(r.edge)) ?? { picks: r.edge.picks ?? 1, options: [] };
+    g.options.push(r.edge.to);
+    groups.set(pickKey(r.edge), g);
+  }
+  for (const g of groups.values()) {
+    const free = g.options
+      .filter((id) => !counted.has(id))
+      .sort((a, b) => (monthlyPriceOf(ix, b, annual) ?? 0) - (monthlyPriceOf(ix, a, annual) ?? 0) || a.localeCompare(b));
+    for (const id of free.slice(0, g.picks)) {
+      counted.add(id);
+      includedValue += monthlyPriceOf(ix, id, annual) ?? 0;
     }
   }
-  for (const v of bestPick.values()) includedValue += v;
+  const includedCount = counted.size;
 
   return { edges: edgeResults, nodes, overlaps, saving, includedCount, includedValue };
+}
+
+/** At most this many ways of spending the open picks are tried; each is valid, so the saving stays a floor. */
+const MAX_VARIANTS = 256;
+
+/**
+ * Ways to fill the open "pick one" groups that could cover something in
+ * `targets`: only options that are a target, or lead to one, are worth a pick.
+ */
+function pickVariants(ix: Indexed, edges: readonly EdgeResult[], targets: ReadonlySet<string>): Record<string, string[]>[] {
+  const leads = new Map<string, boolean>();
+  const leadsTo = (id: string, seen: Set<string>): boolean => {
+    if (targets.has(id)) return true;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    const known = leads.get(id);
+    if (known !== undefined) return known;
+    const found = (ix.outgoing.get(id) ?? []).some((i) => edges[i]!.state !== "off" && leadsTo(edges[i]!.edge.to, seen));
+    leads.set(id, found);
+    return found;
+  };
+  const groups = new Map<string, { picks: number; options: string[] }>();
+  for (const r of edges) {
+    if (r.state !== "option" || r.edge.kind !== "pickOne") continue;
+    const g = groups.get(pickKey(r.edge)) ?? { picks: r.edge.picks ?? 1, options: [] };
+    if (leadsTo(r.edge.to, new Set())) g.options.push(r.edge.to);
+    groups.set(pickKey(r.edge), g);
+  }
+  let variants: Record<string, string[]>[] = [{}];
+  for (const [key, g] of groups) {
+    if (g.options.length === 0) continue;
+    const choices = subsetsOf(g.options, g.picks);
+    variants = variants.flatMap((v) => choices.map((c) => ({ ...v, [key]: c }))).slice(0, MAX_VARIANTS);
+  }
+  return variants;
+}
+
+/** Subsets of `items` with exactly `n` members, or all of them when there are fewer. */
+function subsetsOf<T>(items: readonly T[], n: number): T[][] {
+  if (items.length <= n) return [[...items]];
+  const out: T[][] = [];
+  const walk = (start: number, current: T[]) => {
+    if (current.length === n) {
+      out.push(current);
+      return;
+    }
+    for (let i = start; i < items.length; i++) walk(i + 1, [...current, items[i]!]);
+  };
+  walk(0, []);
+  return out;
 }
 
 function edgeState(
@@ -303,46 +419,6 @@ function unmet(
     default:
       return "Condition not met";
   }
-}
-
-/** Give each pick-one group's picks to the highest-value items it can cover. */
-function assignPicks(candidates: NodeResult[]) {
-  if (candidates.length === 0) return;
-  const groupKey = (e: Edge) => `${e.from}#${e.group}`;
-  const capacity = new Map<string, number>();
-  const groupsOf = new Map<string, string[]>();
-  for (const node of candidates) {
-    const keys = node.via.filter((r) => r.state === "option").map((r) => groupKey(r.edge));
-    groupsOf.set(node.id, keys);
-    for (const r of node.via) {
-      if (r.state === "option") capacity.set(groupKey(r.edge), r.edge.picks ?? 1);
-    }
-  }
-  // Expand each group into `picks` slots, then match items to slots.
-  const slotsOf = new Map<string, string[]>();
-  for (const [key, n] of capacity) slotsOf.set(key, Array.from({ length: n }, (_, i) => `${key}@${i}`));
-  const owner = new Map<string, string>();
-
-  const tryAssign = (id: string, seen: Set<string>): boolean => {
-    for (const key of groupsOf.get(id) ?? []) {
-      for (const slot of slotsOf.get(key) ?? []) {
-        if (seen.has(slot)) continue;
-        seen.add(slot);
-        const current = owner.get(slot);
-        if (current === undefined || tryAssign(current, seen)) {
-          owner.set(slot, id);
-          return true;
-        }
-      }
-    }
-    return false;
-  };
-
-  const ordered = [...candidates].sort((a, b) => (b.monthlyPrice ?? 0) - (a.monthlyPrice ?? 0));
-  const chosen = new Set<string>();
-  // A failed augmenting search leaves existing assignments untouched.
-  for (const node of ordered) if (tryAssign(node.id, new Set())) chosen.add(node.id);
-  for (const node of candidates) node.saving = chosen.has(node.id) ? node.monthlyPrice ?? 0 : 0;
 }
 
 /**

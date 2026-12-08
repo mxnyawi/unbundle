@@ -105,11 +105,26 @@ export function priceForms(pence: number): string[] {
   return forms.map(loose);
 }
 
-/** Does the quote state this price? "£14", "£14pm" and "£4.99/mo" all count. */
+/**
+ * Does the quote state this price? "£14", "£14pm" and "£4.99/mo" all count.
+ * A price of nothing must be said too: "£0" or "no monthly fee".
+ */
 export function quoteStatesPrice(quote: string, pence: number): boolean {
   const q = loose(quote);
+  if (pence === 0) return /(?:^| )(?:£0(?: 00)?|no (?:monthly |annual |account )?fee)(?= |$)/.test(q);
   // "£9" must not be the start of "£9.99", which loose() writes as "£9 99".
   return priceForms(pence).some((f) =>
     new RegExp(`(?:^| )${f.replace(/[.+]/g, "\\$&")}(?:pm|pcm|pw|pa)?(?= |$)(?! \\d\\d(?: |$))`).test(q),
   );
+}
+
+/**
+ * The site a URL belongs to: its host without subdomains, so www.sky.com and
+ * help.sky.com are both "sky.com". Good enough for the .com and .co.uk hosts
+ * the catalogue cites; it is a guard against a source on someone else's site.
+ */
+export function siteOf(url: string): string {
+  const labels = new URL(url).hostname.toLowerCase().split(".");
+  const twoPart = labels.length > 2 && /^(co|org|ac|gov|net|me|ltd|plc)$/.test(labels[labels.length - 2]!) && labels[labels.length - 1] === "uk";
+  return labels.slice(twoPart ? -3 : -2).join(".");
 }

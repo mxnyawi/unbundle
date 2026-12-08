@@ -1,4 +1,5 @@
-import { dependentsOf, nameOf, type ReachResult, type Selection } from "../lib/reach";
+import { useEffect, useRef } from "react";
+import { dependentsOf, type EdgeResult, nameOf, type ReachResult, type Selection } from "../lib/reach";
 import { ix, providerName } from "../lib/catalogue";
 import { checkedAgo, formatPence } from "../lib/money";
 import { CloseButton } from "./Sheet";
@@ -17,6 +18,15 @@ interface Props {
 
 /** One item in the centre, every plan that can include it around it, your status on each. */
 export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggleAnnual, onOpen, onClose }: Props) {
+  // Opening another item inside the sheet replaces the control that had
+  // focus, so move focus to the new title instead of losing it to the page.
+  const title = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else title.current?.focus();
+  }, [id]);
+
   const node = result.nodes.get(id);
   if (!node) return null;
   const plan = ix.plans.get(id);
@@ -36,13 +46,39 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
   const sourceUrl = plan?.sourceUrl ?? perk?.sourceUrl ?? null;
   const checked = plan?.checkedAt ?? perk?.checkedAt ?? null;
 
+  // One plan that brings this item: its status, the provider's own words, and the page they are on.
+  const sourceCard = (r: EdgeResult) => {
+    const counted = r.state === "active" || r.state === "option";
+    return (
+      <li key={r.index} className="source-card" data-state={r.state} data-hot={counted && node.overlap}>
+        <button type="button" className="source-name link-button" onClick={() => onOpen(r.edge.from)}>
+          {nameOf(ix, r.edge.from)}
+        </button>
+        <span className="source-status">
+          {edgeStatus(r)}
+          {r.edge.tier ? ` · ${r.edge.tier}` : ""}
+        </span>
+        {r.edge.note && <span className="source-status">{r.edge.note}</span>}
+        <q className="source-quote">{r.edge.quote}</q>
+        {r.edge.conditionQuote && <q className="source-quote">{r.edge.conditionQuote}</q>}
+        <a className="source-proof" href={r.edge.sourceUrl} target="_blank" rel="noopener noreferrer">
+          Proof, {checkedAgo(r.edge.checkedAt, today)}
+        </a>
+      </li>
+    );
+  };
+
   const headline = node.overlap
     ? `You have it ${times(node.count)}.`
     : node.paid
       ? "You pay for this."
-      : node.count === 1
+      : node.via.some((v) => v.state === "active")
         ? "Included in a plan you pay for."
-        : plan
+        : node.via.some((v) => v.state === "option")
+          ? "One you could pick in your plan."
+          : node.via.some((v) => v.state === "trial")
+            ? "A trial or offer, not counted."
+            : plan
           ? "Not one of yours yet."
           : "You don't have this yet.";
 
@@ -50,7 +86,7 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
     <>
       <div className="sheet-top">
         <div>
-          <h2 className="sheet-title">{node.name}</h2>
+          <h2 className="sheet-title" ref={title} tabIndex={-1}>{node.name}</h2>
           <p className="sheet-sub">{headline}</p>
         </div>
         <CloseButton onClick={onClose} />
@@ -70,56 +106,14 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
       {incoming.length > 0 && (
         <section aria-label="Plans that include it">
           <ul className="sources">
-            {yours.map((r) => {
-              const counted = r.state === "active" || r.state === "option";
-              return (
-                <li key={r.index} className="source-card" data-state={r.state} data-hot={counted && node.overlap}>
-                  <button
-                    type="button"
-                    className="source-name link-button"
-                    onClick={() => onOpen(r.edge.from)}
-                  >
-                    {nameOf(ix, r.edge.from)}
-                  </button>
-                  <span className="source-status">
-                    {edgeStatus(r)}
-                    {r.edge.tier ? ` · ${r.edge.tier}` : ""}
-                  </span>
-                  {r.edge.note && <span className="source-status">{r.edge.note}</span>}
-                  <a className="source-proof" href={r.edge.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    Proof, {checkedAgo(r.edge.checkedAt, today)}
-                  </a>
-                </li>
-              );
-            })}
+            {yours.map(sourceCard)}
             {node.paid && (
               <li className="source-card" data-state="paid" data-hot={node.overlap}>
                 <span className="source-name">You, direct</span>
                 <span className="source-status">{price != null ? `${formatPence(price)} a month` : "Paid directly"}</span>
               </li>
             )}
-            {others.map((r) => {
-              const counted = r.state === "active" || r.state === "option";
-              return (
-                <li key={r.index} className="source-card" data-state={r.state} data-hot={counted && node.overlap}>
-                  <button
-                    type="button"
-                    className="source-name link-button"
-                    onClick={() => onOpen(r.edge.from)}
-                  >
-                    {nameOf(ix, r.edge.from)}
-                  </button>
-                  <span className="source-status">
-                    {edgeStatus(r)}
-                    {r.edge.tier ? ` · ${r.edge.tier}` : ""}
-                  </span>
-                  {r.edge.note && <span className="source-status">{r.edge.note}</span>}
-                  <a className="source-proof" href={r.edge.sourceUrl} target="_blank" rel="noopener noreferrer">
-                    Proof, {checkedAgo(r.edge.checkedAt, today)}
-                  </a>
-                </li>
-              );
-            })}
+            {others.map(sourceCard)}
           </ul>
         </section>
       )}
@@ -174,7 +168,11 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
         <div className="sheet-saving">
           <span className="sheet-saving-label">Cancel your own plan</span>
           <span className="sheet-saving-value tabular">
-            {node.saving > 0 ? `${formatPence(node.saving * 12)}/yr` : "£0.00"}
+            {node.saving > 0
+              ? `${formatPence(annual && plan?.priceAnnual != null ? plan.priceAnnual : node.saving * 12)}/yr`
+              : node.monthlyPrice == null
+                ? "Price not known"
+                : "Depends on your pick"}
           </span>
         </div>
       )}

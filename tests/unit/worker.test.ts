@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import indexHtml from "../../index.html?raw";
-import { app, refreshEnv, withoutGraphHeader, type Env } from "../../worker/index";
+import { INLINE_SCRIPT_HASH } from "../../worker/headers";
+import { app, refreshEnv, rewriteMeta, withoutGraphHeader, type Env } from "../../worker/index";
 import { bundled } from "../../src/lib/catalogue-core";
 import { runRefresh } from "../../worker/refresh/run";
 import { basisOf, LIVE_KEY } from "../../worker/refresh/state";
@@ -133,12 +134,60 @@ describe("worker", () => {
     expect((await app.request("/og/not-a-state.png", {}, e)).headers.get("location")).toBe("/og-default.png");
   });
 
+  it("never writes a preview image to the store, whatever the link holds", async () => {
+    const e = env();
+    let writes = 0;
+    const put = e.FRESHNESS.put.bind(e.FRESHNESS);
+    e.FRESHNESS.put = (async (...args: Parameters<typeof put>) => (writes++, put(...args))) as typeof put;
+    const junk = encodeSelection({ paid: ["sky-ultimate-tv", "made-up-plan"], annual: [] });
+    expect((await app.request(`/og/${junk}.png`, {}, e)).headers.get("content-type")).toBe("image/png");
+    // Nothing real in the link: the stock image, and nothing drawn.
+    const empty = encodeSelection({ paid: ["made-up-plan"], annual: [] });
+    expect((await app.request(`/og/${empty}.png`, {}, e)).headers.get("location")).toBe("/og-default.png");
+    expect(writes).toBe(0);
+  });
+
+  it("says which catalogue it is serving, and why", async () => {
+    const e = env();
+    const before = (await (await app.request("/api/health", {}, e)).json()) as { serving: string; why: string };
+    expect(before).toMatchObject({ serving: "bundled", why: "the refresh job has not published yet" });
+    await e.FRESHNESS.put(LIVE_KEY, JSON.stringify(bundled), { metadata: { basis: basisOf(bundled) } });
+    const api = await app.request("/api/catalogue", {}, e);
+    expect(api.headers.get("x-catalogue-basis")).toBe(basisOf(bundled));
+    expect(((await (await app.request("/api/status", {}, e)).json()) as { serving: string }).serving).toBe("live");
+  });
+
+  it("sends a content policy that still allows the page's one inline script", async () => {
+    const res = await app.request("/check/", {}, env());
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("referrer-policy")).toBe("strict-origin");
+    const inline = indexHtml.match(/<script>([\s\S]*?)<\/script>/)![1]!;
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(inline));
+    const hash = `sha256-${btoa(String.fromCharCode(...new Uint8Array(digest)))}`;
+    expect(INLINE_SCRIPT_HASH).toBe(hash);
+    expect(res.headers.get("content-security-policy")).toContain(`'${hash}'`);
+    // JSON and images carry no page policy.
+    expect((await app.request("/api/health", {}, env())).headers.get("content-security-policy")).toBeNull();
+  });
+
+  it("keeps a plan name with a dollar sign intact in the preview tags", () => {
+    const html = rewriteMeta(page, { title: "Save $& now", ogTitle: "$1 off", description: "d", image: "/x.png" });
+    expect(html).toContain("<title>Save $&amp; now</title>");
+    expect(html).toContain('og:title" content="$1 off"');
+  });
+
   it("counts allowed events anonymously and ignores anything else", async () => {
     const added: string[] = [];
     const stub = { add: async (_day: string, name: string) => void added.push(name), totals: async () => ({ session: 2, selected: 1 }) };
     const e = { ...env(), METRICS: { idFromName: () => "id", get: () => stub } as unknown as Env["METRICS"] };
-    expect((await app.request("/api/event?e=selected", { method: "POST" }, e)).status).toBe(204);
-    expect((await app.request("/api/event?e=email%40example.com", { method: "POST" }, e)).status).toBe(204);
+    const own = { method: "POST", headers: { "sec-fetch-site": "same-origin" } };
+    expect((await app.request("/api/event?e=selected", own, e)).status).toBe(204);
+    expect((await app.request("/api/event?e=email%40example.com", own, e)).status).toBe(204);
+    // Another site, or a script with no browser behind it, counts for nothing.
+    await app.request("/api/event?e=shared", { method: "POST", headers: { "sec-fetch-site": "cross-site" } }, e);
+    await app.request("/api/event?e=shared", { method: "POST", headers: { origin: "https://elsewhere.example" } }, e);
+    await app.request("/api/event?e=shared", { method: "POST" }, e);
     expect(added).toEqual(["selected"]);
     const status = (await (await app.request("/api/status", {}, e)).json()) as { metrics: { week: Record<string, number> } };
     expect(status.metrics.week).toEqual({ session: 2, selected: 1 });

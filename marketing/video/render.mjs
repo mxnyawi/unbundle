@@ -14,7 +14,7 @@ const out = path.resolve("out");
 fs.mkdirSync(out, { recursive: true });
 
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
-const all = ["A-PriceTags", "B-Questions", "C-Receipt"];
+const all = ["Launch", "A-PriceTags", "B-Questions", "C-Receipt"];
 for (const id of ids.length ? ids : all) {
   const composition = await selectComposition({ serveUrl, id, browserExecutable }).catch(() => null);
   if (!composition) continue;

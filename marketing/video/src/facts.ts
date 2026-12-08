@@ -19,6 +19,7 @@ export const PLAN_PRICES = {
   "sky-ultimate-tv": 2400,
   "monzo-max": 1900,
   "ee-full-works": 4200,
+  "ee-all-rounder": 3600,
 } as const;
 
 /** "X comes with Y": each pair is an edge in the catalogue that reach() treats as active or pick-one. */

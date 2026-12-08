@@ -11,6 +11,10 @@
     "run_worker_first": ["/", "/status", "/api/*", "/s/*", "/og/*"]
   },
   "kv_namespaces": [{ "binding": "FRESHNESS" }],
+  // Anonymous daily event counts for the success metrics (SQLite-backed,
+  // available on the free plan). No identifiers are stored.
+  "durable_objects": { "bindings": [{ "name": "METRICS", "class_name": "Metrics" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Metrics"] }],
   // Workers AI: converts PDF sources to text and suggests new wording when a
   // quote disappears. Runs inside the free daily allowance (see README).
   "ai": { "binding": "AI" },

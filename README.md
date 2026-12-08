@@ -17,6 +17,10 @@ one number shows the monthly money you could stop paying.
   Workers AI to find the new wording when a page changes, and takes a claim
   down if it has been missing for 14 days. Every change it makes is on
   `/status`.
+- No cookies and no tracking. The PRD's success metrics are anonymous daily
+  counts (visits, "selected a plan", "saw a double", "came from a share",
+  page speed), stored in a Durable Object and shown on `/status`. Browsers
+  with Global Privacy Control or Do Not Track send nothing.
 - Open source (MIT); the catalogue is open data (CC BY 4.0).
 
 > **Status:** v1. 20 providers, 44 plans, 31 perks, 123 inclusions, all
@@ -76,8 +80,8 @@ refresh job on a cron. Everything fits in the Workers Free plan.
    does not exist yet.
 3. Save and Deploy. The `FRESHNESS` KV namespace is created on first deploy
    (wrangler 4.45+ automatic provisioning). If that fails, create one by hand
-   and add its `id` to `wrangler.jsonc`. The `AI` binding (Workers AI) needs
-   no setup.
+   and add its `id` to `wrangler.jsonc`. The `AI` binding (Workers AI) and
+   the `METRICS` Durable Object (SQLite, free plan) need no setup.
 
 Every push to `main` then ships.
 

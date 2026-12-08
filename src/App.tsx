@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { catalogue, ix } from "./lib/catalogue";
 import { EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
 import { decodeSelection, encodeSelection } from "./lib/state";
+import { track, trackLcp } from "./metrics";
 import { formatPence, todayISO } from "./lib/money";
 import { layoutColumns } from "./graph/layout";
 import { Graph } from "./graph/Graph";
@@ -67,6 +68,18 @@ function Main() {
   }, [selection]);
 
   const result = useMemo(() => reach(ix, selection, today), [selection, today]);
+
+  // Anonymous counts for the PRD's success metrics (src/metrics.ts).
+  useEffect(() => {
+    track("session");
+    if (initial.fromShare) track("shared");
+    trackLcp();
+  }, [initial]);
+  useEffect(() => {
+    // Only a choice this visitor made counts, not one restored from a link or storage.
+    if (selection !== initial.selection && selection.paid.length > 0) track("selected");
+    if (result.overlaps.length > 0) track("overlap");
+  }, [selection, initial, result.overlaps.length]);
   const paid = useMemo(() => new Set(selection.paid), [selection.paid]);
 
   const visiblePlans = useMemo(() => {

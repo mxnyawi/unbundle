@@ -91,6 +91,17 @@ describe("worker", () => {
     expect((await app.request("/og/not-a-state.png", {}, e)).headers.get("location")).toBe("/og-default.png");
   });
 
+  it("counts allowed events anonymously and ignores anything else", async () => {
+    const added: string[] = [];
+    const stub = { add: async (_day: string, name: string) => void added.push(name), totals: async () => ({ session: 2, selected: 1 }) };
+    const e = { ...env(), METRICS: { idFromName: () => "id", get: () => stub } as unknown as Env["METRICS"] };
+    expect((await app.request("/api/event?e=selected", { method: "POST" }, e)).status).toBe(204);
+    expect((await app.request("/api/event?e=email%40example.com", { method: "POST" }, e)).status).toBe(204);
+    expect(added).toEqual(["selected"]);
+    const status = (await (await app.request("/api/status", {}, e)).json()) as { metrics: { week: Record<string, number> } };
+    expect(status.metrics.week).toEqual({ session: 2, selected: 1 });
+  });
+
   it("serves the plain app for a malformed share link", async () => {
     const ok = await app.request("/s/bm90LWpzb24", {}, env());
     expect(await ok.text()).toContain("<title>unbundle</title>");

@@ -10,6 +10,9 @@ import { DEFAULT_DAILY_CALLS, DEFAULT_MODEL } from "./refresh/ai";
 import { claimsByUrl, claimsOf } from "./refresh/claims";
 import { runRefresh, type RefreshEnv } from "./refresh/run";
 import { LIVE_KEY, loadState } from "./refresh/state";
+import { isEvent, type Metrics } from "./metrics";
+
+export { Metrics } from "./metrics";
 
 export interface Env {
   ASSETS: Fetcher;
@@ -23,6 +26,8 @@ export interface Env {
   /** Optional secret: lets the refresh job open GitHub issues. */
   GITHUB_TOKEN?: string;
   GITHUB_REPO?: string;
+  /** Anonymous daily counts for the success metrics. */
+  METRICS?: DurableObjectNamespace<Metrics>;
 }
 
 export const app = new Hono<{ Bindings: Env }>();
@@ -45,8 +50,34 @@ app.get("/api/catalogue", async (c) => {
   return c.json(await liveCatalogue(c.env));
 });
 
+/** One anonymous event: adds one to today's count. Nothing about the visitor is read or kept. */
+app.post("/api/event", async (c) => {
+  const event = c.req.query("e") ?? "";
+  if (!isEvent(event) || !c.env.METRICS) return c.body(null, 204);
+  const stub = c.env.METRICS.get(c.env.METRICS.idFromName("global"));
+  const add = stub.add(todayISO(), event).catch(() => undefined);
+  try {
+    c.executionCtx.waitUntil(add);
+  } catch {
+    await add;
+  }
+  return c.body(null, 204);
+});
+
+async function metrics(env: Env) {
+  if (!env.METRICS) return null;
+  const stub = env.METRICS.get(env.METRICS.idFromName("global"));
+  const since = (days: number) => new Date(Date.now() - (days - 1) * 86_400_000).toISOString().slice(0, 10);
+  try {
+    const [week, eightWeeks] = await Promise.all([stub.totals(since(7)), stub.totals(since(56))]);
+    return { week, eightWeeks };
+  } catch {
+    return null;
+  }
+}
+
 app.get("/api/status", async (c) => {
-  const [catalogue, state] = await Promise.all([liveCatalogue(c.env), loadState(c.env.FRESHNESS)]);
+  const [catalogue, state, counts] = await Promise.all([liveCatalogue(c.env), loadState(c.env.FRESHNESS), metrics(c.env)]);
   // Report on every page the bundled or live catalogue cites, so retired claims stay visible.
   const byUrl = claimsByUrl([...claimsOf(bundled), ...claimsOf(catalogue)]);
   const today = todayISO();
@@ -73,6 +104,7 @@ app.get("/api/status", async (c) => {
     ai: { day: state.ai.day, calls: state.ai.calls, limit: Number(c.env.AI_DAILY_CALLS ?? DEFAULT_DAILY_CALLS) },
     sources,
     log: state.log.slice(0, 80),
+    metrics: counts,
   });
 });
 

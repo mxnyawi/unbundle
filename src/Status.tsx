@@ -28,6 +28,54 @@ interface StatusResponse {
   ai: { day: string; calls: number; limit: number };
   sources: SourceStatus[];
   log: LogEntry[];
+  metrics: { week: Record<string, number>; eightWeeks: Record<string, number> } | null;
+}
+
+const pct = (n: number, d: number) => (d > 0 ? `${Math.round((n / d) * 100)}%` : "No data yet");
+
+function Metrics({ m, fresh }: { m: StatusResponse["metrics"]; fresh: string }) {
+  const row = (c: Record<string, number> | undefined, f: (c: Record<string, number>) => string) => (c ? f(c) : "No data yet");
+  const rate = (name: string) => (c: Record<string, number>) => pct(c[name] ?? 0, c.session ?? 0);
+  const lcp = (c: Record<string, number>) => pct(c["lcp-good"] ?? 0, (c["lcp-good"] ?? 0) + (c["lcp-poor"] ?? 0));
+  const rows: [string, string, string, string][] = [
+    ["Visits", row(m?.week, (c) => String(c.session ?? 0)), row(m?.eightWeeks, (c) => String(c.session ?? 0)), ""],
+    ["Select at least one plan", row(m?.week, rate("selected")), row(m?.eightWeeks, rate("selected")), "60%"],
+    ["See at least one double", row(m?.week, rate("overlap")), row(m?.eightWeeks, rate("overlap")), "35%"],
+    ["Arrive from a shared link", row(m?.week, rate("shared")), row(m?.eightWeeks, rate("shared")), "10%"],
+    ["Largest paint under 2.0 s", row(m?.week, lcp), row(m?.eightWeeks, lcp), "Most visits"],
+    ["Claims checked in 14 days", fresh, fresh, "100%"],
+  ];
+  return (
+    <>
+      <h2>How it is used</h2>
+      <p className="saving-caption">
+        Anonymous daily counts only: no cookies, no identifiers, no IP addresses. Browsers with Global Privacy Control
+        or Do Not Track send nothing.
+      </p>
+      <div className="table-scroll">
+        <table className="status-table">
+          <thead>
+            <tr>
+              <th scope="col">Measure</th>
+              <th scope="col">Last 7 days</th>
+              <th scope="col">Last 8 weeks</th>
+              <th scope="col">Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, week, all, target]) => (
+              <tr key={label}>
+                <td>{label}</td>
+                <td className="tabular">{week}</td>
+                <td className="tabular">{all}</td>
+                <td className="tabular">{target}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
 }
 
 const LABEL: Record<SourceStatus["state"], [string, string]> = {
@@ -81,6 +129,9 @@ export function Status() {
     claims: 0,
     missing: [],
   }));
+  const claims = [...catalogue.plans, ...catalogue.perks.filter((p) => p.sourceUrl), ...catalogue.edges];
+  const recent = claims.filter((x) => x.checkedAt && Date.parse(today) - Date.parse(x.checkedAt) <= 14 * 86_400_000).length;
+  const fresh = pct(recent, claims.length);
   const blocked = sources.filter((s) => s.state === "blocked").length;
   const review = sources.filter((s) => s.state === "review").length;
 
@@ -105,6 +156,8 @@ export function Status() {
         </p>
       )}
       {error && <p className="empty-note">The live check is unavailable right now. Dates below come from the catalogue.</p>}
+      {data && <Metrics m={data.metrics} fresh={fresh} />}
+      <h2>Sources</h2>
       <div className="table-scroll">
         <table className="status-table">
           <thead>

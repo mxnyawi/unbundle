@@ -127,6 +127,14 @@ refresh job on a cron. Everything fits in the Workers Free plan.
 
 Every push to `main` then ships.
 
+Other branches and pull requests get a Worker Preview. In Settings → Build,
+set the Preview command to `npm run build && npx wrangler preview`. Like the
+deploy, it needs the build first: the build writes the asset folder into
+the Worker config. A preview takes only what `previews` in `wrangler.jsonc`
+gives it: its own `METRICS` namespace, and no KV store. So it shows that
+branch's bundled catalogue and never touches production data. Cron triggers
+never run in previews, so the refresh job stays production-only.
+
 ### How the site stays current
 
 Every 10 minutes the Worker reads two source pages (`SOURCE_BATCH`), so each

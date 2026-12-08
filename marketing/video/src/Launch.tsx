@@ -6,7 +6,7 @@
 //   length and its own look; the pace builds to the freeze, then releases.
 import type { CSSProperties } from "react";
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { C, EASE_IN_OUT, EASE_OUT, POP, SNAP } from "./theme";
+import { C, EASE_IN_OUT, EASE_OUT, FONT, POP, SNAP } from "./theme";
 import { LoopBack, Money, Pill, Stage, Tag, Tick, Words, useIn, useT } from "./parts";
 import { NETFLIX_PLANS, PLAN_NAMES, columns, includes, proof } from "./data";
 import { PLAN_PRICES, PRICES, SCENARIOS, pounds } from "./facts";
@@ -83,7 +83,17 @@ function typingTimes(text: string, start: number, pre: number, pace: number) {
   return times;
 }
 
-function Typed({ text, start, pre = 0, pace = 1, style, highlight, caretColor = C.ink }: { text: string; start: number; pre?: number; pace?: number; style?: CSSProperties; highlight?: { word: string; color: string }; caretColor?: string }) {
+let ruler: CanvasRenderingContext2D | null = null;
+/** Width of each character as typed at this size and weight, kerning included (the font is loaded before any frame renders). */
+function charWidths(text: string, size: number, weight: number, spacingEm: number) {
+  ruler ??= document.createElement("canvas").getContext("2d");
+  if (!ruler) return text.split("").map(() => 0);
+  ruler.font = `${weight} ${size}px ${FONT}`;
+  const at = (n: number) => ruler!.measureText(text.slice(0, n)).width + n * spacingEm * size;
+  return text.split("").map((_, i) => at(i + 1) - at(i));
+}
+
+function Typed({ text, start, pre = 0, pace = 1, centre = false, style, highlight, caretColor = C.ink }: { text: string; start: number; pre?: number; pace?: number; centre?: boolean; style?: CSSProperties; highlight?: { word: string; color: string }; caretColor?: string }) {
   const frame = useCurrentFrame();
   const times = typingTimes(text, start, pre, pace);
   const shown = times.filter((t) => t <= frame).length;
@@ -91,8 +101,17 @@ function Typed({ text, start, pre = 0, pace = 1, style, highlight, caretColor = 
   // Solid while typing; blinks twice a second once done.
   const caretOn = frame < done + 4 || Math.floor((frame - done - 4) / 8) % 2 === 1;
   const hl = highlight ? text.indexOf(highlight.word) : -1;
+  // Centred lines keep the typed part in the middle: each letter nudges the line
+  // left by half its width, eased over a few frames so the pan glides, not steps.
+  let pan = 0;
+  if (centre) {
+    const size = Number(style?.fontSize ?? 16);
+    const spacing = parseFloat(String(style?.letterSpacing ?? "0")) || 0;
+    const widths = charWidths(text, size, Number(style?.fontWeight ?? 400), spacing);
+    pan = widths.reduce((sum, w, i) => sum + (w / 2) * (1 - interpolate(frame, [times[i]!, times[i]! + 5], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" })), 0);
+  }
   return (
-    <div style={{ whiteSpace: "pre", ...style }}>
+    <div style={{ whiteSpace: "pre", ...style, transform: pan ? `translateX(${pan}px)` : undefined }}>
       {text
         .slice(0, shown)
         .split("")
@@ -237,7 +256,7 @@ function Mess() {
         {cards.filter((c) => c.L === 0).map(card)}
         <div style={{ position: "absolute", left: 0, top: 0, transform: "translate(-50%, -50%)", opacity: 1 - 0.55 * dim }}>
           <div style={{ padding: "0.2em 0.35em", borderRadius: 28, background: pull > 0 ? `rgb(243 241 251 / ${pull * 92}%)` : "transparent" }}>
-            <Typed text={question} start={4} pace={0.85} highlight={{ word: "twice?", color: C.twice }} style={{ fontSize: 118, fontWeight: 850, letterSpacing: "-0.04em" }} />
+            <Typed text={question} start={4} pace={0.85} centre highlight={{ word: "twice?", color: C.twice }} style={{ fontSize: 118, fontWeight: 850, letterSpacing: "-0.04em" }} />
           </div>
         </div>
         {/* The threads sit under the lit cards, so they run into them rather than across them. */}
@@ -597,7 +616,7 @@ function End() {
   const s = (x: number) => Math.round(x * fps);
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-      <Typed text="unbundle.uk" start={s(B.end + 0.15)} style={{ fontSize: 180, fontWeight: 900, letterSpacing: "-0.05em" }} />
+      <Typed text="unbundle.uk" start={s(B.end + 0.15)} centre style={{ fontSize: 180, fontWeight: 900, letterSpacing: "-0.05em" }} />
       <div style={{ height: 80, marginTop: 18 }}>
         <Words text="Free, no sign-up, no bank login" at={s(B.end + 1.0)} mode="blur" stagger={2} style={{ fontSize: 50, fontWeight: 700, color: C.muted, justifyContent: "center" }} />
       </div>

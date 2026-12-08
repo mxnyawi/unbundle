@@ -33,7 +33,7 @@ const page = `<!doctype html><html><head><title>unbundle</title>
 <meta name="description" content="x"><meta property="og:title" content="x">
 <meta property="og:description" content="x"><meta property="og:image" content="/og-default.png"></head><body></body></html>`;
 
-function env(): Env {
+function env(): Env & { FRESHNESS: KVNamespace } {
   return {
     ASSETS: { fetch: async () => new Response(page, { headers: { "content-type": "text/html" } }) } as unknown as Fetcher,
     FRESHNESS: memoryKV(),
@@ -86,6 +86,16 @@ describe("worker", () => {
     const inline = html.match(/<script type="application\/json" id="catalogue-data">(.*?)<\/script>/)?.[1];
     expect(JSON.parse(inline!).updatedAt).toBe("2026-12-09");
     expect(inline).not.toContain("<");
+  });
+
+  it("runs in a Worker Preview with no KV store, on its bundled catalogue", async () => {
+    const { FRESHNESS: _none, ...preview } = env();
+    const api = (await (await app.request("/api/catalogue", {}, preview)).json()) as { edges: unknown[] };
+    expect(api.edges).toHaveLength(bundled.edges.length);
+    expect((await app.request("/api/status", {}, preview)).status).toBe(200);
+    const encoded = encodeSelection({ paid: ["sky-ultimate-tv", "netflix"], annual: [] });
+    const og = await app.request(`/og/${encoded}.png`, {}, preview);
+    expect(og.headers.get("content-type")).toBe("image/png");
   });
 
   it("ignores a live catalogue built from older data than this deploy", async () => {

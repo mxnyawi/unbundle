@@ -9,14 +9,19 @@ import { summarise } from "./og/summary";
 import { DEFAULT_DAILY_CALLS, DEFAULT_MODEL } from "./refresh/ai";
 import { claimsByUrl, claimsOf } from "./refresh/claims";
 import { runRefresh, type RefreshEnv } from "./refresh/run";
-import { basisOf, LIVE_KEY, loadState, type LiveMeta } from "./refresh/state";
+import { basisOf, emptyState, LIVE_KEY, loadState, type LiveMeta } from "./refresh/state";
 import { isEvent, type Metrics } from "./metrics";
 
 export { Metrics } from "./metrics";
 
 export interface Env {
   ASSETS: Fetcher;
-  FRESHNESS: KVNamespace;
+  /**
+   * Refresh state, the live catalogue and cached preview images. Absent in
+   * Worker Previews, which then serve their branch's bundled catalogue and
+   * never touch production data.
+   */
+  FRESHNESS?: KVNamespace;
   /** Workers AI: reads PDFs and suggests new wording when a quote disappears. */
   AI?: Ai;
   AI_MODEL?: string;
@@ -36,6 +41,7 @@ const BASIS = basisOf(bundled);
 
 /** The catalogue the refresh job last published, or the bundled one before its first run. */
 export async function liveCatalogue(env: Env): Promise<Catalogue> {
+  if (!env.FRESHNESS) return bundled;
   try {
     const { value: live, metadata } = await env.FRESHNESS.getWithMetadata<Catalogue, LiveMeta>(LIVE_KEY, {
       type: "json",
@@ -84,7 +90,7 @@ async function metrics(env: Env) {
 }
 
 app.get("/api/status", async (c) => {
-  const [catalogue, state, counts] = await Promise.all([liveCatalogue(c.env), loadState(c.env.FRESHNESS), metrics(c.env)]);
+  const [catalogue, state, counts] = await Promise.all([liveCatalogue(c.env), c.env.FRESHNESS ? loadState(c.env.FRESHNESS) : emptyState(), metrics(c.env)]);
   // Report on every page the bundled or live catalogue cites, so retired claims stay visible.
   const byUrl = claimsByUrl([...claimsOf(bundled), ...claimsOf(catalogue)]);
   const today = todayISO();
@@ -205,10 +211,11 @@ app.get("/og/:file", async (c) => {
   const catalogue = await liveCatalogue(c.env);
   const key = `og:v1:${catalogue.updatedAt}:${state}`;
   const headers = { "content-type": "image/png", "cache-control": "public, max-age=86400" };
-  const cached = await c.env.FRESHNESS.get(key, { type: "arrayBuffer", cacheTtl: 86_400 }).catch(() => null);
+  const kv = c.env.FRESHNESS;
+  const cached = kv ? await kv.get(key, { type: "arrayBuffer", cacheTtl: 86_400 }).catch(() => null) : null;
   if (cached) return new Response(cached, { headers });
   const png = await renderCard(summarise(reach(indexCatalogue(catalogue), selection, todayISO())).card);
-  const store = c.env.FRESHNESS.put(key, png, { expirationTtl: 30 * 86_400 }).catch(() => undefined);
+  const store = kv ? kv.put(key, png, { expirationTtl: 30 * 86_400 }).catch(() => undefined) : Promise.resolve();
   try {
     c.executionCtx.waitUntil(store);
   } catch {
@@ -246,13 +253,15 @@ export function rewriteMeta(
 
 app.notFound((c) => c.json({ error: "not found" }, 404));
 
-export function refreshEnv(env: Env): RefreshEnv {
+export function refreshEnv(env: Env & { FRESHNESS: KVNamespace }): RefreshEnv {
   return { ...env, AI: env.AI as unknown as RefreshEnv["AI"] };
 }
 
 export default {
   fetch: app.fetch,
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(runRefresh(refreshEnv(env), bundled).then(() => undefined));
+    // Only production has the store (and the schedule); nothing to refresh without it.
+    if (!env.FRESHNESS) return;
+    ctx.waitUntil(runRefresh(refreshEnv({ ...env, FRESHNESS: env.FRESHNESS }), bundled).then(() => undefined));
   },
 } satisfies ExportedHandler<Env>;

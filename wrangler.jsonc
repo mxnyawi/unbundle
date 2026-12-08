@@ -27,5 +27,21 @@
     "AI_DAILY_CALLS": "40",
     "SOURCE_BATCH": "2"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Worker Previews (branch and pull-request builds) take nothing from the
+  // settings above. They get no KV store, so a preview serves its branch's
+  // bundled catalogue and never reads or writes production data. Each preview
+  // gets its own Metrics namespace. Cron triggers never run in previews, so
+  // the refresh job and its AI allowance stay production-only; the zero below
+  // is a second guard.
+  "previews": {
+    "durable_objects": { "bindings": [{ "name": "METRICS", "class_name": "Metrics" }] },
+    "ai": { "binding": "AI" },
+    "vars": {
+      "GITHUB_REPO": "mxnyawi/unbundle",
+      "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+      "AI_DAILY_CALLS": "0",
+      "SOURCE_BATCH": "2"
+    }
+  }
 }

@@ -25,4 +25,4 @@ DevTools Animations panel. The strong in-out curve keeps the comet hidden
 for its first ~300ms, which reads as a beat at the card edge and at the pill.
 Confirm that beat feels deliberate, not late.
 
-Verdict: **Approve**, once row 1 is written into CLAUDE.md or turned down.
+Verdict: **Approve**. Row 1 is now written into CLAUDE.md (Code, motion rule).

@@ -127,8 +127,10 @@ refresh job on a cron. Everything fits in the Workers Free plan.
 
 Every push to `main` then ships.
 
-Other branches and pull requests get a Worker Preview. In Settings → Build,
-set the Preview command to `npm run build && npx wrangler preview`. Like the
+Other branches and pull requests get a Worker Preview. In Settings → Builds,
+on the Previews Base tab, set the Build command to `npm run build` and the
+Preview command to `npm run build && npx wrangler preview`. A retried build
+keeps the settings it first ran with, so push a commit to try new ones. Like the
 deploy, it needs the build first: the build writes the asset folder into
 the Worker config. A preview takes only what `previews` in `wrangler.jsonc`
 gives it: its own `METRICS` namespace, and no KV store. So it shows that

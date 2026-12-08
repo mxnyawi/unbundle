@@ -92,7 +92,6 @@ function blocksOf(result: ReachResult, order: readonly string[]): Block[] {
     return i === -1 ? order.length : i;
   };
   const blocks = [...byKey.values()];
-  for (const b of blocks) b.items.sort((a, c) => Number(c.overlap) - Number(a.overlap));
   return blocks.sort((a, b) => Number(a.option) - Number(b.option) || rank(a.from) - rank(b.from));
 }
 

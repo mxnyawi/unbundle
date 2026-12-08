@@ -81,6 +81,7 @@ Re-run `review-animations` on this change before merging.
 
 No new findings. Notes that don't block:
 - Doubles sort to the front of their group (`src/Landing.tsx:95`). When one appears, the pills reorder instantly and don't replay their entrance. This is an instant state change, which is allowed.
+  - Follow-up: the sort is removed. Pills keep the catalogue's order, so a pill that becomes a double changes colour where it is and nothing jumps.
 - The pressed-chip shadow is the one property that repaints, on a single element for 160ms.
 
 **Decision: Approve.**

@@ -917,10 +917,49 @@ h1 {
   transition: transform 280ms var(--ease-out);
   left: 0;
   right: 0;
-  bottom: 0;
-  max-height: 88dvh;
+  /* Sheet.tsx sets --keyboard and --room from the visual viewport, so the
+     sheet rests on the on-screen keyboard and fits the space above it. */
+  bottom: var(--keyboard, 0px);
+  max-height: min(88dvh, calc(var(--room, 100dvh) - 16px));
   border-radius: 28px 28px 0 0;
   transform: translateY(100%);
+}
+
+/* Search: a fixed height, so the sheet doesn't jump as results come and go,
+   with the title and field held still and only the results scrolling. */
+.sheet[data-tall="true"] {
+  height: min(88dvh, calc(var(--room, 100dvh) - 16px));
+}
+
+.sheet[data-tall="true"] .sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.sheet[data-tall="true"] .search {
+  flex: 1;
+  min-height: 0;
+}
+
+/* With the keyboard up there is little room: one line of title, not two. */
+@media (max-width: 959px) {
+  .sheet[data-tall="true"] .sheet-title {
+    font-size: 28px;
+    margin: 4px 0 0;
+  }
+  .sheet[data-tall="true"] .sheet-body {
+    padding-top: 4px;
+  }
+}
+
+.sheet[data-tall="true"] .results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
 }
 
 .sheet[data-open="true"] {
@@ -948,6 +987,8 @@ h1 {
     left: auto;
     top: 0;
     width: 440px;
+    bottom: 0;
+    height: auto;
     max-height: none;
     border-radius: 28px 0 0 28px;
     transform: translateX(100%);
@@ -955,6 +996,10 @@ h1 {
   }
   .sheet[data-open="true"] {
     transform: translateX(0);
+  }
+  /* The side panel is full height already; no keyboard to sit on. */
+  .sheet[data-tall="true"] {
+    height: auto;
   }
 }
 
@@ -1235,6 +1280,14 @@ h1 {
 
 .result[data-active="true"] {
   border-color: var(--lit);
+}
+
+/* The active ring is for arrow keys and Enter. On a touch screen it only
+   looks as if the first result were already chosen. */
+@media (hover: none) and (pointer: coarse) {
+  .result[data-active="true"] {
+    border-color: transparent;
+  }
 }
 
 .result-text {

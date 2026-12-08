@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { catalogue, ix, providerName } from "../lib/catalogue";
 import { formatPence } from "../lib/money";
 import { CloseButton } from "./Sheet";
@@ -47,6 +47,11 @@ export function Search({ paid, onPick, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listId = useId();
+  const list = useRef<HTMLUListElement>(null);
+  // New words, new list: start it from the top, not wherever the last one was scrolled.
+  useEffect(() => {
+    list.current?.scrollTo({ top: 0 });
+  }, [query]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -96,7 +101,7 @@ export function Search({ paid, onPick, onClose }: Props) {
         }}
         onKeyDown={onKeyDown}
       />
-      <ul className="results" id={listId} role="listbox" aria-label="Plans and subscriptions">
+      <ul ref={list} className="results" id={listId} role="listbox" aria-label="Plans and subscriptions">
         {results.map((it, i) => (
           <li key={it.id} role="option" id={`${listId}-${it.id}`} aria-selected={i === active}>
             <button

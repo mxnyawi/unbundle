@@ -3,7 +3,7 @@
  * job has learned laid over it. Pure functions, so every rule is unit-tested.
  */
 import { Catalogue, type Catalogue as CatalogueT } from "../../data/schema";
-import { claimKey, edgeId } from "./claims";
+import { claimKey, conditionId, edgeId } from "./claims";
 import type { RefreshState } from "./state";
 
 /** A claim missing from its readable page for this long is taken down. */
@@ -38,6 +38,12 @@ export function applyOverlay(bundled: CatalogueT, state: RefreshState): Catalogu
   for (const edge of c.edges) {
     const e = entry(claimKey("edge", edgeId(edge.from, edge.to)), edge.quote);
     if (e) edge.quote = e.quote;
+    // A reworded condition is kept up to date, but never takes the edge down:
+    // only the quote that states the perk decides whether the edge stays.
+    if (edge.conditionQuote) {
+      const c = entry(claimKey("edge", conditionId(edge.from, edge.to)), edge.conditionQuote);
+      if (c) edge.conditionQuote = c.quote;
+    }
   }
   const nodes = new Set([...c.plans.map((p) => p.id), ...c.perks.map((p) => p.id)]);
   const plans = new Set(c.plans.map((p) => p.id));

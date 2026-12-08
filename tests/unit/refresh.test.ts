@@ -57,7 +57,7 @@ function memoryKV() {
       const type = typeof opts === "string" ? opts : opts?.type;
       return type === "json" ? JSON.parse(v) : v;
     },
-    async put(key: string, value: string) {
+    async put(key: string, value: string, _opts?: { metadata?: unknown }) {
       kv.writes++;
       store.set(key, value);
     },
@@ -190,6 +190,30 @@ describe("refresh run", () => {
     // The wording comes back: so does the claim.
     await runRefresh(env(kv), base(), day("2026-12-16"), fakeFetch({ [A]: { body: pageA } }));
     expect(live(kv).edges).toHaveLength(1);
+  });
+
+  it("checks a condition quote too, rewords it, but never takes the edge down over it", async () => {
+    const withCondition = (): Catalogue => {
+      const c = base();
+      c.edges[0] = { ...c.edges[0]!, kind: "conditional", condition: "newCustomer", conditionQuote: "Only for people new to Flixo" };
+      return Catalogue.parse(c);
+    };
+    expect(claimsOf(withCondition()).map((c) => c.key)).toContain("edge:acme-max->flixo#condition");
+
+    // The condition's wording has gone for weeks: the edge stays.
+    const kv = memoryKV();
+    const site = fakeFetch({ [A]: { body: pageA }, [B]: { body: pageB } });
+    await runRefresh(env(kv), withCondition(), day("2026-12-01"), site);
+    await runRefresh(env(kv), withCondition(), day("2026-12-20"), site);
+    expect((await state(kv)).claims["edge:acme-max->flixo#condition"]!.missingSince).toBe("2026-12-01");
+    expect(live(kv).edges).toHaveLength(1);
+
+    // New wording that names the perk is accepted and served.
+    const kv2 = memoryKV();
+    const reworded = page("<p>Acme Max costs £10.00 a month.</p><p>Every Acme Max plan includes Flixo Standard.</p><p>Open to anyone without a Flixo plan today.</p>");
+    const ai = fakeAI(() => ({ claims: [{ id: "edge:acme-max->flixo#condition", verdict: "still_true", quote: "Open to anyone without a Flixo plan today." }] }));
+    await runRefresh(env(kv2, ai), withCondition(), day("2026-12-08"), fakeFetch({ [A]: { body: reworded }, [B]: { body: pageB } }));
+    expect(live(kv2).edges[0]).toMatchObject({ quote: "Every Acme Max plan includes Flixo Standard", conditionQuote: "Open to anyone without a Flixo plan today." });
   });
 
   it("asks a blocked page once per run and hands it to a person, changing nothing", async () => {

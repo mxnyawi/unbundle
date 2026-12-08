@@ -74,7 +74,10 @@ export const Condition = z.enum([
   "paidDirect",
   /** The parent plan must be paid for directly and billed yearly. */
   "annualBilling",
-  /** Only new customers qualify, so we show it but never count it. */
+  /**
+   * Only people new to the perk qualify (or with no active plan for it). Shown,
+   * but counted only when the person says it would be new to them.
+   */
   "newCustomer",
   /** Only people aged 18 to 24 qualify. */
   "age18to24",
@@ -91,8 +94,10 @@ export const Edge = z
     group: id.optional(),
     /** pickOne only: how many of the group you may pick (default 1). */
     picks: z.number().int().positive().optional(),
-    /** conditional only. */
-    condition: Condition.optional(),
+    /** conditional only. A list means every condition must hold. */
+    condition: z.union([Condition, z.array(Condition).min(2)]).optional(),
+    /** Exact words on sourceUrl that state a condition the main quote does not. */
+    conditionQuote: z.string().min(8).optional(),
     /** trial only, e.g. "6 months". */
     duration: z.string().optional(),
     /** Which tier is included when it differs from the perk's name, e.g. "Standard with Ads". */
@@ -115,6 +120,9 @@ export const Edge = z
     }
     if (e.kind === "trial" && !e.duration) {
       ctx.addIssue({ code: "custom", message: `trial edge ${e.from}->${e.to} needs a duration` });
+    }
+    if (e.conditionQuote && e.kind !== "conditional") {
+      ctx.addIssue({ code: "custom", message: `only conditional edges take a conditionQuote (${e.from}->${e.to})` });
     }
     if (e.kind !== "pickOne" && e.group) {
       ctx.addIssue({ code: "custom", message: `only pickOne edges take a group (${e.from}->${e.to})` });

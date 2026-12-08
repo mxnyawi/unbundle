@@ -8,7 +8,8 @@
  * cover the whole wish list, exactly, not by a greedy guess.
  */
 import type { ProviderKind } from "../../data/schema";
-import { monthlyPriceOf, pickKey, reach, type Indexed, type ReachResult } from "./reach";
+import { conditionsOf, isLive, monthlyPriceOf, pickKey, reach, type Indexed, type ReachResult } from "./reach";
+import type { Edge } from "../../data/schema";
 
 export interface WishOptions {
   today: string;
@@ -17,6 +18,8 @@ export interface WishOptions {
   /** Of `owned`, what is billed yearly. */
   ownedAnnual?: readonly string[];
   age18to24?: boolean;
+  /** What the person has no plan for now, so new-customer offers on it count. */
+  newTo?: readonly string[];
   /**
    * Kinds of plan not to suggest buying, e.g. ["mobile"] for someone happy
    * with their phone contract. What they already pay for is always used.
@@ -60,7 +63,7 @@ export interface Combo {
 
 export interface WishResult {
   combos: Combo[];
-  /** Wish-list items nothing priced can provide (trials and new-customer offers never count). */
+  /** Wish-list items nothing priced can provide (trials never count; new-customer offers only with newTo). */
   unreachable: string[];
   /** Plans that would provide something on the list but publish no price. */
   unpriced: { id: string; covers: string[] }[];
@@ -81,6 +84,7 @@ export function bestCombos(ix: Indexed, wishes: readonly string[], opts: WishOpt
   const owned = new Set(opts.owned ?? []);
   const ownedAnnual = new Set(opts.ownedAnnual ?? []);
   const age = opts.age18to24 === true;
+  const newTo = opts.newTo ?? [];
   const limit = opts.limit ?? 3;
   const bit = new Map(wanted.map((id, i) => [id, 1 << i]));
   const full = (1 << wanted.length) - 1;
@@ -99,7 +103,7 @@ export function bestCombos(ix: Indexed, wishes: readonly string[], opts: WishOpt
     const isOwned = owned.has(id);
     const kind = kindOf(ix, id);
     if (!isOwned && kind && excluded.has(kind)) continue;
-    const open = reach(ix, { paid: [id], annual: isOwned && ownedAnnual.has(id) ? [id] : [], age18to24: age }, opts.today);
+    const open = reach(ix, { paid: [id], annual: isOwned && ownedAnnual.has(id) ? [id] : [], age18to24: age, newTo }, opts.today);
     // With every "pick one" group open, does this reach anything on the list at all?
     const reachable = wanted.filter(
       (w) => w === id || open.nodes.get(w)!.via.some((v) => v.state === "active" || v.state === "option"),
@@ -113,9 +117,9 @@ export function bestCombos(ix: Indexed, wishes: readonly string[], opts: WishOpt
       continue;
     }
 
-    for (const picks of pickVariants(ix, open, wanted, opts.today, age)) {
+    for (const picks of pickVariants(ix, open, wanted, opts.today, age, newTo)) {
       for (const { yearly, monthly } of billing) {
-        const r = reach(ix, { paid: [id], annual: yearly ? [id] : [], age18to24: age, picks }, opts.today);
+        const r = reach(ix, { paid: [id], annual: yearly ? [id] : [], age18to24: age, newTo, picks }, opts.today);
         const covers = provided(r, id);
         if (covers.length === 0) continue;
         offers.push({ id, yearly, picks, monthly, owned: isOwned, covers, mask: maskOf(covers) });
@@ -163,8 +167,29 @@ export function bestCombos(ix: Indexed, wishes: readonly string[], opts: WishOpt
 
   const combos = ranked()
     .slice(0, limit)
-    .map((f) => describe(ix, wanted, f.offers, f.monthly, opts.today, age));
+    .map((f) => describe(ix, wanted, f.offers, f.monthly, opts.today, age, newTo));
   return { combos, unreachable: [], unpriced };
+}
+
+/**
+ * New-customer offers on the wish list: what the person could say is new to
+ * them, and the offers that would then count. Nothing already paid for.
+ */
+export function newCustomerOffers(
+  ix: Indexed,
+  wishes: readonly string[],
+  owned: readonly string[],
+  today: string,
+): { id: string; offers: Edge[] }[] {
+  return [...new Set(wishes)]
+    .filter((id) => !owned.includes(id))
+    .map((id) => ({
+      id,
+      offers: (ix.incoming.get(id) ?? [])
+        .map((i) => ix.catalogue.edges[i]!)
+        .filter((e) => isLive(e, today) && conditionsOf(e).includes("newCustomer")),
+    }))
+    .filter((o) => o.offers.length > 0);
 }
 
 /** The kind of provider behind a plan; undefined for a perk bought on its own. */
@@ -198,6 +223,7 @@ function pickVariants(
   wanted: readonly string[],
   today: string,
   age: boolean,
+  newTo: readonly string[],
 ): Record<string, string[]>[] {
   const groups = new Map<string, { picks: number; options: string[] }>();
   for (const r of open.edges) {
@@ -209,7 +235,7 @@ function pickVariants(
   }
   const useful = (option: string) => {
     if (wanted.includes(option)) return true;
-    const r = reach(ix, { paid: [option], annual: [], age18to24: age }, today);
+    const r = reach(ix, { paid: [option], annual: [], age18to24: age, newTo }, today);
     return wanted.some((w) => r.nodes.get(w)!.via.some((v) => v.state === "active" || v.state === "option"));
   };
 
@@ -263,6 +289,7 @@ function describe(
   monthly: number,
   today: string,
   age: boolean,
+  newTo: readonly string[],
 ): Combo {
   const purchases = offers
     .map(({ mask: _mask, ...p }) => p)
@@ -271,7 +298,7 @@ function describe(
   const picks = Object.assign({}, ...purchases.map((p) => p.picks)) as Record<string, string[]>;
   const result = reach(
     ix,
-    { paid, annual: purchases.filter((p) => p.yearly).map((p) => p.id), age18to24: age, picks },
+    { paid, annual: purchases.filter((p) => p.yearly).map((p) => p.id), age18to24: age, newTo, picks },
     today,
   );
 

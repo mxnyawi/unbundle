@@ -1,5 +1,6 @@
 import type { EdgeResult, NodeResult } from "../lib/reach";
-import { nameOf } from "../lib/reach";
+import { conditionsOf, nameOf } from "../lib/reach";
+import type { Edge } from "../../data/schema";
 import { ix } from "../lib/catalogue";
 
 /** "Sky Ultimate TV, Uber One, you direct" */
@@ -15,7 +16,7 @@ export function edgeStatus(r: EdgeResult): string {
   const { edge } = r;
   switch (r.state) {
     case "active":
-      return edge.kind === "conditional" ? conditionLabel(edge.condition) : "Included";
+      return edge.kind === "conditional" ? conditionLabel(edge) : "Included";
     case "option":
       return "Pick one of a set";
     case "trial":
@@ -26,12 +27,18 @@ export function edgeStatus(r: EdgeResult): string {
     default:
       if (edge.kind === "pickOne") return "Not yours · pick one";
       if (edge.kind === "trial") return `Not yours · ${edge.duration ?? "trial"}`;
-      if (edge.kind === "conditional") return `Not yours · ${conditionLabel(edge.condition).toLowerCase()}`;
+      if (edge.kind === "conditional") return `Not yours · ${conditionLabel(edge).toLowerCase()}`;
       return "Not yours";
   }
 }
 
-function conditionLabel(c: string | undefined): string {
+function conditionLabel(edge: Edge): string {
+  const labels = conditionsOf(edge).map(labelOf);
+  if (labels.length === 0) return "Conditions apply";
+  return [labels[0], ...labels.slice(1).map((l) => l.toLowerCase())].join(", ");
+}
+
+function labelOf(c: string | undefined): string {
   switch (c) {
     case "paidDirect":
       return "When you pay for it yourself";

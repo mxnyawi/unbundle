@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { catalogue, ix } from "./lib/catalogue";
-import { EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
+import { conditionsOf, EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
 import { decodeSelection, encodeSelection } from "./lib/state";
 import { track, trackLcp, trackVisit } from "./metrics";
 import { formatPence, todayISO } from "./lib/money";
@@ -172,7 +172,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
     }
   };
 
-  const showAgeToggle = catalogue.edges.some((e) => e.condition === "age18to24");
+  const showAgeToggle = catalogue.edges.some((e) => conditionsOf(e).includes("age18to24"));
 
   return (
     <>
@@ -273,7 +273,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
             />
           )}
           {sheet.kind === "search" && <Search paid={paid} onPick={pick} onClose={closeSheet} />}
-          {sheet.kind === "wish" && <Wishlist selection={selection} today={today} onClose={closeSheet} />}
+          {sheet.kind === "wish" && <Wishlist selection={selection} today={today} onToggleAnnual={toggleAnnual} onClose={closeSheet} />}
           {sheet.kind === "overlaps" && (
             <>
               <div className="sheet-top">

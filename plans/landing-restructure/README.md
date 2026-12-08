@@ -1,5 +1,8 @@
 # Landing page: review and restructure proposal
 
+**Not taken forward (8 December 2026):** too technical for most visitors. See
+`plans/design-directions/` for the simpler options.
+
 8 December 2026. Nothing here is built into the app yet. The prototype was a
 static page with real catalogue values; these images are from it.
 

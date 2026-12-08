@@ -29,6 +29,7 @@
   "exclude": [
     "tests/unit/worker.test.ts",
     "tests/unit/refresh.test.ts",
+    "tests/unit/health.test.ts",
     "tests/workers"
   ]
 }

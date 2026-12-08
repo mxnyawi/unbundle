@@ -1,0 +1,61 @@
+name: Watch the live site
+
+# The site keeps its own data current. Once a day this asks it whether it
+# needs a person (/api/health). If it does, an issue says what and why, and
+# this run fails so GitHub emails the owner. The run only fails when the list
+# changes, so one problem is one email; the issue closes itself when the list
+# is empty again.
+#
+# Set the repository variable SITE_URL (https://unbundle.uk) to turn it on.
+on:
+  schedule:
+    - cron: "43 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - id: health
+        run: npx tsx scripts/check-health.ts
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          HEALTH_REPORT: ${{ runner.temp }}/health.md
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OK: ${{ steps.health.outputs.ok }}
+          REPORT: ${{ runner.temp }}/health.md
+        run: |
+          label="site-needs-attention"
+          gh label create "$label" --color D93F0B --description "The live site needs a person" --force
+          number=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          if [ "$OK" = "true" ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "Nothing needs a person any more."; fi
+            exit 0
+          fi
+          if [ -z "$number" ]; then
+            gh issue create --title "The live site needs a person" --label "$label" --body-file "$REPORT"
+            exit 1
+          fi
+          gh issue view "$number" --json body --jq .body > "$RUNNER_TEMP/old.md"
+          if diff -q <(tr -d '\r' < "$RUNNER_TEMP/old.md" | sed -e '$a\') "$REPORT" >/dev/null; then
+            echo "Still open as #$number, unchanged."
+            exit 0
+          fi
+          gh issue edit "$number" --body-file "$REPORT"
+          gh issue comment "$number" --body "The list changed. See the description above."
+          exit 1

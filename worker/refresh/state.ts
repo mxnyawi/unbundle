@@ -2,7 +2,7 @@
  * What the refresh job remembers between runs. It lives in one KV value so a
  * run costs one read and at most two writes (this and the live catalogue).
  */
-import type { Edge } from "../../data/schema";
+import type { Edge, Perk, Plan } from "../../data/schema";
 
 export type SourceState = {
   state: "ok" | "review" | "blocked";
@@ -18,6 +18,9 @@ export type SourceState = {
   /** When the model last looked for new perks on this page. */
   discoveredAt: string | null;
   issueOpened: boolean;
+  /** Where the page now redirects, and on how many reads in a row. */
+  movedTo?: string | null;
+  movedSeen?: number;
 };
 
 export type ClaimState = {
@@ -39,6 +42,8 @@ export type OverlayEntry = {
   quote: string;
   /** New price in pence, for plan and perk claims whose price changed. */
   pence?: number | null;
+  /** New yearly price in pence, for plans whose yearly price changed. */
+  penceAnnual?: number | null;
   at: string;
 };
 
@@ -46,7 +51,7 @@ export type LogEntry = {
   at: string;
   key: string;
   url: string;
-  change: "requoted" | "price" | "added" | "retired" | "restored" | "missing" | "blocked" | "suggested" | "invalid";
+  change: "requoted" | "price" | "added" | "retired" | "restored" | "missing" | "blocked" | "suggested" | "invalid" | "disputed" | "moved";
   detail: string;
 };
 
@@ -58,7 +63,15 @@ export type RefreshState = {
   overlay: Record<string, OverlayEntry>;
   /** Inclusions the model found that passed every check. */
   added: Edge[];
-  ai: { day: string; calls: number };
+  /** Perks and plans the models found that we did not list, both agreed by the reviewer. */
+  addedPerks?: Perk[];
+  addedPlans?: Plan[];
+  /** Source pages that moved within their own site: old address to new. */
+  moved?: Record<string, string>;
+  /** When the job last ran, so a stalled job can be noticed from outside. */
+  lastRunAt?: string;
+  /** `failed` counts model calls in a row that gave no usable answer. */
+  ai: { day: string; calls: number; failed?: number };
   log: LogEntry[];
   /** Day the live catalogue was last rebuilt. Retirement depends on the date, so rebuild daily. */
   publishedDay: string;

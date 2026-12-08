@@ -17,7 +17,7 @@ interface LogEntry {
   at: string;
   key: string;
   url: string;
-  change: "requoted" | "price" | "added" | "retired" | "restored" | "missing" | "blocked" | "suggested" | "invalid";
+  change: "requoted" | "price" | "added" | "retired" | "restored" | "missing" | "blocked" | "suggested" | "invalid" | "disputed" | "moved";
   detail: string;
 }
 
@@ -28,6 +28,9 @@ interface StatusResponse {
   serving?: "live" | "bundled";
   servingWhy?: string;
   model: string;
+  reviewer?: string;
+  /** What a person has to do. Empty means nothing. */
+  attention?: { code: string; detail: string }[];
   ai: { day: string; calls: number; limit: number };
   sources: SourceStatus[];
   log: LogEntry[];
@@ -98,6 +101,8 @@ const CHANGE: Record<LogEntry["change"], string> = {
   blocked: "Needs a person",
   suggested: "Possible new perk",
   invalid: "Not published",
+  disputed: "Models disagreed",
+  moved: "Page moved",
 };
 
 const shortUrl = (url: string) => {
@@ -151,9 +156,20 @@ export function Status() {
       <p className="saving-caption">
         {catalogue.edges.length} perk links from {sources.length} source pages, last updated {ago(catalogue.updatedAt)}.
         A job re-reads every page several times a day. A quote still on its page confirms the claim. When wording
-        changes, Workers AI suggests new wording, and we keep it only if the page says it word for word. A claim
+        changes, one model suggests new wording and we keep it only if the page says it word for word and a second
+        model, reading the page itself, agrees. A price changes only when both models read the same figure. A claim
         still missing when the page is read again 14 days later is taken down.
       </p>
+      {data?.attention && data.attention.length > 0 && (
+        <div role="status">
+          <h2>Needs a person</h2>
+          <ul className="change-log">
+            {data.attention.map((a) => (
+              <li key={a.detail}>{a.detail}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {data?.serving === "bundled" && (
         <p className="saving-caption" role="status">
           Showing the catalogue as saved in git, without the job's latest corrections: {data.servingWhy}.

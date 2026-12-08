@@ -27,11 +27,31 @@ export const Answer = z.object({
         verdict: z.enum(["still_true", "changed", "no_longer_true", "not_on_page"]),
         quote: z.string().default(""),
         price_pence: z.number().int().nonnegative().nullable().optional(),
+        price_annual_pence: z.number().int().nonnegative().nullable().optional(),
       }),
     )
     .default([]),
   new_inclusions: z
-    .array(z.object({ plan_id: z.string(), perk_id: z.string(), quote: z.string() }))
+    .array(
+      z.object({
+        plan_id: z.string(),
+        /** A perk we know, by id; or, with perk_name, one we do not list yet. */
+        perk_id: z.string().nullable().optional(),
+        perk_name: z.string().nullable().optional(),
+        kind: z.enum(["included", "pick_one", "trial", "new_customers"]).catch("included").default("included"),
+        quote: z.string(),
+      }),
+    )
+    .default([]),
+  new_plans: z
+    .array(
+      z.object({
+        name: z.string(),
+        price_pence: z.number().int().positive(),
+        price_annual_pence: z.number().int().positive().nullable().optional(),
+        quote: z.string(),
+      }),
+    )
     .default([]),
 });
 export type Answer = z.infer<typeof Answer>;
@@ -66,8 +86,14 @@ export type Ask = {
   text: string;
   /** Claims whose quote is no longer on the page. */
   missing: Claim[];
-  /** Plans this page is the source for, and the perks they already include. */
-  plans: { id: string; name: string; includes: string[] }[];
+  /** Plans this page is the source for, the perks they already include, and their "pick one" groups. */
+  plans: { id: string; name: string; includes: string[]; groups?: { group: string; picks: number }[] }[];
+  /** The one provider every plan on this page belongs to; new plans are only taken for it. */
+  provider?: { id: string; planNames: string[] } | null;
+  /** Every id in the catalogue, so a new plan or perk never reuses one. */
+  taken?: string[];
+  /** What a second model said was wrong with the last answer, for one more try. */
+  feedback?: { id: string; quote: string; reason: string }[];
   /** Perks the catalogue knows; new inclusions must be one of these. */
   perks: { id: string; name: string }[];
   discover: boolean;
@@ -78,6 +104,7 @@ export function buildMessages(ask: Ask) {
     ...ask.missing.flatMap((c) => [c.label, c.quote ?? ""]),
     ...ask.plans.map((p) => p.name),
     ...(ask.discover ? ask.perks.map((p) => p.name) : []),
+    ...(ask.feedback ?? []).map((f) => f.quote),
   ];
   const system = [
     "You check what UK subscription providers say on their own web pages.",
@@ -95,16 +122,30 @@ export function buildMessages(ask: Ask) {
       price_pence: c.pence,
     })),
     instructions_for_claims:
-      'For each claim return {"id", "verdict", "quote", "price_pence"}. verdict is still_true (same meaning, new wording), changed (the price changed: give the new monthly price in pence), no_longer_true, or not_on_page. quote is the exact passage that shows it.',
+      'For each claim return {"id", "verdict", "quote", "price_pence", "price_annual_pence"}. verdict is still_true (same meaning, new wording), changed (the price changed: give the new monthly price in pence, and the new yearly price in pence if the page states one), no_longer_true, or not_on_page. quote is the exact passage that shows it, and must contain every price you give.',
     ...(ask.discover
       ? {
           plans_on_this_page: ask.plans,
           known_perks: ask.perks,
           instructions_for_new_inclusions:
-            'List perks from known_perks that this page says are included with one of plans_on_this_page at no extra cost, and that are not in its includes list. Skip anything that is a choice, a free trial, for new customers only, or costs extra. Return {"plan_id", "perk_id", "quote"}.',
+            'List what this page says comes with one of plans_on_this_page and is not in its includes list. Return {"plan_id", "perk_id", "perk_name", "kind", "quote"}. Use perk_id from known_perks when it is one of them; otherwise leave perk_id null and give perk_name exactly as the page writes it. kind is included (at no extra cost, for as long as you have the plan), pick_one (you choose it from a set of extras), trial (free for a limited time, then paid: the quote must say how long), or new_customers (only for people new to the perk). Skip anything that costs extra or is only a discount.',
+          ...(ask.provider
+            ? {
+                known_plan_names: ask.provider.planNames,
+                instructions_for_new_plans:
+                  'List plans sold on this page that are not in known_plan_names, each with its standard monthly price in pence and one quote that contains both the plan name and that price. Return {"name", "price_pence", "price_annual_pence", "quote"}. Skip plans with no stated price.',
+              }
+            : {}),
         }
       : {}),
-    reply_shape: { claims: [], new_inclusions: [] },
+    ...(ask.feedback?.length
+      ? {
+          reviewer_feedback: ask.feedback,
+          instructions_for_feedback:
+            "A second reviewer read the same page and rejected these answers of yours for the reasons given. Look again. Return a corrected entry for each one the page does support, with a better quote or the right price, and leave out any it does not.",
+        }
+      : {}),
+    reply_shape: { claims: [], new_inclusions: [], new_plans: [] },
   };
   return [
     { role: "system", content: system },
@@ -153,21 +194,65 @@ export function namesPerk(quote: string, perkName: string): boolean {
   return name.split(" ").some((w) => w.length >= 4 && !NAME_STOP.has(w) && q.includes(` ${w} `));
 }
 
-/** Words that make an inclusion a choice, a trial or conditional. Those stay with a person. */
+/** Words that make an inclusion a choice, a trial or conditional. */
 const NOT_PLAIN = /\b(choose|choice|pick|select|trial|free for|months? free|new customers?|selected|up to|offer|eligible|if you|when you|or)\b/;
 const INCLUDED = /\b(includ\w*|comes with|at no extra cost|on us|no extra charge)\b/;
+const CHOICE = /\b(choose|choice|pick|select)\b/;
+const FREE = /\b(free|on us|no extra cost|at no cost|includ\w*|complimentary)\b/;
+const NEW_ONLY = /\bnew (customers?|subscribers?|members?|users?)\b/;
+const DURATION = /\b(\d{1,2}|one|two|three|four|six|twelve)[ -]?(day|week|month|year)s?\b/;
+const NUMBER: Record<string, string> = { one: "1", two: "2", three: "3", four: "4", six: "6", twelve: "12" };
+
+/** "6 months" from "free for six months", or null when the quote gives no length. */
+export function durationIn(quote: string): string | null {
+  const m = DURATION.exec(loose(quote));
+  if (!m) return null;
+  const n = NUMBER[m[1]!] ?? m[1]!;
+  return `${n} ${m[2]}${n === "1" ? "" : "s"}`;
+}
+
+/** A lowercase id from a name: "Acme Max+" -> "acme-max-plus". */
+export function slug(name: string): string {
+  return loose(name.replace(/\+/g, " plus "))
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Is `name` the same thing as one we already list, under a slightly different name? */
+function resembles(name: string, known: string[], brandShared = false): boolean {
+  const n = loose(name);
+  return known.some((k) => {
+    const l = loose(k);
+    if (l === n || ` ${l} `.includes(` ${n} `) || ` ${n} `.includes(` ${l} `)) return true;
+    // A provider's plans all share its name ("Acme Max", "Acme Ultra"), so for
+    // plans only one name sitting inside the other counts.
+    return !brandShared && (namesPerk(name, k) || namesPerk(k, name));
+  });
+}
+
+/** A changed price further than this from the old one is more likely a misreading than a rise. */
+const MAX_PRICE_RATIO = 3;
+const sane = (old: number | null, next: number) => old == null || old === 0 || (next / old <= MAX_PRICE_RATIO && old / next <= MAX_PRICE_RATIO);
 
 export type Accepted =
-  | { kind: "requote"; claim: Claim; quote: string; pence?: number | null }
-  | { kind: "add"; edge: Edge }
+  | { kind: "requote"; id: string; claim: Claim; quote: string; pence?: number | null; penceAnnual?: number | null }
+  | { kind: "add"; id: string; edge: Edge; perk?: Perk }
+  | { kind: "addPlan"; id: string; plan: PlanInput }
   | { kind: "suggest"; detail: string }
   | { kind: "gone"; claim: Claim; detail: string };
 
-/** Keep only what the page itself proves. */
+type PlanInput = { id: string; providerId: string; name: string; priceMonthly: number; priceAnnual: number | null; sourceUrl: string; quote: string; checkedAt: string };
+type Perk = { id: string; name: string; directPriceMonthly: null; sourceUrl: null; checkedAt: null };
+
+/**
+ * Keep only what the page itself proves. Everything that comes out of here
+ * as a change still has to be agreed by the second model (verify.ts).
+ */
 export function accept(answer: Answer, ask: Ask, perkName: (id: string) => string | undefined, today: string): Accepted[] {
   const text = loose(ask.text);
   const out: Accepted[] = [];
   const byKey = new Map(ask.missing.map((c) => [c.key, c]));
+  const verbatim = (quote: string) => quote.length >= 20 && !/…|\.\.\./.test(quote) && hasQuote(text, quote);
 
   for (const a of answer.claims) {
     const claim = byKey.get(a.id);
@@ -178,41 +263,119 @@ export function accept(answer: Answer, ask: Ask, perkName: (id: string) => strin
       continue;
     }
     const quote = a.quote.trim();
-    if (quote.length < 20 || /…|\.\.\./.test(quote) || !hasQuote(text, quote)) continue;
+    if (!verbatim(quote)) continue;
     if (claim.kind === "edge") {
       // A condition claim's key ends "#condition"; it still names the same perk.
       const perk = perkName(claim.key.split("->")[1]!.replace(/#.*$/, ""));
       if (!perk || !namesPerk(quote, perk)) continue;
-      out.push({ kind: "requote", claim, quote });
+      out.push({ kind: "requote", id: claim.key, claim, quote });
       continue;
     }
-    // Plan and perk claims carry a price; the quote must state the one we will show.
-    const pence = a.verdict === "changed" && a.price_pence != null ? a.price_pence : claim.pence;
-    // A plan billed yearly too keeps its yearly price, so the new quote must state both.
-    if (!statesPrices(quote, pence, claim.penceAnnual)) continue;
-    out.push(pence === claim.pence ? { kind: "requote", claim, quote } : { kind: "requote", claim, quote, pence });
+    // Plan and perk claims carry a price; the quote must state every figure we will show.
+    const changed = a.verdict === "changed";
+    const pence = changed && a.price_pence != null ? a.price_pence : claim.pence;
+    const penceAnnual = changed && a.price_annual_pence != null ? a.price_annual_pence : claim.penceAnnual;
+    if (!statesPrices(quote, pence, penceAnnual)) continue;
+    if (pence != null && !sane(claim.pence, pence)) {
+      out.push({ kind: "suggest", detail: `${claim.label}: the page may now say ${pence}p, too far from the old price to take unchecked: "${quote.slice(0, 140)}"` });
+      continue;
+    }
+    out.push({
+      kind: "requote",
+      id: claim.key,
+      claim,
+      quote,
+      ...(pence !== claim.pence ? { pence } : {}),
+      ...(penceAnnual !== claim.penceAnnual && penceAnnual != null ? { penceAnnual } : {}),
+    });
   }
 
-  if (ask.discover) {
-    const plans = new Map(ask.plans.map((p) => [p.id, p]));
-    const seen = new Set<string>();
-    for (const n of answer.new_inclusions) {
-      const plan = plans.get(n.plan_id);
-      const perk = perkName(n.perk_id);
-      const quote = n.quote.trim();
-      const id = `${n.plan_id}->${n.perk_id}`;
-      if (!plan || !perk || plan.includes.includes(n.perk_id) || seen.has(id)) continue;
-      seen.add(id);
-      const onPage = quote.length >= 20 && !/…|\.\.\./.test(quote) && hasQuote(text, quote);
-      const lq = loose(quote);
-      if (onPage && namesPerk(quote, perk) && INCLUDED.test(lq) && !NOT_PLAIN.test(lq)) {
-        out.push({
-          kind: "add",
-          edge: { from: n.plan_id, to: n.perk_id, kind: "included", sourceUrl: ask.url, quote, checkedAt: today, expiresAt: null },
-        });
-      } else if (onPage) {
-        out.push({ kind: "suggest", detail: `${plan.name} may include ${perk}: "${quote.slice(0, 160)}"` });
+  if (!ask.discover) return out;
+  const plans = new Map(ask.plans.map((p) => [p.id, p]));
+  const taken = new Set(ask.taken ?? []);
+  const knownPerks = ask.perks.map((p) => p.name);
+  const seen = new Set<string>();
+  const choices = new Map<string, Extract<Accepted, { kind: "add" }>[]>();
+
+  for (const n of answer.new_inclusions) {
+    const plan = plans.get(n.plan_id);
+    const quote = n.quote.trim();
+    if (!plan || !verbatim(quote)) continue;
+    const lq = loose(quote);
+
+    // The perk: one we know, or a new one named in the quote itself.
+    let perkId = n.perk_id && perkName(n.perk_id) ? n.perk_id : null;
+    let name = perkId ? perkName(perkId)! : (n.perk_name ?? "").trim();
+    let perk: Perk | undefined;
+    if (!perkId) {
+      const id = slug(name);
+      const words = loose(name).split(" ").length;
+      const plausible = name.length >= 3 && name.length <= 40 && words <= 5 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && ` ${lq} `.includes(` ${loose(name)} `);
+      if (!plausible) continue;
+      // Close to something we list ("Flixo Premium" beside "Flixo"): a person decides which it is.
+      if (taken.has(id) || resembles(name, [...knownPerks, ...ask.plans.map((p) => p.name)])) {
+        out.push({ kind: "suggest", detail: `${plan.name} may include ${name}: "${quote.slice(0, 160)}"` });
+        continue;
       }
+      perkId = id;
+      perk = { id, name, directPriceMonthly: null, sourceUrl: null, checkedAt: null };
+    }
+    const id = `edge:${n.plan_id}->${perkId}`;
+    if (plan.includes.includes(perkId) || seen.has(id)) continue;
+    seen.add(id);
+    if (!namesPerk(quote, name)) continue;
+
+    const base = { from: n.plan_id, to: perkId, sourceUrl: ask.url, quote, checkedAt: today, expiresAt: null };
+    const add = (edge: Edge) => ({ kind: "add" as const, id, edge, ...(perk ? { perk } : {}) });
+    const suggest = () => out.push({ kind: "suggest", detail: `${plan.name} may include ${name}: "${quote.slice(0, 160)}"` });
+
+    if (n.kind === "included") {
+      if (INCLUDED.test(lq) && !NOT_PLAIN.test(lq)) out.push(add({ ...base, kind: "included" }));
+      else suggest();
+    } else if (n.kind === "trial") {
+      const duration = durationIn(quote);
+      if (duration && FREE.test(lq)) out.push(add({ ...base, kind: "trial", duration, note: "It becomes a paid subscription afterwards." }));
+      else suggest();
+    } else if (n.kind === "new_customers") {
+      if (NEW_ONLY.test(lq) && FREE.test(lq)) out.push(add({ ...base, kind: "conditional", condition: "newCustomer" }));
+      else suggest();
+    } else {
+      // A choice joins the plan's one existing group, or starts a group with at least one other option.
+      const groups = plan.groups ?? [];
+      if (!CHOICE.test(lq) || groups.length > 1) suggest();
+      else if (groups.length === 1) out.push(add({ ...base, kind: "pickOne", group: groups[0]!.group, ...(groups[0]!.picks > 1 ? { picks: groups[0]!.picks } : {}) }));
+      else {
+        const list = choices.get(n.plan_id) ?? [];
+        list.push(add({ ...base, kind: "pickOne", group: `${n.plan_id}-extras`.slice(0, 60) }));
+        choices.set(n.plan_id, list);
+      }
+    }
+  }
+  for (const [planId, list] of choices) {
+    if (list.length >= 2) out.push(...list);
+    else out.push({ kind: "suggest", detail: `${plans.get(planId)!.name} may let you pick ${perkName(list[0]!.edge.to) ?? list[0]!.perk?.name}: "${list[0]!.edge.quote.slice(0, 160)}"` });
+  }
+
+  // New plans from a provider we already list, on a page that is already a source.
+  if (ask.provider) {
+    for (const n of answer.new_plans) {
+      const name = n.name.trim();
+      const quote = n.quote.trim();
+      const id = slug(name).startsWith(ask.provider.id) ? slug(name) : slug(`${ask.provider.id} ${name}`);
+      if (name.length < 3 || name.length > 60 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || taken.has(id) || seen.has(id)) continue;
+      if (!verbatim(quote) || !` ${loose(quote)} `.includes(` ${loose(name)} `)) continue;
+      const annual = n.price_annual_pence ?? null;
+      if (n.price_pence < 100 || n.price_pence > 30_000 || !statesPrices(quote, n.price_pence, annual)) continue;
+      seen.add(id);
+      if (resembles(name, ask.provider.planNames, true)) {
+        out.push({ kind: "suggest", detail: `Possible new plan ${name} at ${n.price_pence}p: "${quote.slice(0, 160)}"` });
+        continue;
+      }
+      out.push({
+        kind: "addPlan",
+        id: `plan:${id}`,
+        plan: { id, providerId: ask.provider.id, name, priceMonthly: n.price_pence, priceAnnual: annual, sourceUrl: ask.url, quote, checkedAt: today },
+      });
     }
   }
   return out;

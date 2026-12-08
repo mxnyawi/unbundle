@@ -8,7 +8,9 @@ import { renderCard } from "./og/render";
 import { summarise } from "./og/summary";
 import { DEFAULT_DAILY_CALLS, DEFAULT_MODEL } from "./refresh/ai";
 import { claimsByUrl, claimsOf } from "./refresh/claims";
+import { attention, notes, type Attention } from "./refresh/health";
 import { runRefresh, type RefreshEnv } from "./refresh/run";
+import { DEFAULT_VERIFY_MODEL } from "./refresh/verify";
 import { basisOf, emptyState, LIVE_KEY, loadState, type LiveMeta } from "./refresh/state";
 import { isEvent, type Metrics } from "./metrics";
 import { SECURITY_HEADERS } from "./headers";
@@ -26,6 +28,8 @@ export interface Env {
   /** Workers AI: reads PDFs and suggests new wording when a quote disappears. */
   AI?: Ai;
   AI_MODEL?: string;
+  /** The second model. It must agree before the first model's change goes live. */
+  AI_VERIFY_MODEL?: string;
   AI_DAILY_CALLS?: string;
   /** Source pages read per cron run. */
   SOURCE_BATCH?: string;
@@ -80,9 +84,27 @@ export async function liveCatalogue(env: Env): Promise<Catalogue> {
   return (await serving(env)).catalogue;
 }
 
+/**
+ * Is the site looking after itself? `attention` lists what a person has to
+ * do; when it is empty there is nothing. A daily check in GitHub reads this.
+ */
 app.get("/api/health", async (c) => {
   const s = await serving(c.env);
-  return c.json({ ok: true, catalogue: s.catalogue.updatedAt, serving: s.from, ...(s.why ? { why: s.why } : {}) });
+  const base = { catalogue: s.catalogue.updatedAt, serving: s.from, ...(s.why ? { why: s.why } : {}) };
+  // A preview build has no store and no job: nothing to watch.
+  if (!c.env.FRESHNESS) return c.json({ ok: true, ...base, attention: [] });
+  const now = new Date();
+  const state = await loadState(c.env.FRESHNESS).catch(() => null);
+  const needs: Attention[] = state ? attention(state, s.catalogue, s, now) : [{ code: "store", detail: "The refresh job's record could not be read." }];
+  c.header("cache-control", "no-store");
+  return c.json({
+    ok: needs.length === 0,
+    ...base,
+    lastRunAt: state?.lastRunAt ?? null,
+    publishedDay: state?.publishedDay || null,
+    attention: needs,
+    ...(state ? { notes: notes(state, now) } : {}),
+  });
 });
 
 app.get("/api/catalogue", async (c) => {
@@ -164,6 +186,8 @@ app.get("/api/status", async (c) => {
     serving: served.from,
     servingWhy: served.why,
     model: c.env.AI_MODEL ?? DEFAULT_MODEL,
+    reviewer: c.env.AI_VERIFY_MODEL ?? DEFAULT_VERIFY_MODEL,
+    attention: c.env.FRESHNESS ? attention(state, catalogue, served, new Date()) : [],
     ai: { day: state.ai.day, calls: state.ai.calls, limit: Number(c.env.AI_DAILY_CALLS ?? DEFAULT_DAILY_CALLS) },
     sources,
     log: state.log.slice(0, 80),

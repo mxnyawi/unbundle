@@ -149,17 +149,32 @@ of the ~50 pages is read several times a day.
    marked for a person. It never retries around a block.
 2. A claim whose quote is still on the page is confirmed, and its "checked"
    date moves to today. PDFs are converted with Workers AI `toMarkdown`.
-3. If a quote has gone, Workers AI (`AI_MODEL`, default
-   `@cf/google/gemma-4-26b-a4b-it`) reads the page and suggests new wording.
-   Its answer is kept only if the quote appears on the page word for word,
-   an edge's quote names the perk, and a new price appears in its quote.
-4. About once a week per page, it also asks for perks the page includes that
-   we do not list. Only plain inclusions that pass the same checks are added.
-   Choices, trials and offers are logged as suggestions for a person.
-5. A claim is taken down once a page we could read has lacked it twice, 14 or
+3. If a quote has gone, a first model (`AI_MODEL`, default
+   `@cf/google/gemma-4-26b-a4b-it`) reads the page and proposes new wording,
+   and a new price if the price changed. A proposal survives only if its
+   quote is on the page word for word, an edge's quote names the perk, and
+   every price it sets appears in its quote.
+4. A second model from another family (`AI_VERIFY_MODEL`, default
+   `@cf/meta/llama-3.3-70b-instruct-fp8-fast`) then reads the same page. It
+   is asked whether the page says what the change claims, and to read each
+   price itself. It is never told the first model's number. A change goes
+   live only if it agrees, and a price only if both read the same figure.
+5. What the reviewer rejects goes back to the first model once, with the
+   reason. If they still disagree, nothing changes and the log says
+   "Models disagreed". No answer from the reviewer also means no change.
+6. About once a week per page, the first model also looks for what we do not
+   list: perks a plan includes, choices, trials, new-customer offers, perks
+   we have never heard of, and new plans from the same provider. Each kind
+   has its own word-for-word test (a trial needs its length in the quote, a
+   new plan needs its price) and then needs the reviewer's agreement. A name
+   close to one we already list, a lone choice, or a price more than three
+   times the old one is logged as a suggestion instead.
+7. A claim is taken down once a page we could read has lacked it twice, 14 or
    more days apart. It comes back if the wording returns. A page that refuses
    three times is left for a person and asked again once a day at most.
-6. The result is validated against the schema before it goes live. It is
+8. A page that redirects to a new address on its own site, three reads in a
+   row, with every claim still proved there, is read at the new address.
+9. The result is validated against the schema before it goes live. It is
    stored in KV and put into the page HTML, so visitors get today's data
    with no extra request. If the stored copy cannot be used, the site serves
    the copy in git, and `/api/health` and `/status` say so and why.
@@ -171,15 +186,44 @@ build`, which Cloudflare runs on every deploy, runs the unit tests first, so
 a failing test stops the deploy.
 
 Corrections only apply while the claim in git is unchanged. Once a person
-edits it, their edit wins. Model use is capped at `AI_DAILY_CALLS` (default
-40) calls a day, a few thousand tokens each, well inside the free 10,000
-neurons a day. Each run uses about 3ms of CPU (one run a day, about 8ms).
+edits it, their edit wins. Model use is capped at `AI_DAILY_CALLS` (80 in
+`wrangler.jsonc`) calls a day for both models together. A changed page costs
+two calls and at most four. Each run uses about 3ms of CPU (one run a day, about 8ms).
+
+### Running without anyone watching
+
+Set the repository variable `SITE_URL` to `https://unbundle.uk`, and allow
+GitHub Actions to create pull requests (Settings > Actions > General). Two
+workflows then do the rest:
+
+- **Sync live data**, weekly. Copies what the job learned into
+  `data/catalogue.json`, validates and tests it, opens a pull request and
+  merges it. Cloudflare deploys the merge. It is left open, and you get an
+  email, only if more than 12 claims were taken down in one go. Set the
+  variable `SYNC_AUTO_MERGE` to `off` to review every sync yourself. If
+  `main` requires reviews or status checks, add a `SYNC_TOKEN` secret (a
+  fine-grained token with contents and pull requests write).
+- **Watch the live site**, daily. Reads `/api/health`. If its `attention`
+  list is not empty it opens an issue saying what is wrong and what to do,
+  and fails so GitHub emails you. One problem is one email; the issue
+  closes itself when the list is empty.
+
+The `attention` list is the whole of the owner's job. It holds only:
+
+| Code | Meaning |
+| --- | --- |
+| `stalled` | The job has not run for three hours. |
+| `unpublished` | The live data has not rebuilt for two days. |
+| `store` | The KV store cannot be read. |
+| `models` | Six model calls in a row gave no usable answer. |
+| `blocked` | A page that refuses automated reads was last checked by hand 60 or more days ago. |
+
+What still needs a person, by design: pages that refuse the job (it never
+works around a refusal), and providers or source pages that are not in the
+catalogue yet. The job only reads pages the catalogue already cites.
 
 Optional:
 
-- Set the repository variable `SITE_URL` to `https://unbundle.uk`. Once a week,
-  the `Sync live data` workflow then copies what the job learned back into
-  `data/catalogue.json` as a pull request.
 - Give the Worker a `GITHUB_TOKEN` secret (a fine-grained token with
   issues: write on this repo; `npx wrangler secret put GITHUB_TOKEN`) so the
   job opens an issue when it cannot repair a quote on its own. This is a

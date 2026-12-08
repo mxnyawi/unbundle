@@ -22,7 +22,7 @@ export const FETCH_HEADERS = {
 export const MAX_BYTES = 1_500_000;
 
 export type Fetched =
-  | { ok: true; text: string }
+  | { ok: true; text: string; /** Where the page was finally read, when a redirect moved it. */ finalUrl?: string }
   | { ok: false; status: number | null; reason: string };
 
 /** The slice of the Workers AI binding we use here; a plain interface so tests can fake it. */
@@ -65,13 +65,13 @@ export async function fetchSourceText(url: string, ai: ToMarkdown | undefined, f
     if (!doc || doc.format === "error" || typeof doc.data !== "string") {
       return { ok: false, status: res.status, reason: `PDF conversion failed: ${doc?.error ?? "no result"}` };
     }
-    return { ok: true, text: markdownToText(doc.data) };
+    return { ok: true, text: markdownToText(doc.data), ...(res.url && res.url !== url ? { finalUrl: res.url } : {}) };
   }
 
   const html = await res.text();
   const text = htmlToText(html.length > MAX_BYTES ? html.slice(0, MAX_BYTES) : html);
   if (refusal(text)) return { ok: false, status: res.status, reason: "refused with an error page" };
-  return { ok: true, text };
+  return { ok: true, text, ...(res.url && res.url !== url ? { finalUrl: res.url } : {}) };
 }
 
 /**

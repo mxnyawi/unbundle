@@ -33,6 +33,31 @@ const later = (a: string, b: string | null | undefined) => (b && b > a ? b : a);
  */
 export function applyOverlay(bundled: CatalogueT, state: RefreshState): CatalogueT {
   const c = structuredClone(bundled);
+  // Plans and perks the job found come first, so corrections and edges can refer to them.
+  const ids = new Set([...c.plans.map((p) => p.id), ...c.perks.map((p) => p.id)]);
+  const providers = new Set(c.providers.map((p) => p.id));
+  for (const plan of state.addedPlans ?? []) {
+    if (ids.has(plan.id) || !providers.has(plan.providerId)) continue;
+    ids.add(plan.id);
+    c.plans.push(structuredClone(plan));
+  }
+  // A found perk lives only as long as an edge the job added points to it.
+  const wanted = new Set(state.added.map((e) => e.to));
+  for (const perk of state.addedPerks ?? []) {
+    if (ids.has(perk.id) || !wanted.has(perk.id)) continue;
+    ids.add(perk.id);
+    c.perks.push(structuredClone(perk));
+  }
+  // A page that moved within its own site is read at its new address.
+  const moved = state.moved ?? {};
+  const at = (url: string) => {
+    let to = url;
+    for (let hop = 0; hop < 4 && moved[to] && moved[to] !== to; hop++) to = moved[to]!;
+    return to;
+  };
+  for (const p of c.plans) p.sourceUrl = at(p.sourceUrl);
+  for (const p of c.perks) if (p.sourceUrl) p.sourceUrl = at(p.sourceUrl);
+  for (const e of c.edges) e.sourceUrl = at(e.sourceUrl);
   const entry = (key: string, base: string | null | undefined) => {
     const e = state.overlay[key];
     return e && e.base === (base ?? null) ? e : null;
@@ -42,6 +67,7 @@ export function applyOverlay(bundled: CatalogueT, state: RefreshState): Catalogu
     if (!e) continue;
     p.quote = e.quote;
     if (e.pence !== undefined) p.priceMonthly = e.pence;
+    if (e.penceAnnual !== undefined) p.priceAnnual = e.penceAnnual;
   }
   for (const p of c.perks) {
     const e = entry(claimKey("perk", p.id), p.quote);
@@ -69,7 +95,7 @@ export function applyOverlay(bundled: CatalogueT, state: RefreshState): Catalogu
     // read on a third party's page is not proof, and would fail validation.
     if (existing.has(id) || !plans.has(add.from) || !nodes.has(add.to) || !onOwnSite(add)) continue;
     existing.add(id);
-    c.edges.push(structuredClone(add));
+    c.edges.push({ ...structuredClone(add), sourceUrl: at(add.sourceUrl) });
   }
   return c;
 }

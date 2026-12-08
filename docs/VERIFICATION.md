@@ -183,3 +183,37 @@ Still open:
 - A source that fails three times is marked for a manual check. The job never
   retries around a block.
 - Run the same check locally with `npm run check-sources`.
+
+## Two models, no reviewer (same day)
+
+The job now runs without a person approving its changes.
+
+- **Second opinion.** A second model from another family reads the same page
+  and must agree with every change the first proposes. For a price it reads
+  the figure itself and is never told the first model's. A change goes live
+  only when the quote is on the page word for word, the quote states the
+  price, and both models read the same number.
+- **Feedback loop.** A rejected change goes back to the first model once,
+  with the reviewer's reason. Still rejected, it is logged as "Models
+  disagreed" and nothing changes. No reviewer answer also means no change.
+- **Discovery.** With the same two checks the job may add choices, trials
+  (the length must be in the quote), new-customer offers, perks it has not
+  seen (the name must be in the quote) and new plans of a provider we list
+  (the price must be in the quote). Near-duplicates of names we list, lone
+  choices, and prices over three times the old one stay suggestions.
+- **Moved pages.** A redirect within the same site, seen three reads running
+  with every claim still proved, updates the source address.
+- **Git follows.** The weekly sync validates, tests and merges itself. It
+  waits for a person only if more than 12 claims were taken down at once.
+- **Alarm.** `/api/health` lists what needs a person. A daily workflow reads
+  it, opens an issue and emails the owner. See "Running without anyone
+  watching" in the README.
+
+Not tested against the real models here: this environment has no Workers AI
+account. The loop is covered by unit tests with stand-in models. The first
+days of `/status` after deploy are the real test; watch for "Models
+disagreed" entries, which show the reviewer doing its job.
+
+Still for a person: Revolut, Just Eat, Lloyds and Halifax (they refuse the
+job, so their claims are due a check by hand every 60 days), and any provider
+or source page the catalogue does not cite yet.

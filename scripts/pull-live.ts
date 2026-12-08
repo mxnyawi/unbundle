@@ -1,15 +1,19 @@
 /**
  * Bring what the live site has learned back into git, so the repository stays
- * the record. Copies confirmed dates, new wording, changed prices, added perks
- * and taken-down claims from the live catalogue into data/catalogue.json,
- * keeping the file's own layout. A person reviews the result as a pull request.
+ * the record. Copies confirmed dates, new wording, changed prices, moved
+ * pages, new plans, perks and links, and taken-down claims from the live
+ * catalogue into data/catalogue.json, keeping the file's own layout.
+ *
+ * In GitHub Actions it also says whether anything changed, and whether so
+ * much was taken down that a person should look before it is merged.
  *
  *   SITE_URL=https://unbundle.example npx tsx scripts/pull-live.ts
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { Catalogue } from "../data/schema";
 import { bundled } from "../src/lib/catalogue-core";
 import { basisOf } from "../worker/refresh/basis";
+import { describe, mergeLive, shouldHold, type RawCatalogue } from "./lib/merge-live";
 
 const site = process.env.SITE_URL;
 if (!site) {
@@ -17,7 +21,7 @@ if (!site) {
   process.exit(0);
 }
 
-const res = await fetch(new URL("/api/catalogue", site), { headers: { "user-agent": "unbundle-sync" } });
+const res = await fetch(new URL("/api/catalogue", site), { headers: { "user-agent": "unbundle-sync" }, signal: AbortSignal.timeout(30_000) });
 if (!res.ok) throw new Error(`live catalogue: HTTP ${res.status}`);
 // The live copy is only safe to pull when it was built from the data in this
 // checkout. If main is ahead of the deployed site, pulling would undo edits a
@@ -29,47 +33,18 @@ if (basis !== basisOf(bundled)) {
 }
 const live = Catalogue.parse(await res.json());
 const file = new URL("../data/catalogue.json", import.meta.url);
-const raw = JSON.parse(readFileSync(file, "utf8"));
+const before = readFileSync(file, "utf8");
+const raw = JSON.parse(before) as RawCatalogue;
 
-const plans = new Map(live.plans.map((p) => [p.id, p]));
-for (const p of raw.plans) {
-  const l = plans.get(p.id);
-  if (!l) continue;
-  p.priceMonthly = l.priceMonthly;
-  // A retired price takes the yearly one down with it.
-  if (l.priceAnnual === null && p.priceAnnual != null) p.priceAnnual = null;
-  if (l.quote) p.quote = l.quote;
-  else delete p.quote;
-  p.checkedAt = l.checkedAt;
-}
-const perks = new Map(live.perks.map((p) => [p.id, p]));
-for (const p of raw.perks) {
-  const l = perks.get(p.id);
-  if (!l) continue;
-  p.directPriceMonthly = l.directPriceMonthly;
-  if (l.quote) p.quote = l.quote;
-  else delete p.quote;
-  p.checkedAt = l.checkedAt;
-}
-const key = (e: { from: string; to: string }) => `${e.from}->${e.to}`;
-const edges = new Map(live.edges.map((e) => [key(e), e]));
-const before = raw.edges.length;
-raw.edges = raw.edges.filter((e: { from: string; to: string }) => edges.has(key(e)));
-const retired = before - raw.edges.length;
-const known = new Set(raw.edges.map(key));
-for (const e of raw.edges) {
-  const l = edges.get(key(e))!;
-  e.quote = l.quote;
-  if (l.conditionQuote) e.conditionQuote = l.conditionQuote;
-  e.checkedAt = l.checkedAt;
-}
-let added = 0;
-for (const l of live.edges) {
-  if (known.has(key(l))) continue;
-  raw.edges.push({ from: l.from, to: l.to, kind: l.kind, sourceUrl: l.sourceUrl, quote: l.quote, checkedAt: l.checkedAt });
-  added++;
-}
-raw.updatedAt = live.updatedAt;
+const merged = mergeLive(raw, live);
 Catalogue.parse(raw);
-writeFileSync(file, `${JSON.stringify(raw, null, 2)}\n`);
-console.log(`Pulled ${site}: ${added} edges added, ${retired} taken down.`);
+const after = `${JSON.stringify(raw, null, 2)}\n`;
+writeFileSync(file, after);
+const hold = shouldHold(merged);
+console.log(`Pulled ${site}: ${merged.edgesAdded.length} links, ${merged.plansAdded.length} plans and ${merged.perksAdded.length} perks added, ${merged.edgesRetired.length} links taken down.`);
+if (hold) console.log("A lot was taken down at once: left for a person to look at.");
+
+if (process.env.GITHUB_OUTPUT) {
+  appendFileSync(process.env.GITHUB_OUTPUT, `changed=${after !== before}\nhold=${hold}\n`);
+  if (process.env.SYNC_SUMMARY) writeFileSync(process.env.SYNC_SUMMARY, describe(merged, site));
+}

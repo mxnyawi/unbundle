@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Catalogue, type CatalogueInput } from "../../data/schema";
-import { accept, excerpt, namesPerk, parseAnswer, type Answer, type Ask } from "../../worker/refresh/ai";
+import { accept, Answer, excerpt, namesPerk, parseAnswer, type Ask } from "../../worker/refresh/ai";
+import { DEFAULT_VERIFY_MODEL, settle } from "../../worker/refresh/verify";
 import { claimsOf, judge } from "../../worker/refresh/claims";
 import { applyOverlay, finalise } from "../../worker/refresh/live";
 import { MAX_FAILURES, runRefresh, type RefreshEnv } from "../../worker/refresh/run";
@@ -65,12 +66,32 @@ function memoryKV() {
   return kv;
 }
 
-function fakeAI(answer: (prompt: string) => unknown, markdown = "Lite plan | £5 per month") {
+type Checks = { id: string; statement: string; passage_pointed_to: string; read_prices: boolean }[];
+const checksIn = (prompt: string): Checks => JSON.parse(prompt.slice(prompt.indexOf('{"page"'), prompt.indexOf("\n\nPage text:"))).checks;
+const pence = (s: string | undefined) => (s ? Math.round(Number(s) * 100) : null);
+
+/** A reviewer that agrees, and reads prices off the passage it was pointed to. */
+const agrees = (prompt: string) => ({
+  checks: checksIn(prompt).map((c) => ({
+    id: c.id,
+    supported: true,
+    price_pence: c.read_prices ? pence(/£(\d+(?:\.\d\d)?)(?: a| per)? ?(?:month|pm)/.exec(c.passage_pointed_to)?.[1]) : null,
+    price_annual_pence: c.read_prices ? pence(/£(\d+(?:\.\d\d)?)(?: a| per) year/.exec(c.passage_pointed_to)?.[1]) : null,
+  })),
+});
+
+function fakeAI(answer: (prompt: string) => unknown, markdown = "Lite plan | £5 per month", review: (prompt: string) => unknown = agrees) {
   const ai = {
     runs: 0,
-    async run(_model: string, input: { messages: { content: string }[] }) {
+    reviews: 0,
+    async run(model: string, input: { messages: { content: string }[] }) {
+      const prompt = input.messages.map((m) => m.content).join("\n");
+      if (model === DEFAULT_VERIFY_MODEL) {
+        ai.reviews++;
+        return review(prompt);
+      }
       ai.runs++;
-      return answer(input.messages.map((m) => m.content).join("\n"));
+      return answer(prompt);
     },
     async toMarkdown() {
       return [{ format: "markdown", data: markdown }];
@@ -313,14 +334,21 @@ describe("refresh run", () => {
     expect((await state(kv)).overlay).toEqual({});
   });
 
-  it("keeps to the daily model budget", async () => {
+  it("keeps to the daily model budget, reviewer calls included", async () => {
     const kv = memoryKV();
-    const ai = fakeAI(() => ({}));
-    const broken = page("<p>Nothing here now.</p>");
+    // Every read finds new wording, so every page costs a proposal and a review.
+    const ai = fakeAI((prompt) => ({ claims: [{ id: "edge:acme-max->flixo", verdict: "still_true", quote: /Flixo Standard comes with Acme Max, take \d/.exec(prompt)![0] }] }));
+    const site = (i: number) => fakeFetch({ [A]: { body: page(`<p>Acme Max costs £10.00 a month.</p><p>Flixo Standard comes with Acme Max, take ${i}.</p>`) }, [B]: { body: pageB } });
     for (let i = 0; i < 4; i++) {
-      await runRefresh(env(kv, ai, { AI_DAILY_CALLS: "2", SOURCE_BATCH: "1" }), base(), day("2026-12-08"), fakeFetch({ [A]: { body: `${broken}${i}` }, [B]: { body: `${broken}${i}` }, [PDF]: { type: "application/pdf" } }));
+      // A person's edit in git each time means the quote is missing again.
+      const c = base();
+      c.edges[0]!.quote = `Every Acme Max plan includes Flixo Standard ${i}`;
+      await runRefresh(env(kv, ai, { AI_DAILY_CALLS: "5", SOURCE_BATCH: "1" }), Catalogue.parse(c), day("2026-12-08"), site(i));
+      await runRefresh(env(kv, ai, { AI_DAILY_CALLS: "5", SOURCE_BATCH: "1" }), Catalogue.parse(c), day("2026-12-08"), site(i));
     }
+    expect(ai.runs + ai.reviews).toBeLessThanOrEqual(5);
     expect(ai.runs).toBe(2);
+    expect(ai.reviews).toBe(2);
   });
 
   it("never publishes an invalid catalogue", async () => {
@@ -347,8 +375,7 @@ describe("model answers", () => {
     discover,
   });
   const name = (id: string) => c.perks.find((p) => p.id === id)?.name;
-  const run = (text: string, answer: Partial<Answer>) =>
-    accept({ claims: [], new_inclusions: [], ...answer }, ask(text), name, "2026-12-08");
+  const run = (text: string, answer: object) => accept(Answer.parse(answer), ask(text), name, "2026-12-08");
 
   it("parses JSON from any chat reply shape", () => {
     const body = { claims: [], new_inclusions: [{ plan_id: "a", perk_id: "b", quote: "q" }] };
@@ -360,7 +387,7 @@ describe("model answers", () => {
   it("adds a plain inclusion that names the perk", () => {
     const text = "Acme Max includes Tunely Music at no extra cost.";
     const out = run(text, { new_inclusions: [{ plan_id: "acme-max", perk_id: "tunely", quote: text }] });
-    expect(out).toEqual([{ kind: "add", edge: expect.objectContaining({ from: "acme-max", to: "tunely", kind: "included", sourceUrl: A }) }]);
+    expect(out).toEqual([{ kind: "add", id: "edge:acme-max->tunely", edge: expect.objectContaining({ from: "acme-max", to: "tunely", kind: "included", sourceUrl: A }) }]);
   });
 
   it("leaves choices, trials and offers for a person", () => {
@@ -389,11 +416,252 @@ describe("model answers", () => {
     expect(namesPerk("our plan with Flixo inside", "Flixo")).toBe(true);
   });
 
+  it("adds a trial with its length, and a new-customer offer with its condition", () => {
+    const trial = "Acme Max comes with Tunely Music free for six months.";
+    expect(run(trial, { new_inclusions: [{ plan_id: "acme-max", perk_id: "tunely", kind: "trial", quote: trial }] })).toEqual([
+      { kind: "add", id: "edge:acme-max->tunely", edge: expect.objectContaining({ kind: "trial", duration: "6 months" }) },
+    ]);
+    // Called a trial, but the page gives no length: a person decides.
+    const vague = "Acme Max comes with a free Tunely Music trial for everyone.";
+    expect(run(vague, { new_inclusions: [{ plan_id: "acme-max", perk_id: "tunely", kind: "trial", quote: vague }] }).map((o) => o.kind)).toEqual(["suggest"]);
+
+    const offer = "New customers get Tunely Music included with Acme Max.";
+    expect(run(offer, { new_inclusions: [{ plan_id: "acme-max", perk_id: "tunely", kind: "new_customers", quote: offer }] })).toEqual([
+      { kind: "add", id: "edge:acme-max->tunely", edge: expect.objectContaining({ kind: "conditional", condition: "newCustomer" }) },
+    ]);
+  });
+
+  it("adds a choice only into a group it can be sure of", () => {
+    const text = "With Acme Max, choose Tunely Music as your included extra. Or choose Flixo Standard as your included extra.";
+    const pick = { plan_id: "acme-max", perk_id: "tunely", kind: "pick_one", quote: "With Acme Max, choose Tunely Music as your included extra." };
+    // One option and no group to join: a person decides.
+    expect(run(text, { new_inclusions: [pick] }).map((o) => o.kind)).toEqual(["suggest"]);
+
+    // The plan already has one group: the option joins it, with the group's own number of picks.
+    const grouped: Ask = { ...ask(text), plans: [{ id: "acme-max", name: "Acme Max", includes: ["flixo"], groups: [{ group: "acme-extras", picks: 2 }] }] };
+    expect(accept(Answer.parse({ new_inclusions: [pick] }), grouped, name, "2026-12-08")).toEqual([
+      { kind: "add", id: "edge:acme-max->tunely", edge: expect.objectContaining({ kind: "pickOne", group: "acme-extras", picks: 2 }) },
+    ]);
+
+    // Two options on a plan with no group start one together.
+    const empty: Ask = { ...ask(text), plans: [{ id: "acme-max", name: "Acme Max", includes: [] }] };
+    const both = accept(Answer.parse({ new_inclusions: [pick, { plan_id: "acme-max", perk_id: "flixo", kind: "pick_one", quote: "Or choose Flixo Standard as your included extra." }] }), empty, name, "2026-12-08");
+    expect(both.map((o) => (o.kind === "add" ? o.edge.group : o.kind))).toEqual(["acme-max-extras", "acme-max-extras"]);
+  });
+
+  it("adds a perk it has not seen only when the quote names it", () => {
+    const text = "Every Acme Max plan includes Bookly Audio at no extra cost.";
+    const out = run(text, { new_inclusions: [{ plan_id: "acme-max", perk_name: "Bookly Audio", quote: text }] });
+    expect(out).toEqual([
+      { kind: "add", id: "edge:acme-max->bookly-audio", edge: expect.objectContaining({ to: "bookly-audio", kind: "included" }), perk: { id: "bookly-audio", name: "Bookly Audio", directPriceMonthly: null, sourceUrl: null, checkedAt: null } },
+    ]);
+    // A name the quote does not contain is the model's invention.
+    expect(run(text, { new_inclusions: [{ plan_id: "acme-max", perk_name: "Readly Books", quote: text }] })).toEqual([]);
+    // A name close to a perk we list could be the same thing: a person decides.
+    const near = "Every Acme Max plan includes Flixo Premium at no extra cost.";
+    expect(run(near, { new_inclusions: [{ plan_id: "acme-max", perk_name: "Flixo Premium", quote: near }] }).map((o) => o.kind)).toEqual(["suggest"]);
+  });
+
+  it("adds a plan only from a provider we list, with its price in the quote", () => {
+    const text = "Acme Ultra costs £15.00 a month or £150 a year. Acme Max Plus costs £12.00 a month.";
+    const known: Ask = { ...ask(text), provider: { id: "acme", planNames: ["Acme Max", "Acme Lite"] }, taken: ["acme-max", "acme-lite", "flixo", "tunely"] };
+    const got = (answer: object, a: Ask = known) => accept(Answer.parse(answer), a, name, "2026-12-08");
+    const ultra = { name: "Acme Ultra", price_pence: 1500, price_annual_pence: 15000, quote: "Acme Ultra costs £15.00 a month or £150 a year." };
+    expect(got({ new_plans: [ultra] })).toEqual([
+      { kind: "addPlan", id: "plan:acme-ultra", plan: { id: "acme-ultra", providerId: "acme", name: "Acme Ultra", priceMonthly: 1500, priceAnnual: 15000, sourceUrl: A, quote: ultra.quote, checkedAt: "2026-12-08" } },
+    ]);
+    // A price the quote does not state, a made-up name, and a page shared by several providers.
+    expect(got({ new_plans: [{ ...ultra, price_pence: 1400 }] })).toEqual([]);
+    expect(got({ new_plans: [{ ...ultra, name: "Acme Mega" }] })).toEqual([]);
+    expect(got({ new_plans: [ultra] }, { ...known, provider: null })).toEqual([]);
+    // "Acme Max Plus" beside "Acme Max" may be a rename: a person decides.
+    expect(got({ new_plans: [{ name: "Acme Max Plus", price_pence: 1200, quote: "Acme Max Plus costs £12.00 a month." }] }).map((o) => o.kind)).toEqual(["suggest"]);
+  });
+
+  it("takes a new yearly price, and refuses a price too far from the old one", () => {
+    const yearly: Ask = { ...ask(""), text: "Acme Max costs £10.00 a month or £110 a year.", missing: [{ ...claims.find((x) => x.key === "plan:acme-max")!, penceAnnual: 10000 }] };
+    const out = accept(Answer.parse({ claims: [{ id: "plan:acme-max", verdict: "changed", quote: "Acme Max costs £10.00 a month or £110 a year.", price_pence: 1000, price_annual_pence: 11000 }] }), yearly, name, "2026-12-08");
+    expect(out).toEqual([expect.objectContaining({ kind: "requote", penceAnnual: 11000 })]);
+    expect(out[0]).not.toHaveProperty("pence");
+
+    const wild: Ask = { ...ask(""), text: "Acme Max costs £95.00 a month.", missing: [claims.find((x) => x.key === "plan:acme-max")!] };
+    expect(accept(Answer.parse({ claims: [{ id: "plan:acme-max", verdict: "changed", quote: "Acme Max costs £95.00 a month.", price_pence: 9500 }] }), wild, name, "2026-12-08").map((o) => o.kind)).toEqual(["suggest"]);
+  });
+
   it("sends the model the passages that matter from a long page", () => {
     const filler = "Lorem ipsum dolor sit amet. ".repeat(800);
     const text = `${filler}Acme Max includes Flixo Standard. ${filler}`;
     const cut = excerpt(text, ["Flixo Standard"], 2000);
     expect(cut.length).toBeLessThanOrEqual(2100);
     expect(cut).toContain("Acme Max includes Flixo Standard");
+  });
+});
+
+describe("second opinion", () => {
+  const raised = page("<p>Acme Max was £12.00 a month for early birds. Now Acme Max costs £15.00 a month.</p><p>Every Acme Max plan includes Flixo Standard.</p>");
+  const site = () => fakeFetch({ [A]: { body: raised }, [B]: { body: pageB } });
+  const price = (kv: ReturnType<typeof memoryKV>) => live(kv).plans.find((p) => p.id === "acme-max")!.priceMonthly;
+  const propose = (quote: string, pence: number) => ({ claims: [{ id: "plan:acme-max", verdict: "changed", quote, price_pence: pence }] });
+  /** A reviewer that reads the standing price, whatever passage it is pointed to. */
+  const reads = (pence: number) => (prompt: string) => ({ checks: checksIn(prompt).map((c) => ({ id: c.id, supported: true, price_pence: pence })) });
+
+  it("splits what the reviewer agrees with from what it does not", () => {
+    const [claim] = claimsOf(base()).filter((c) => c.key === "plan:acme-max");
+    const change = { kind: "requote" as const, id: "plan:acme-max", claim: claim!, quote: "Acme Max costs £12.00 a month.", pence: 1200 };
+    const verdict = (v: object) => settle([change], { checks: [{ id: "plan:acme-max", supported: true, reason: "", ...v }] });
+    expect(verdict({ price_pence: 1200 }).agreed).toEqual([change]);
+    expect(verdict({ price_pence: 1500 }).disputed[0]!.reason).toBe("The reviewer read 1500p a month, not 1200p.");
+    expect(verdict({ price_pence: null }).disputed).toHaveLength(1);
+    expect(verdict({ supported: false, reason: "That is an introductory price." }).disputed[0]!.reason).toBe("That is an introductory price.");
+    // Saying nothing about a change is not agreement.
+    expect(settle([change], { checks: [] }).disputed).toHaveLength(1);
+  });
+
+  it("never tells the reviewer the first model's price", async () => {
+    const kv = memoryKV();
+    let seen = "";
+    const ai = fakeAI(() => propose("Acme Max was £12.00 a month for early birds.", 1200), undefined, (prompt) => ((seen = prompt.slice(0, prompt.indexOf("\n\nPage text:"))), reads(1500)(prompt)));
+    await runRefresh(env(kv, ai), base(), day("2026-12-08"), site());
+    expect(seen).toContain("Read the standard monthly price of Acme Max");
+    expect(seen).not.toMatch(/1200|1000p/);
+  });
+
+  it("changes nothing when the two models read different prices", async () => {
+    const kv = memoryKV();
+    const ai = fakeAI(() => propose("Acme Max was £12.00 a month for early birds.", 1200), undefined, reads(1500));
+    await runRefresh(env(kv, ai), base(), day("2026-12-08"), site());
+    const s = await state(kv);
+    expect(price(kv)).toBe(1000);
+    expect(s.overlay).toEqual({});
+    expect(s.sources[A]!.state).toBe("review");
+    expect(s.log.filter((l) => l.change === "disputed")).toEqual([expect.objectContaining({ key: "plan:acme-max", detail: expect.stringContaining("The reviewer read 1500p a month, not 1200p.") })]);
+    // One proposal, one review, one more of each after the feedback: then it stops.
+    expect([ai.runs, ai.reviews]).toEqual([2, 2]);
+    // The same page is not argued over again.
+    await runRefresh(env(kv, ai), base(), day("2026-12-08"), site());
+    expect([ai.runs, ai.reviews]).toEqual([2, 2]);
+  });
+
+  it("gives the first model the reviewer's reason and takes a corrected answer", async () => {
+    const kv = memoryKV();
+    const ai = fakeAI(
+      (prompt) => (prompt.includes("reviewer_feedback") ? propose("Now Acme Max costs £15.00 a month.", 1500) : propose("Acme Max was £12.00 a month for early birds.", 1200)),
+      undefined,
+      reads(1500),
+    );
+    await runRefresh(env(kv, ai), base(), day("2026-12-08"), site());
+    const s = await state(kv);
+    expect(price(kv)).toBe(1500);
+    expect(live(kv).plans.find((p) => p.id === "acme-max")!.quote).toBe("Now Acme Max costs £15.00 a month.");
+    expect(s.log.some((l) => l.change === "disputed")).toBe(false);
+    expect(s.sources[A]!.state).toBe("ok");
+    expect([ai.runs, ai.reviews]).toEqual([2, 2]);
+  });
+
+  it("drops the argument when the first model withdraws", async () => {
+    const kv = memoryKV();
+    const ai = fakeAI((prompt) => (prompt.includes("reviewer_feedback") ? { claims: [] } : propose("Acme Max was £12.00 a month for early birds.", 1200)), undefined, reads(1500));
+    await runRefresh(env(kv, ai), base(), day("2026-12-08"), site());
+    const s = await state(kv);
+    expect(price(kv)).toBe(1000);
+    expect(s.log.some((l) => l.change === "disputed")).toBe(false);
+  });
+
+  it("changes nothing without a reviewer's answer, and asks again next time", async () => {
+    const kv = memoryKV();
+    let up = false;
+    const ai = fakeAI(() => propose("Now Acme Max costs £15.00 a month.", 1500), undefined, (prompt) => (up ? reads(1500)(prompt) : "the service is busy"));
+    await runRefresh(env(kv, ai), base(), day("2026-12-08"), site());
+    expect(price(kv)).toBe(1000);
+    expect((await state(kv)).sources[A]!.modelFingerprint ?? null).toBeNull();
+    up = true;
+    await runRefresh(env(kv, ai), base(), day("2026-12-08"), site());
+    expect(price(kv)).toBe(1500);
+  });
+
+  it("serves a plan, a perk and a trial the two models agree on, as a valid catalogue", async () => {
+    const kv = memoryKV();
+    const grown = page(
+      "<p>Acme Max costs £10.00 a month.</p><p>Every Acme Max plan includes Flixo Standard.</p>" +
+        "<p>Acme Ultra costs £15.00 a month.</p><p>Every Acme Max plan includes Bookly Audio at no extra cost.</p><p>Acme Max comes with Tunely Music free for 3 months.</p>",
+    );
+    const ai = fakeAI(() => ({
+      new_plans: [{ name: "Acme Ultra", price_pence: 1500, quote: "Acme Ultra costs £15.00 a month." }],
+      new_inclusions: [
+        { plan_id: "acme-max", perk_name: "Bookly Audio", quote: "Every Acme Max plan includes Bookly Audio at no extra cost." },
+        { plan_id: "acme-max", perk_id: "tunely", kind: "trial", quote: "Acme Max comes with Tunely Music free for 3 months." },
+      ],
+    }));
+    const pages = fakeFetch({ [A]: { body: grown }, [B]: { body: pageB } });
+    await runRefresh(env(kv, ai), base(), day("2026-12-08"), pages);
+    const c = live(kv);
+    expect(c.plans.find((p) => p.id === "acme-ultra")).toMatchObject({ providerId: "acme", priceMonthly: 1500, sourceUrl: A, checkedAt: "2026-12-08" });
+    expect(c.perks.find((p) => p.id === "bookly-audio")).toMatchObject({ name: "Bookly Audio", directPriceMonthly: null });
+    expect(c.edges.find((e) => e.to === "bookly-audio")).toMatchObject({ from: "acme-max", kind: "included" });
+    expect(c.edges.find((e) => e.to === "tunely")).toMatchObject({ kind: "trial", duration: "3 months" });
+    expect((await state(kv)).log.filter((l) => l.change === "added")).toHaveLength(3);
+
+    // The next read confirms the additions from the page alone, and adds nothing twice.
+    await runRefresh(env(kv, ai), base(), day("2026-12-09"), pages);
+    const s = await state(kv);
+    expect(s.claims["plan:acme-ultra"]).toMatchObject({ confirmedAt: "2026-12-09", missingSince: null });
+    expect(s.claims["edge:acme-max->bookly-audio"]).toMatchObject({ confirmedAt: "2026-12-09" });
+    expect(live(kv).plans).toHaveLength(3);
+    expect(live(kv).edges).toHaveLength(3);
+  });
+
+  it("forgets what it found once the sync has put it in git", async () => {
+    const kv = memoryKV();
+    const grown = page("<p>Acme Max costs £10.00 a month.</p><p>Every Acme Max plan includes Flixo Standard.</p><p>Acme Max includes Tunely Music at no extra cost.</p>");
+    const ai = fakeAI(() => ({ new_inclusions: [{ plan_id: "acme-max", perk_id: "tunely", quote: "Acme Max includes Tunely Music at no extra cost." }] }));
+    const pages = fakeFetch({ [A]: { body: grown }, [B]: { body: pageB } });
+    await runRefresh(env(kv, ai), base(), day("2026-12-08"), pages);
+    expect((await state(kv)).added).toHaveLength(1);
+    // The sync copies the live catalogue into git; the next deploy bundles it.
+    await runRefresh(env(kv, ai), live(kv), day("2026-12-09"), pages);
+    expect((await state(kv)).added).toEqual([]);
+    expect(live(kv).edges).toHaveLength(2);
+  });
+
+  it("adds nothing the reviewer does not find on the page", async () => {
+    const kv = memoryKV();
+    const text = page("<p>Acme Max costs £10.00 a month.</p><p>Every Acme Max plan includes Flixo Standard.</p><p>Acme Max includes Tunely Music at no extra cost.</p>");
+    const ai = fakeAI(
+      () => ({ new_inclusions: [{ plan_id: "acme-max", perk_id: "tunely", quote: "Acme Max includes Tunely Music at no extra cost." }] }),
+      undefined,
+      (prompt) => ({ checks: checksIn(prompt).map((c) => ({ id: c.id, supported: false, reason: "The page says this is a paid add-on." })) }),
+    );
+    await runRefresh(env(kv, ai), base(), day("2026-12-08"), fakeFetch({ [A]: { body: text }, [B]: { body: pageB } }));
+    const s = await state(kv);
+    expect(s.added).toEqual([]);
+    expect(live(kv).edges).toHaveLength(1);
+    expect(s.log.find((l) => l.change === "disputed")!.detail).toContain("The page says this is a paid add-on.");
+  });
+
+  it("follows a page that has moved within its site, after three reads that still prove the claims", async () => {
+    const kv = memoryKV();
+    const NEW = "https://www.acme.example/pricing";
+    const movedFetch = (body: string) =>
+      (async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === B) return new Response(pageB, { headers: { "content-type": "text/html" } });
+        if (url === PDF) return new Response("", { status: 404 });
+        const res = new Response(body, { headers: { "content-type": "text/html" } });
+        if (url === A) Object.defineProperty(res, "url", { value: NEW });
+        return res;
+      }) as typeof fetch;
+    for (const d of ["2026-12-01", "2026-12-02"]) await runRefresh(env(kv), base(), day(d), movedFetch(pageA));
+    expect((await state(kv)).moved ?? {}).toEqual({});
+    await runRefresh(env(kv), base(), day("2026-12-03"), movedFetch(pageA));
+    const s = await state(kv);
+    expect(s.moved).toEqual({ [A]: NEW });
+    expect(s.log.some((l) => l.change === "moved")).toBe(true);
+    expect(live(kv).plans.find((p) => p.id === "acme-max")!.sourceUrl).toBe(NEW);
+    expect(live(kv).edges[0]!.sourceUrl).toBe(NEW);
+
+    // A redirect to a page that no longer proves the claims is not a move.
+    const kv2 = memoryKV();
+    for (const d of ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]) await runRefresh(env(kv2), base(), day(d), movedFetch(page("<p>Welcome to Acme.</p>")));
+    expect((await state(kv2)).moved ?? {}).toEqual({});
   });
 });

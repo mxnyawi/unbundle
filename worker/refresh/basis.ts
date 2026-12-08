@@ -5,7 +5,7 @@ import type { Catalogue } from "../../data/schema";
  * catalogue is. It is part of the basis, so a copy built under older rules
  * is rebuilt before it is served again.
  */
-export const RULES = 2;
+export const RULES = 3;
 
 /**
  * A fingerprint of a bundled catalogue (FNV-1a over its JSON). A live copy

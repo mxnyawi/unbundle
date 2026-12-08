@@ -24,7 +24,10 @@
   "vars": {
     "GITHUB_REPO": "mxnyawi/unbundle",
     "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
-    "AI_DAILY_CALLS": "40",
+    // A second model from another family. It must agree before a change goes live.
+    "AI_VERIFY_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    // A changed page costs two calls (propose, review) and up to four.
+    "AI_DAILY_CALLS": "80",
     "SOURCE_BATCH": "2"
   },
   "observability": { "enabled": true },
@@ -40,6 +43,7 @@
     "vars": {
       "GITHUB_REPO": "mxnyawi/unbundle",
       "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+      "AI_VERIFY_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
       "AI_DAILY_CALLS": "0",
       "SOURCE_BATCH": "2"
     }

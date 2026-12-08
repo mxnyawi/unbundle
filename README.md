@@ -1,41 +1,68 @@
 # unbundle
 
 **See which UK subscriptions you already get free through the plans you pay
-for, and where you pay twice.**
+for, and where you pay twice.** Free, no sign-up, no bank linking.
 
-Tap the plans you pay for: bank accounts, phone plans, TV packages,
-memberships. Lines light up to every perk they include, chains included
-(bank → Uber One → Disney+). Anything you get more than once turns orange, and
-one number shows the monthly money you could stop paying. On a phone the
-same result is laid out as short trees instead of a graph: what you get
-twice first, then a card per plan with what it includes and the chains it
-passes on, so no line ever crosses another.
+<img src="docs/screenshot-landing.png" alt="The unbundle front page. Plans are grouped as TV, bank account, phone and on its own. Beside them, the answer: what those plans already include, and Netflix marked as paid twice." width="100%">
 
-The front page (`/`) leads to both tools: **See what you get free**
-(`/check`) and **Find the cheapest mix** (`/mix`). Behind them, a quiet
-animation shows what links the two: perks travel from your plans into the
-mix, and one arrives twice. With reduced motion on it is a still picture.
+## What it finds
 
-Starting from scratch? **Find the cheapest mix** works the other way round.
-List what you want (Netflix, Disney+, a Railcard) and it searches every plan
-and bank account for the cheapest set that covers all of it, counting what you
-already pay for as free. It says which extra to pick on plans with a choice,
-when yearly billing is cheaper, and what else comes along. You can leave out
-whole kinds of plan, such as phone or bank switches.
+Every figure below comes from the app itself and every perk has a source
+on the provider's own page.
 
-- No sign-up, no bank linking. Your selections stay in your browser and in a
-  share link you choose to send.
+<table>
+  <tr>
+    <td width="50%"><img src="marketing/out/1-netflix-three-times.png" alt="Netflix paid for three times: through EE All Rounder, Sky Ultimate TV and on its own. £7.99 a month you can save."></td>
+    <td width="50%"><img src="marketing/out/2-sky-two-streamers.png" alt="Sky Ultimate TV includes Netflix and Disney+. Paying for them as well costs £179.76 a year."></td>
+  </tr>
+  <tr>
+    <td>Netflix through your phone, your TV and on its own.</td>
+    <td>Two streamers Sky Ultimate TV already includes.</td>
+  </tr>
+  <tr>
+    <td><img src="marketing/out/3-apple-one-through-ee.png" alt="EE Full Works lets you pick Apple One as your extra. Paying for it as well is £18.95 a month twice."></td>
+    <td><img src="marketing/out/4-bank-account-membership.png" alt="Monzo Max includes eight extras. Paying for Uber One as well is £4.99 a month twice."></td>
+  </tr>
+  <tr>
+    <td>A phone plan that lets you pick Apple One.</td>
+    <td>A bank account with eight extras.</td>
+  </tr>
+</table>
+
+## Three ways in
+
+**The front page (`/`)** is a quick check. Tap what you pay for and see what
+it already includes.
+
+**The full checker (`/check`)** draws every plan, membership and perk. Lines
+light up from what you pay for, chains included (bank → Uber One → Disney+),
+and anything you get twice turns orange. On a phone it becomes short trees
+you can tap into for the proof.
+
+<table>
+  <tr>
+    <td width="58%"><img src="docs/screenshot-desktop.png" alt="The full checker on a laptop: Monzo Perks and Sky Ultimate TV selected, lines lit to their perks, Disney+ and Uber One marked as paid twice, £11.98 a month."></td>
+    <td width="21%"><img src="docs/screenshot-mobile-results.png" alt="The checker on a phone: Netflix paid for three times, through EE All Rounder, Sky Ultimate TV and directly."></td>
+    <td width="21%"><img src="docs/screenshot-mobile-sheet.png" alt="Netflix's sheet on a phone: you have it three times, with the proof for each plan that includes it."></td>
+  </tr>
+</table>
+
+**The cheapest mix (`/mix`)** works the other way round. List what you want
+and it finds the cheapest set of plans that covers it all, counting what you
+already pay for as free.
+
+<img src="docs/screenshot-cheapest-mix.png" alt="The cheapest mix for Netflix, Disney+, Apple Music and Uber One, for someone already on EE All Rounder: £19.15 a month." width="360">
+
+## Why you can trust it
+
+- Your selections stay in your browser, and in a share link only if you
+  send one.
 - Every perk links to the page that proves it, with the exact quote and a
   "checked N days ago" date.
-- The site keeps itself current. A scheduled job re-reads every source page
-  several times a day. It confirms claims whose quote is still there, uses
-  Workers AI to find the new wording when a page changes, and takes a claim
-  down if it has been missing for 14 days. Every change it makes is on
-  `/status`.
-- No cookies and no tracking. The PRD's success metrics are anonymous daily
-  counts (visits, "selected a plan", "saw a double", "came from a share",
-  page speed), stored in a Durable Object and shown on `/status`. Browsers
-  with Global Privacy Control or Do Not Track send nothing.
+- A scheduled job re-reads every source page several times a day and
+  corrects or takes down claims that change. Every change is on `/status`.
+- No cookies and no tracking. The only metrics are anonymous daily counts,
+  shown on `/status`.
 - Open source (MIT); the catalogue is open data (CC BY 4.0).
 
 > **Status:** v1. 25 providers, 51 plans, 34 perks, 136 inclusions, all
@@ -168,12 +195,13 @@ src/lib/best.ts         pure: cheapest set of plans covering a wish list
 src/graph/              desktop graph: layout, SVG edges, nodes
 src/phone/              phone layout: plan chips and card trees
 src/panels/             savings panel, perk sheet, search, cheapest mix, sheet
-src/Landing.tsx         the front page: both tools and the perks between them
+src/Landing.tsx         the front page: a quick check that leads to both tools
 worker/index.ts         Hono routes, live catalogue, scheduled() handler
 worker/refresh/         the refresh job: fetch, claims, AI checks, live overlay
-scripts/                validate, check-sources, requote, add-claims, pull-live, build-og-assets
+scripts/                validate, check-sources, requote, add-claims, pull-live,
+                        share images (build-og-*), README screenshots (screenshots.cjs)
 worker/og/              share-link preview images
-marketing/              five feed images from real app cards (DESIGN.md)
+marketing/              five feed images from the front page's real answers (DESIGN.md)
 tests/unit/             Vitest in Node
 tests/workers/          Vitest inside workerd (@cloudflare/vitest-plugin)
 tests/e2e/              Playwright

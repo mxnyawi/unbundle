@@ -1,6 +1,6 @@
 import { catalogue } from "./lib/catalogue";
 
-const REPO_URL = "https://github.com/mxnyawi/unbundle";
+export const REPO_URL = "https://github.com/mxnyawi/unbundle";
 
 export function Footer() {
   return (

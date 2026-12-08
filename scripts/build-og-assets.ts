@@ -28,10 +28,10 @@ const LIT = [0x1a, 0x2f, 0xb8];
 const HEADLINE = "0123456789£.,abcdefghijklmnopqrstuvwxyz ";
 const BODY = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("") + "£’‘“”–—…éèáàóíúñçüöä";
 const FONTS = [
-  { key: "h1", family: "Unbounded", file: "node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2", weight: 700, size: 76, chars: HEADLINE },
-  { key: "h2", family: "Unbounded", file: "node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2", weight: 700, size: 60, chars: HEADLINE },
-  { key: "h3", family: "Unbounded", file: "node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2", weight: 700, size: 46, chars: HEADLINE },
-  { key: "body", family: "Manrope", file: "node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2", weight: 500, size: 32, chars: BODY },
+  { key: "h1", family: "Figtree", file: "node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2", weight: 850, size: 76, chars: HEADLINE },
+  { key: "h2", family: "Figtree", file: "node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2", weight: 850, size: 60, chars: HEADLINE },
+  { key: "h3", family: "Figtree", file: "node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2", weight: 850, size: 46, chars: HEADLINE },
+  { key: "body", family: "Figtree", file: "node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2", weight: 500, size: 32, chars: BODY },
 ];
 
 const browser = await chromium.launch();

@@ -20,6 +20,7 @@
     "cf-typegen": "wrangler types worker/worker-configuration.d.ts"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/unbounded": "^5.3.1",
     "d3-shape": "^3.2.1",

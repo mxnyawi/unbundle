@@ -1,0 +1,29 @@
+name: Suggest a perk or plan
+description: A UK plan that includes a subscription we don't list yet.
+title: "New perk: "
+labels: ["catalogue", "new-perk"]
+body:
+  - type: input
+    id: plan
+    attributes:
+      label: Plan you pay for
+      placeholder: "Club Lloyds"
+    validations:
+      required: true
+  - type: input
+    id: perk
+    attributes:
+      label: What it includes
+      placeholder: "Disney+ Standard with Ads, 12 months, pick one of four"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the provider's own page that says so
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: The sentence on that page (copy it exactly)

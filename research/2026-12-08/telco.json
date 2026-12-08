@@ -1,0 +1,1257 @@
+{
+ "providers": [
+  {
+   "id": "ee",
+   "name": "EE",
+   "kind": "mobile"
+  },
+  {
+   "id": "ee-tv",
+   "name": "EE TV (EE broadband)",
+   "kind": "tv"
+  },
+  {
+   "id": "bt",
+   "name": "BT TV",
+   "kind": "tv"
+  },
+  {
+   "id": "o2",
+   "name": "O2",
+   "kind": "mobile"
+  },
+  {
+   "id": "vodafone",
+   "name": "Vodafone",
+   "kind": "mobile"
+  },
+  {
+   "id": "three",
+   "name": "Three",
+   "kind": "mobile"
+  },
+  {
+   "id": "virgin-media",
+   "name": "Virgin Media",
+   "kind": "tv"
+  },
+  {
+   "id": "sky",
+   "name": "Sky",
+   "kind": "tv"
+  },
+  {
+   "id": "tesco-mobile",
+   "name": "Tesco Mobile",
+   "kind": "mobile"
+  }
+ ],
+ "plans": [
+  {
+   "id": "ee-all-rounder",
+   "providerId": "ee",
+   "name": "EE All Rounder (pay monthly, Unlimited data)",
+   "priceMonthly": 3600,
+   "priceAnnual": null,
+   "cancelUrl": "https://ee.co.uk/help/mobile/inclusive-extras-and-add-ons/what-are-inclusive-extras-addons-and-monthly-subscriptions",
+   "sourceUrl": "https://ee.co.uk/content/dam/help/terms-and-conditions/price-plans/mobile/pay-monthly-price-plans/EE%20pay%20monthly%20plan%20T_Cs%20-%20from%2020%20August%202026.pdf",
+   "checkedAt": "2026-12-08",
+   "quote": "Price guide table, Unlimited row: 'All Rounder £36 to £118' (range; your price is on your order confirmation). Plan prices increase on 31 March each year in term."
+  },
+  {
+   "id": "ee-full-works",
+   "providerId": "ee",
+   "name": "EE Full Works (pay monthly, Unlimited data)",
+   "priceMonthly": 4200,
+   "priceAnnual": null,
+   "cancelUrl": "https://ee.co.uk/help/mobile/inclusive-extras-and-add-ons/what-are-inclusive-extras-addons-and-monthly-subscriptions",
+   "sourceUrl": "https://ee.co.uk/content/dam/help/terms-and-conditions/price-plans/mobile/pay-monthly-price-plans/EE%20pay%20monthly%20plan%20T_Cs%20-%20from%2020%20August%202026.pdf",
+   "checkedAt": "2026-12-08",
+   "quote": "Price guide table, Unlimited row: 'Full Works £42 to £124' (range)."
+  },
+  {
+   "id": "ee-full-works-plus",
+   "providerId": "ee",
+   "name": "EE Full Works Plus (pay monthly, Unlimited data)",
+   "priceMonthly": 4700,
+   "priceAnnual": null,
+   "cancelUrl": "https://ee.co.uk/help/mobile/inclusive-extras-and-add-ons/what-are-inclusive-extras-addons-and-monthly-subscriptions",
+   "sourceUrl": "https://ee.co.uk/content/dam/help/terms-and-conditions/price-plans/mobile/pay-monthly-price-plans/EE%20pay%20monthly%20plan%20T_Cs%20-%20from%2020%20August%202026.pdf",
+   "checkedAt": "2026-12-08",
+   "quote": "Price guide table, Unlimited row: 'Full Works Plus £47 to £129' (range)."
+  },
+  {
+   "id": "sky-essential-tv",
+   "providerId": "sky",
+   "name": "Sky Essential TV",
+   "priceMonthly": 1500,
+   "priceAnnual": null,
+   "cancelUrl": "https://www.sky.com/help/articles/cancel-sky-tv",
+   "sourceUrl": "https://www.sky.com/tv/apps/netflix",
+   "checkedAt": "2026-12-08",
+   "quote": "New customers can pay '£15pm (prices may change) with a 24-month minimum term or £18pm with a 31-day rolling subscription.' New Sky TV customers only; existing customers £18pm."
+  },
+  {
+   "id": "sky-ultimate-tv",
+   "providerId": "sky",
+   "name": "Sky Ultimate TV",
+   "priceMonthly": 2400,
+   "priceAnnual": null,
+   "cancelUrl": "https://www.sky.com/help/articles/cancel-sky-tv",
+   "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
+   "checkedAt": "2026-12-08",
+   "quote": "'£24pm (prices may change) with a 24-month minimum term' - New Sky Ultimate TV customers only; 'Offer ends 9 Dec 2026.' Existing customers £30pm; standard price after 24 months stated as £38pm in one place and £37pm in another on the same page."
+  },
+  {
+   "id": "sky-cinema",
+   "providerId": "sky",
+   "name": "Sky Cinema (add-on to Sky TV on Sky Glass/Stream)",
+   "priceMonthly": 1400,
+   "priceAnnual": null,
+   "cancelUrl": "https://www.sky.com/help/articles/cancel-sky-tv",
+   "sourceUrl": "https://www.sky.com/tv/apps/disney-plus",
+   "checkedAt": "2026-12-08",
+   "quote": "'£14pm extra with a 24 month minimum term for Sky Cinema on Sky Glass and Sky Stream'; standard price 'currently £17pm extra'."
+  },
+  {
+   "id": "vodafone-entertainment-plan",
+   "providerId": "vodafone",
+   "name": "Vodafone Entertainment plan (30GB Plus / 120GB Premier / Unlimited SuperMobile Premier + Entertainment)",
+   "priceMonthly": null,
+   "priceAnnual": null,
+   "cancelUrl": "https://www.vodafone.co.uk/returns",
+   "sourceUrl": "https://www.vodafone.co.uk/mobile/music-tv-and-sport",
+   "checkedAt": "2026-12-08",
+   "quote": "No price shown on Vodafone's entertainment pages (fetched 2026-12-08). 'These plans are available to new and upgrading customers - as 24-month contracts'."
+  },
+  {
+   "id": "vodafone-tv-essential",
+   "providerId": "vodafone",
+   "name": "Vodafone TV Essential",
+   "priceMonthly": 1700,
+   "priceAnnual": null,
+   "cancelUrl": null,
+   "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/new-vodafone-tv-netflix-hbo-max-17quid-a-month/",
+   "checkedAt": "2026-12-08",
+   "quote": "'Plans start from £10 per month, or Vodafone TV Essential – with Netflix and HBO Max included – for just £17 per month.' Must be bought with qualifying Vodafone Home Broadband or Pay Monthly Airtime plan; 24-month term."
+  },
+  {
+   "id": "vodafone-together-supermobile",
+   "providerId": "vodafone",
+   "name": "Vodafone Together with 3+ SuperMobile plans",
+   "priceMonthly": null,
+   "priceAnnual": null,
+   "cancelUrl": null,
+   "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/vf-together-savings-three-supermobile-plans-hbo-max-no-extra-cost",
+   "checkedAt": "2026-12-08",
+   "quote": "Press release 21 Oct 2026; no plan price stated for the HBO Max offer."
+  },
+  {
+   "id": "vodafone-pay-monthly",
+   "providerId": "vodafone",
+   "name": "Any Vodafone Pay monthly plan",
+   "priceMonthly": null,
+   "priceAnnual": null,
+   "cancelUrl": "https://vodafone.uk/entertainment",
+   "sourceUrl": "https://binaries.vodafone.co.uk/gbnnsauqav4t/2WITEohoP4xSdnQxtTH971/fd24dce2048921a8f6e2fd364a1127c9/entertainment-terms-april-2026.pdf",
+   "checkedAt": "2026-12-08",
+   "quote": "Generic node for Add to Plan trial offers available to all Pay monthly customers."
+  },
+  {
+   "id": "o2-ultimate-plan",
+   "providerId": "o2",
+   "name": "O2 Ultimate Plan",
+   "priceMonthly": null,
+   "priceAnnual": null,
+   "cancelUrl": "https://o2.co.uk/help/products-and-services/offers-and-extras/extras",
+   "sourceUrl": "https://www.o2.co.uk/ultimate-plan",
+   "checkedAt": "2026-12-08",
+   "quote": "No price shown on o2.co.uk/ultimate-plan or the tariffs page (fetched 2026-12-08)."
+  },
+  {
+   "id": "o2-plus-plan",
+   "providerId": "o2",
+   "name": "O2 Plus Plan",
+   "priceMonthly": null,
+   "priceAnnual": null,
+   "cancelUrl": "https://o2.co.uk/help/products-and-services/offers-and-extras/extras",
+   "sourceUrl": "https://www.o2.co.uk/plus-plans",
+   "checkedAt": "2026-12-08",
+   "quote": "No price shown on o2.co.uk/plus-plans (fetched 2026-12-08)."
+  },
+  {
+   "id": "o2-classic-plan",
+   "providerId": "o2",
+   "name": "O2 Classic Plan",
+   "priceMonthly": null,
+   "priceAnnual": null,
+   "cancelUrl": "https://o2.co.uk/help/products-and-services/offers-and-extras/extras",
+   "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
+   "checkedAt": "2026-12-08",
+   "quote": "No price shown on o2.co.uk/shop/all-tariffs (fetched 2026-12-08)."
+  },
+  {
+   "id": "virgin-media-entertainment",
+   "providerId": "virgin-media",
+   "name": "Virgin Media Entertainment bundle (broadband + TV)",
+   "priceMonthly": 3499,
+   "priceAnnual": null,
+   "cancelUrl": "https://www.virginmedia.com/help/cancel-virgin-media",
+   "sourceUrl": "https://www.virginmedia.com/shop/tv",
+   "checkedAt": "2026-12-08",
+   "quote": "'Currently £34.99* a month for 24 months' (new customers only); 'currently £49.44*' from month 25."
+  },
+  {
+   "id": "virgin-media-max-volt",
+   "providerId": "virgin-media",
+   "name": "Virgin Media Max Volt bundle",
+   "priceMonthly": 7699,
+   "priceAnnual": null,
+   "cancelUrl": "https://www.virginmedia.com/help/cancel-virgin-media",
+   "sourceUrl": "https://www.virginmedia.com/shop/tv",
+   "checkedAt": "2026-12-08",
+   "quote": "'Currently £76.99* a month for 24 months'; '£95.94* from month 25'."
+  },
+  {
+   "id": "ee-tv-entertainment-ff900",
+   "providerId": "ee-tv",
+   "name": "EE TV Entertainment + Full Fibre 900",
+   "priceMonthly": 3899,
+   "priceAnnual": null,
+   "cancelUrl": null,
+   "sourceUrl": "https://ee.co.uk/tv",
+   "checkedAt": "2026-12-08",
+   "quote": "'EE tV + Full Fibre 900 for just £38.99 a month' - 'Entertainment + FF900 Core. 24 months. £0 activation (was £30). £44.99 in March 2027. £50.99 in March 2028.'"
+  },
+  {
+   "id": "ee-tv-full-works",
+   "providerId": "ee-tv",
+   "name": "EE TV Full Works",
+   "priceMonthly": null,
+   "priceAnnual": null,
+   "cancelUrl": null,
+   "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
+   "checkedAt": "2026-12-08",
+   "quote": "No standalone price shown; 24-month minimum term, requires EE broadband."
+  },
+  {
+   "id": "bt-tv-entertainment-ff150",
+   "providerId": "bt",
+   "name": "BT Full Fibre 150 + TV Entertainment",
+   "priceMonthly": 3899,
+   "priceAnnual": null,
+   "cancelUrl": null,
+   "sourceUrl": "https://www.bt.com/tv/",
+   "checkedAt": "2026-12-08",
+   "quote": "'Full Fibre 150 and Entertainment for £38.99 a month' - rises to £44.99 from 31 March 2027 and £50.99 from 31 March 2028; 24 month contract."
+  },
+  {
+   "id": "bt-tv-entertainment-plus",
+   "providerId": "bt",
+   "name": "BT TV Entertainment Plus",
+   "priceMonthly": null,
+   "priceAnnual": null,
+   "cancelUrl": null,
+   "sourceUrl": "https://www.bt.com/tv/",
+   "checkedAt": "2026-12-08",
+   "quote": "No standalone price shown; 24 month contract."
+  },
+  {
+   "id": "bt-tv-full-works",
+   "providerId": "bt",
+   "name": "BT TV Full Works",
+   "priceMonthly": null,
+   "priceAnnual": null,
+   "cancelUrl": null,
+   "sourceUrl": "https://www.bt.com/tv/",
+   "checkedAt": "2026-12-08",
+   "quote": "No standalone price shown; 24 month contract."
+  },
+  {
+   "id": "three-complete-sim-24m",
+   "providerId": "three",
+   "name": "Three Your Way Complete (SIM only, 24 months)",
+   "priceMonthly": 2300,
+   "priceAnnual": null,
+   "cancelUrl": "https://www.three.co.uk/support/internet-and-apps/paramount-plus-faqs",
+   "sourceUrl": "https://www.three.co.uk/content/dam/threedigital/terms-and-conditions/price-guides/latest-price-guides/threeyourwayplans-priceguide-post19apr2026-27082026.pdf",
+   "checkedAt": "2026-12-08",
+   "quote": "Price guide (post 19 Apr 2026), SIM Only 24 month plans: 'Complete £23 £24 £24 £25 £26 £30 £33 £39' (4GB to Unlimited)."
+  },
+  {
+   "id": "three-value-sim",
+   "providerId": "three",
+   "name": "Three Your Way Value (SIM only, 12/24 months)",
+   "priceMonthly": 1800,
+   "priceAnnual": null,
+   "cancelUrl": "https://www.three.co.uk/support/internet-and-apps/paramount-plus-faqs",
+   "sourceUrl": "https://www.three.co.uk/content/dam/threedigital/terms-and-conditions/price-guides/latest-price-guides/threeyourwayplans-priceguide-post19apr2026-27082026.pdf",
+   "checkedAt": "2026-12-08",
+   "quote": "Price guide SIM Only 24 month plans: 'Value £18 £19 £19 £20 £21 £25 £28 £34' (4GB to Unlimited)."
+  },
+  {
+   "id": "tesco-mobile-sim-12-18m",
+   "providerId": "tesco-mobile",
+   "name": "Tesco Mobile 12/18-month SIM only (from £12.50)",
+   "priceMonthly": 1250,
+   "priceAnnual": null,
+   "cancelUrl": null,
+   "sourceUrl": "https://www.tescomobile.com/help/clubcard/clubcard-plus-on-us-faqs",
+   "checkedAt": "2026-12-08",
+   "quote": "Eligible: 'selected Anytime Upgrade Flex tariffs and on 12 or 18 months SIM only tariffs from £12.50 or above.'"
+  }
+ ],
+ "perks": [
+  {
+   "id": "netflix-standard-ads",
+   "name": "Netflix Standard with adverts",
+   "directPriceMonthly": null,
+   "directPlanName": "Netflix Standard with adverts",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "netflix-standard",
+   "name": "Netflix Standard",
+   "directPriceMonthly": null,
+   "directPlanName": "Netflix Standard",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "netflix-premium",
+   "name": "Netflix Premium",
+   "directPriceMonthly": null,
+   "directPlanName": "Netflix Premium",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "disney-plus-standard-ads",
+   "name": "Disney+ Standard with Ads",
+   "directPriceMonthly": null,
+   "directPlanName": "Disney+ Standard with Ads",
+   "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "disney-plus-standard",
+   "name": "Disney+ Standard (ad-free)",
+   "directPriceMonthly": null,
+   "directPlanName": "Disney+ Standard",
+   "sourceUrl": "https://www.vodafone.co.uk/mobile/music-tv-and-sport",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "disney-plus-premium",
+   "name": "Disney+ Premium",
+   "directPriceMonthly": null,
+   "directPlanName": "Disney+ Premium",
+   "sourceUrl": "https://www.o2.co.uk/ultimate-plan",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "hbo-max-basic-ads",
+   "name": "HBO Max Basic with Ads",
+   "directPriceMonthly": null,
+   "directPlanName": "HBO Max Basic with Ads",
+   "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "hbo-max-standard-ads",
+   "name": "HBO Max Standard with Ads",
+   "directPriceMonthly": null,
+   "directPlanName": "HBO Max Standard with Ads",
+   "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/new-vodafone-tv-netflix-hbo-max-17quid-a-month/",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "hayu",
+   "name": "hayu (selected content)",
+   "directPriceMonthly": null,
+   "directPlanName": "hayu",
+   "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "discovery-plus",
+   "name": "discovery+ Entertainment",
+   "directPriceMonthly": null,
+   "directPlanName": "discovery+ Entertainment (with ads)",
+   "sourceUrl": "https://www.sky.com/tv/apps/discovery-plus",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "apple-music",
+   "name": "Apple Music (individual)",
+   "directPriceMonthly": null,
+   "directPlanName": "Apple Music Individual",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "apple-tv-plus",
+   "name": "Apple TV (formerly Apple TV+)",
+   "directPriceMonthly": null,
+   "directPlanName": "Apple TV",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "apple-one",
+   "name": "Apple One Individual",
+   "directPriceMonthly": null,
+   "directPlanName": "Apple One Individual",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "google-ai-plus-2tb",
+   "name": "Google AI Plus 2TB",
+   "directPriceMonthly": null,
+   "directPlanName": "Google AI Plus 2TB",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "google-ai-pro",
+   "name": "Google AI Pro",
+   "directPriceMonthly": null,
+   "directPlanName": "Google AI Pro",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "tnt-sports",
+   "name": "TNT Sports (on HBO Max)",
+   "directPriceMonthly": null,
+   "directPlanName": "TNT Sports on HBO Max",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "xbox-game-pass-ultimate",
+   "name": "Xbox Game Pass Ultimate",
+   "directPriceMonthly": null,
+   "directPlanName": "Xbox Game Pass Ultimate",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "amazon-prime",
+   "name": "Amazon Prime",
+   "directPriceMonthly": null,
+   "directPlanName": "Amazon Prime membership",
+   "sourceUrl": "https://binaries.vodafone.co.uk/gbnnsauqav4t/2WITEohoP4xSdnQxtTH971/fd24dce2048921a8f6e2fd364a1127c9/entertainment-terms-april-2026.pdf",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "audible",
+   "name": "Audible",
+   "directPriceMonthly": null,
+   "directPlanName": "Audible",
+   "sourceUrl": "https://www.o2.co.uk/extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "amazon-music-unlimited",
+   "name": "Amazon Music",
+   "directPriceMonthly": null,
+   "directPlanName": "Amazon Music Unlimited",
+   "sourceUrl": "https://www.o2.co.uk/extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "cafeyn",
+   "name": "Cafeyn",
+   "directPriceMonthly": null,
+   "directPlanName": "Cafeyn",
+   "sourceUrl": "https://www.o2.co.uk/ultimate-plan",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "mcafee-protect-advanced",
+   "name": "McAfee Protect Advanced (10 device)",
+   "directPriceMonthly": null,
+   "directPlanName": "McAfee Protect Advanced",
+   "sourceUrl": "https://www.o2.co.uk/extras",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "now-entertainment",
+   "name": "NOW Entertainment",
+   "directPriceMonthly": null,
+   "directPlanName": "NOW Entertainment membership",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "now-cinema",
+   "name": "NOW Cinema",
+   "directPriceMonthly": null,
+   "directPlanName": "NOW Cinema membership",
+   "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "now-sports",
+   "name": "NOW Sports",
+   "directPriceMonthly": null,
+   "directPlanName": "NOW Sports",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "paramount-plus-standard",
+   "name": "Paramount+ Standard",
+   "directPriceMonthly": null,
+   "directPlanName": "Paramount+ Standard Monthly Plan",
+   "sourceUrl": "https://www.three.co.uk/why-three/paramount-plus",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "youtube-premium",
+   "name": "YouTube Premium",
+   "directPriceMonthly": null,
+   "directPlanName": "YouTube Premium",
+   "sourceUrl": "https://binaries.vodafone.co.uk/gbnnsauqav4t/2WITEohoP4xSdnQxtTH971/fd24dce2048921a8f6e2fd364a1127c9/entertainment-terms-april-2026.pdf",
+   "checkedAt": "2026-12-08"
+  },
+  {
+   "id": "clubcard-plus",
+   "name": "Tesco Clubcard Plus",
+   "directPriceMonthly": null,
+   "directPlanName": "Clubcard Plus",
+   "sourceUrl": "https://www.tescomobile.com/help/clubcard/clubcard-plus-on-us-faqs",
+   "checkedAt": "2026-12-08"
+  }
+ ],
+ "edges": [
+  {
+   "from": "ee-all-rounder",
+   "to": "apple-music",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "With an All Rounder plan, you can choose from Apple Music, Apple TV, Netflix Standard with adverts or Google AI Plus 2TB. | Inclusive Extras page: Apple Music, Apple TV and Apple Arcade 'are not available on tablets or laptops.'",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-all-rounder"
+  },
+  {
+   "from": "ee-all-rounder",
+   "to": "apple-tv-plus",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "With an All Rounder plan, you can choose from Apple Music, Apple TV, Netflix Standard with adverts or Google AI Plus 2TB. | Inclusive Extras page: Apple Music, Apple TV and Apple Arcade 'are not available on tablets or laptops.'",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-all-rounder"
+  },
+  {
+   "from": "ee-all-rounder",
+   "to": "netflix-standard-ads",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "With an All Rounder plan, you can choose from Apple Music, Apple TV, Netflix Standard with adverts or Google AI Plus 2TB.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-all-rounder"
+  },
+  {
+   "from": "ee-all-rounder",
+   "to": "google-ai-plus-2tb",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "With an All Rounder plan, you can choose from Apple Music, Apple TV, Netflix Standard with adverts or Google AI Plus 2TB.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-all-rounder"
+  },
+  {
+   "from": "ee-full-works",
+   "to": "apple-one",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro. | Price guide: 'Full Works and Full Works Plus for iPhone plans are for iOS users only and includes access to Apple One (individual membership).'",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-full-works"
+  },
+  {
+   "from": "ee-full-works",
+   "to": "netflix-premium",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-full-works"
+  },
+  {
+   "from": "ee-full-works",
+   "to": "tnt-sports",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-full-works"
+  },
+  {
+   "from": "ee-full-works",
+   "to": "xbox-game-pass-ultimate",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-full-works"
+  },
+  {
+   "from": "ee-full-works",
+   "to": "google-ai-pro",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-full-works"
+  },
+  {
+   "from": "ee-full-works-plus",
+   "to": "apple-one",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "Full Works Plus plans include the same Inclusive Extra options as Full Works plans / With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro. | Price guide: 'Full Works and Full Works Plus for iPhone plans are for iOS users only and includes access to Apple One (individual membership).'",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-full-works"
+  },
+  {
+   "from": "ee-full-works-plus",
+   "to": "netflix-premium",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "Full Works Plus plans include the same Inclusive Extra options as Full Works plans / With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-full-works"
+  },
+  {
+   "from": "ee-full-works-plus",
+   "to": "tnt-sports",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "Full Works Plus plans include the same Inclusive Extra options as Full Works plans / With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-full-works"
+  },
+  {
+   "from": "ee-full-works-plus",
+   "to": "xbox-game-pass-ultimate",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "Full Works Plus plans include the same Inclusive Extra options as Full Works plans / With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-full-works"
+  },
+  {
+   "from": "ee-full-works-plus",
+   "to": "google-ai-pro",
+   "kind": "pickOne",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras",
+   "quote": "Full Works Plus plans include the same Inclusive Extra options as Full Works plans / With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "ee-inclusive-extras-full-works"
+  },
+  {
+   "from": "sky-essential-tv",
+   "to": "netflix-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.sky.com/tv/apps/netflix",
+   "quote": "Netflix standard with Ads is included with Sky Essential TV and Ultimate TV subscriptions.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "sky-essential-tv",
+   "to": "discovery-plus",
+   "kind": "included",
+   "sourceUrl": "https://www.sky.com/tv/apps/discovery-plus",
+   "quote": "Access to discovery+ Entertainment available at no extra cost (RRP £3.99pm) for the duration of your Sky TV subscription.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "sky-ultimate-tv",
+   "to": "netflix-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
+   "quote": "Netflix Standard with Ads is included in Sky Essential TV and Ultimate TV subscriptions",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "sky-ultimate-tv",
+   "to": "disney-plus-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
+   "quote": "Access to Disney+ Standard with Ads is included in Sky Ultimate TV and Sky Cinema subscriptions",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "sky-ultimate-tv",
+   "to": "hbo-max-basic-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
+   "quote": "Access to HBO Max Basic with Ads is included with your Sky Ultimate TV subscription",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "sky-ultimate-tv",
+   "to": "hayu",
+   "kind": "included",
+   "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
+   "quote": "together with Netflix Standard with Ads, HBO Max Basic with Ads, Disney+ Standard with Ads and selected Hayu content.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "sky-ultimate-tv",
+   "to": "discovery-plus",
+   "kind": "included",
+   "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
+   "quote": "Access to discovery+ Entertainment available at no extra cost (RRP £3.99pm) for the duration of your Sky TV subscription.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "sky-cinema",
+   "to": "disney-plus-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.sky.com/tv/apps/disney-plus",
+   "quote": "Access to Disney+ Standard with Ads is included in Sky Ultimate TV and Sky Cinema subscriptions.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "vodafone-entertainment-plan",
+   "to": "disney-plus-standard",
+   "kind": "pickOne",
+   "sourceUrl": "https://binaries.vodafone.co.uk/gbnnsauqav4t/2WITEohoP4xSdnQxtTH971/fd24dce2048921a8f6e2fd364a1127c9/entertainment-terms-april-2026.pdf",
+   "quote": "You can choose a Disney+ Standard subscription to be included in your plan for the duration of your minimum period. | If your plan includes an Entertainment Package, you can choose one subscription from a third-party entertainment provider as part of the plan at no additional cost. Unless specified otherwise, the Entertainment Package will automatically expire after the minimum period of your plan.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "vodafone-entertainment",
+   "duration": "minimum term (24 months); cannot switch during term"
+  },
+  {
+   "from": "vodafone-entertainment-plan",
+   "to": "amazon-prime",
+   "kind": "pickOne",
+   "sourceUrl": "https://binaries.vodafone.co.uk/gbnnsauqav4t/2WITEohoP4xSdnQxtTH971/fd24dce2048921a8f6e2fd364a1127c9/entertainment-terms-april-2026.pdf",
+   "quote": "You can choose Prime as your Entertainment Package option as part of certain plans. | If your plan includes an Entertainment Package, you can choose one subscription from a third-party entertainment provider as part of the plan at no additional cost. Unless specified otherwise, the Entertainment Package will automatically expire after the minimum period of your plan.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "vodafone-entertainment",
+   "duration": "minimum term (24 months); cannot switch during term"
+  },
+  {
+   "from": "vodafone-tv-essential",
+   "to": "netflix-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/new-vodafone-tv-netflix-hbo-max-17quid-a-month/",
+   "quote": "Netflix and HBO Max are included in Vodafone TV Essential. [footnote] Netflix Standard with Ads and HBO Max Standard with Ads",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "vodafone-tv-essential",
+   "to": "hbo-max-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/new-vodafone-tv-netflix-hbo-max-17quid-a-month/",
+   "quote": "Netflix and HBO Max are included in Vodafone TV Essential. [footnote] Netflix Standard with Ads and HBO Max Standard with Ads",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "vodafone-together-supermobile",
+   "to": "hbo-max-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/vf-together-savings-three-supermobile-plans-hbo-max-no-extra-cost",
+   "quote": "Vodafone Together customers that have three or more Vodafone SuperMobile plans ... HBO Max Standard with Ads – usually £71 a year – at no extra cost.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "vodafone-pay-monthly",
+   "to": "youtube-premium",
+   "kind": "trial",
+   "sourceUrl": "https://binaries.vodafone.co.uk/gbnnsauqav4t/2WITEohoP4xSdnQxtTH971/fd24dce2048921a8f6e2fd364a1127c9/entertainment-terms-april-2026.pdf",
+   "quote": "YouTube Premium offer: 2 months on us. Available to Vodafone Pay monthly and Home Broadband customers. ... After 2 months, your subscription will automatically renew for a monthly price of £12.99.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "duration": "2 months"
+  },
+  {
+   "from": "o2-ultimate-plan",
+   "to": "disney-plus-premium",
+   "kind": "pickOne",
+   "sourceUrl": "https://www.o2.co.uk/ultimate-plan",
+   "quote": "Pick an Extra from O2 for the lifetime of your Ultimate Plan (choices: Disney+ Premium, Amazon Prime, or Cafeyn). | Disney+ page: Ultimate Plans include Disney+ Premium; it 'cannot be cancelled while you are on that tariff.'",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-ultimate-extra"
+  },
+  {
+   "from": "o2-ultimate-plan",
+   "to": "amazon-prime",
+   "kind": "pickOne",
+   "sourceUrl": "https://www.o2.co.uk/ultimate-plan",
+   "quote": "Pick an Extra from O2 for the lifetime of your Ultimate Plan (choices: Disney+ Premium, Amazon Prime, or Cafeyn).",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-ultimate-extra"
+  },
+  {
+   "from": "o2-ultimate-plan",
+   "to": "cafeyn",
+   "kind": "pickOne",
+   "sourceUrl": "https://www.o2.co.uk/ultimate-plan",
+   "quote": "Pick an Extra from O2 for the lifetime of your Ultimate Plan (choices: Disney+ Premium, Amazon Prime, or Cafeyn).",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-ultimate-extra"
+  },
+  {
+   "from": "o2-plus-plan",
+   "to": "disney-plus-standard",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/plus-plans",
+   "quote": "Get an Extra of your choice for up to six months. (Amazon Prime, Disney+, Audible, Cafeyn, Amazon Music, McAfee Protect Advanced). Auto-renews at partner price after.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-plus-extra",
+   "duration": "6 months"
+  },
+  {
+   "from": "o2-plus-plan",
+   "to": "amazon-prime",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/plus-plans",
+   "quote": "Get an Extra of your choice for up to six months. (Amazon Prime, Disney+, Audible, Cafeyn, Amazon Music, McAfee Protect Advanced). Auto-renews at partner price after.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-plus-extra",
+   "duration": "6 months"
+  },
+  {
+   "from": "o2-plus-plan",
+   "to": "audible",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/plus-plans",
+   "quote": "Get an Extra of your choice for up to six months. (Amazon Prime, Disney+, Audible, Cafeyn, Amazon Music, McAfee Protect Advanced). Auto-renews at partner price after.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-plus-extra",
+   "duration": "6 months"
+  },
+  {
+   "from": "o2-plus-plan",
+   "to": "cafeyn",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/plus-plans",
+   "quote": "Get an Extra of your choice for up to six months. (Amazon Prime, Disney+, Audible, Cafeyn, Amazon Music, McAfee Protect Advanced). Auto-renews at partner price after.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-plus-extra",
+   "duration": "6 months"
+  },
+  {
+   "from": "o2-plus-plan",
+   "to": "amazon-music-unlimited",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/plus-plans",
+   "quote": "Get an Extra of your choice for up to six months. (Amazon Prime, Disney+, Audible, Cafeyn, Amazon Music, McAfee Protect Advanced). Auto-renews at partner price after.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-plus-extra",
+   "duration": "6 months"
+  },
+  {
+   "from": "o2-plus-plan",
+   "to": "mcafee-protect-advanced",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/plus-plans",
+   "quote": "Get an Extra of your choice for up to six months. (Amazon Prime, Disney+, Audible, Cafeyn, Amazon Music, McAfee Protect Advanced). Auto-renews at partner price after.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-plus-extra",
+   "duration": "6 months"
+  },
+  {
+   "from": "o2-classic-plan",
+   "to": "disney-plus-standard",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
+   "quote": "Pick an Extra for up to three months, on us ... Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-classic-extra",
+   "duration": "3 months"
+  },
+  {
+   "from": "o2-classic-plan",
+   "to": "amazon-prime",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
+   "quote": "Pick an Extra for up to three months, on us ... Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-classic-extra",
+   "duration": "3 months"
+  },
+  {
+   "from": "o2-classic-plan",
+   "to": "audible",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
+   "quote": "Pick an Extra for up to three months, on us ... Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-classic-extra",
+   "duration": "3 months"
+  },
+  {
+   "from": "o2-classic-plan",
+   "to": "amazon-music-unlimited",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
+   "quote": "Pick an Extra for up to three months, on us ... Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-classic-extra",
+   "duration": "3 months"
+  },
+  {
+   "from": "o2-classic-plan",
+   "to": "cafeyn",
+   "kind": "trial",
+   "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
+   "quote": "Pick an Extra for up to three months, on us ... Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "group": "o2-classic-extra",
+   "duration": "3 months"
+  },
+  {
+   "from": "virgin-media-entertainment",
+   "to": "netflix-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.virginmedia.com/tv/streaming",
+   "quote": "Our broadband and TV bundles all have the Netflix Standard with Ads plan included, on us. | A Netflix Standard with Ads subscription, at no extra cost (non-Flex TV and broadband deals only).",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "virgin-media-max-volt",
+   "to": "netflix-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.virginmedia.com/tv/streaming",
+   "quote": "Our broadband and TV bundles all have the Netflix Standard with Ads plan included, on us. | A Netflix Standard with Ads subscription, at no extra cost (non-Flex TV and broadband deals only).",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "ee-tv-entertainment-ff900",
+   "to": "netflix-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://ee.co.uk/tv",
+   "quote": "Enjoy Netflix Standard with adverts, NOW Entertainment",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "ee-tv-entertainment-ff900",
+   "to": "now-entertainment",
+   "kind": "included",
+   "sourceUrl": "https://ee.co.uk/tv",
+   "quote": "Enjoy Netflix Standard with adverts, NOW Entertainment",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "ee-tv-full-works",
+   "to": "netflix-standard",
+   "kind": "included",
+   "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
+   "quote": "Full Works: 'Netflix Standard' (ad-free).",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "ee-tv-full-works",
+   "to": "now-entertainment",
+   "kind": "included",
+   "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
+   "quote": "Entertainment, Entertainment Plus, Full Works and Sport Plus include NOW memberships.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "ee-tv-full-works",
+   "to": "hbo-max-basic-ads",
+   "kind": "included",
+   "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
+   "quote": "HBO Max Basic with Ads, included with Entertainment Plus and Full Works through NOW.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "ee-tv-full-works",
+   "to": "tnt-sports",
+   "kind": "included",
+   "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
+   "quote": "TNT Sports included in Sport, Sport Plus and Full Works (RRP £30.99).",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "ee-tv-full-works",
+   "to": "now-cinema",
+   "kind": "included",
+   "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
+   "quote": "Full Works also includes NOW Cinema (per EE Netflix partner page summary). BT's equivalent Full Works package description does not list NOW Cinema.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "unverified"
+  },
+  {
+   "from": "bt-tv-entertainment-ff150",
+   "to": "netflix-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "quote": "Entertainment and Entertainment Plus include Netflix Standard with adverts.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "bt-tv-entertainment-ff150",
+   "to": "now-entertainment",
+   "kind": "included",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "quote": "Entertainment: Includes Netflix Standard with Ads, NOW Entertainment, most popular free-to-air channels",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "bt-tv-entertainment-plus",
+   "to": "netflix-standard-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "quote": "Entertainment and Entertainment Plus include Netflix Standard with adverts.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "bt-tv-entertainment-plus",
+   "to": "now-entertainment",
+   "kind": "included",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "quote": "Entertainment Plus: Includes Netflix Standard with Ads, NOW Entertainment & HBO Max (Basic with Ads)",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "bt-tv-entertainment-plus",
+   "to": "hbo-max-basic-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "quote": "Entertainment Plus: Includes Netflix Standard with Ads, NOW Entertainment & HBO Max (Basic with Ads)",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "bt-tv-full-works",
+   "to": "netflix-standard",
+   "kind": "included",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "quote": "Full Works offers Netflix Standard.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "bt-tv-full-works",
+   "to": "now-entertainment",
+   "kind": "included",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "quote": "Full Works: Includes NOW Entertainment & HBO Max (Basic with Ads), Netflix Standard, Sky Sports channels with NOW Sports in HD, all TNT Sports HD channels",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "bt-tv-full-works",
+   "to": "hbo-max-basic-ads",
+   "kind": "included",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "quote": "Full Works: Includes NOW Entertainment & HBO Max (Basic with Ads), Netflix Standard, Sky Sports channels with NOW Sports in HD, all TNT Sports HD channels",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "bt-tv-full-works",
+   "to": "now-sports",
+   "kind": "included",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "quote": "Full Works: Includes ... Sky Sports channels with NOW Sports in HD",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "bt-tv-full-works",
+   "to": "tnt-sports",
+   "kind": "included",
+   "sourceUrl": "https://www.bt.com/tv/",
+   "quote": "Full Works: Includes ... all TNT Sports HD channels",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified"
+  },
+  {
+   "from": "three-complete-sim-24m",
+   "to": "paramount-plus-standard",
+   "kind": "included",
+   "sourceUrl": "https://www.three.co.uk/why-three/paramount-plus",
+   "quote": "A Paramount+ Standard Monthly Plan is included with our Complete plans. | Three Your Way page: 'Paramount+ for the full length of your plan'. Auto-renews at £9.99/m after.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "duration": "full contract term"
+  },
+  {
+   "from": "three-value-sim",
+   "to": "paramount-plus-standard",
+   "kind": "trial",
+   "sourceUrl": "https://www.three.co.uk/content/dam/threedigital/terms-and-conditions/price-guides/latest-price-guides/threeyourwayplans-priceguide-post19apr2026-27082026.pdf",
+   "quote": "SIM Only price guide, Value 12/24 months: 'Inclusive Paramount+ for half contract term (6 months)' / '(12 months)'. CONFLICT: three.co.uk/three-your-way says Lite and Value customers 'can add Paramount+ for £7.99 per month', and the FAQ says £9.99.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "unverified",
+   "duration": "half contract term (6 or 12 months)"
+  },
+  {
+   "from": "tesco-mobile-sim-12-18m",
+   "to": "clubcard-plus",
+   "kind": "trial",
+   "sourceUrl": "https://www.tescomobile.com/help/clubcard/clubcard-plus-on-us-faqs",
+   "quote": "There's nothing to pay for the first 6 months, but you need to give your card details when you join. ... Subscription price of £7.99 per month automatically charged if not cancelled before expiry of free period.",
+   "checkedAt": "2026-12-08",
+   "expiresAt": null,
+   "confidence": "verified",
+   "duration": "6 months"
+  }
+ ],
+ "refuted": [
+  {
+   "claim": "Sky Ultimate TV includes Disney+",
+   "finding": "CONFIRMED WITH QUALIFICATION: the included tier is Disney+ Standard with Ads (two screens, HD), not ad-free Standard. Also included with Sky Cinema subscriptions; NOT included with Sky Essential TV. Ultimate TV also includes Netflix Standard with Ads, HBO Max Basic with Ads, selected hayu and discovery+ Entertainment. The £24pm price is new-customers-only and the offer ends 9 Dec 2026.",
+   "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package"
+  },
+  {
+   "claim": "EE Inclusive Extras let you pick one of several services",
+   "finding": "CONFIRMED WITH QUALIFICATION: 'You can choose 1 Inclusive Extras when you get a Full Works plan or an All Rounder plan', swappable every 30 days. The menus differ: All Rounder = Apple Music, Apple TV, Netflix Standard with adverts, Google AI Plus 2TB; Full Works/Full Works Plus = Apple One Individual (iPhone plans), Netflix Premium, TNT Sports, Xbox Game Pass Ultimate, Google AI Pro. Disney+, Spotify, Amazon and YouTube Premium are NOT Inclusive Extras. Older info of Full Works giving 3 picks is out of date (plans after 29 Aug 2024 get 1). Essentials/No Frills get none.",
+   "sourceUrl": "https://ee.co.uk/inclusive-extras"
+  },
+  {
+   "claim": "Vodafone Entertainment plans include streaming subscriptions",
+   "finding": "CONFIRMED WITH QUALIFICATION: you choose ONE of Disney+ Standard (ad-free) or Amazon Prime, for the plan's minimum term (24-month contracts), locked in for the term; it auto-renews at retail price afterwards. Spotify, Netflix, YouTube Premium and NOW are no longer inclusive options (older 2023-2025 terms); they are paid 'Add to Plan' subscriptions. Netflix (Standard with Ads) is included only via the separate Vodafone TV Essential (£17pm).",
+   "sourceUrl": "https://binaries.vodafone.co.uk/gbnnsauqav4t/2WITEohoP4xSdnQxtTH971/fd24dce2048921a8f6e2fd364a1127c9/entertainment-terms-april-2026.pdf"
+  },
+  {
+   "claim": "Vodafone VeryMe Rewards gives a free subscription",
+   "finding": "Not found: the only VeryMe reward on Vodafone's entertainment page was ODEON tickets for £8. DAZN 40%-off offer via VeryMe ended 30 Sep 2026.",
+   "sourceUrl": "https://www.vodafone.co.uk/mobile/music-tv-and-sport"
+  },
+  {
+   "claim": "Vodafone pay monthly customers get 3 months Disney+ Standard with Ads free",
+   "finding": "EXPIRED: offer dates 28 August 2025 – 29 July 2026.",
+   "sourceUrl": "https://binaries.vodafone.co.uk/gbnnsauqav4t/2WITEohoP4xSdnQxtTH971/fd24dce2048921a8f6e2fd364a1127c9/entertainment-terms-april-2026.pdf"
+  },
+  {
+   "claim": "Virgin Media TV bundles include Disney+",
+   "finding": "REFUTED: Disney+ is 'Available to add to all our TV deals' at extra cost; only Netflix Standard with Ads is included (not on Flex TV).",
+   "sourceUrl": "https://www.virginmedia.com/tv/streaming"
+  },
+  {
+   "claim": "O2 plans include Netflix or Spotify",
+   "finding": "Not found on O2's Extras pages; O2 Extras are Disney+, Amazon Prime, Audible, Amazon Music, Cafeyn, McAfee, Xbox Game Pass Ultimate, TNT Sports. Only Ultimate Plan gives an Extra for the lifetime of the plan; Classic/Plus are 3/6-month free periods that auto-renew paid.",
+   "sourceUrl": "https://www.o2.co.uk/extras"
+  }
+ ],
+ "notes": "All claims from pages fetched 2026-12-08. Prices in pence.\nPRICES NOT AVAILABLE: O2 Classic/Plus/Ultimate and Vodafone Entertainment plan prices are not shown on the fetched pages (rendered client-side) -> null. EE mobile prices are the bottom of the range in the 20 Aug 2026 price guide PDF ('£36 to £118' etc.), Unlimited data airtime; exact price depends on order. EE SIM-only page plan grid did not render.\nEE: the 20 Aug 2026 price guide PDF says 'All Rounder for iPhone plans ... includes access to Apple Music (individual membership) or Apple TV+' only, whereas the live Inclusive Extras page lists Netflix/Google too for All Rounder (Android). EE value claims on the live page: Netflix Standard with adverts 'worth £4.99', Netflix Premium 'worth £18.99' (another EE page says £17.99), TNT Sports £25, Apple One £18.95. iPhone All Rounder can upgrade to Apple One for +£5/month. Manage/cancel: My EE > Manage > Mobile and SIMs > Add-ons and Extras, or text PICK to 150.\nSKY: Sky Essential £15pm new customers (24m) / £18 existing; Ultimate £24pm new customers until 9 Dec 2026 (existing £30). Sky Glass/Stream require a Sky TV subscription; no extra streaming perks beyond the TV tier. Sky Disney+ upgrade via Sky: Standard £5/m, Premium £9/m extra. Sky cancel help page found but body text did not render step-by-step instructions. Sky Mobile: no subscription perk found (only data-free Sky content per third-party guide; not used as source).\nVODAFONE: Vodafone TV Ultimate (£25.50) = TV Essential + Vodafone Entertainment plan (press release 2 Oct 2026). Pro Broadband promo (TV Essential free 24 months) ended 28 Oct 2026. Amazon Prime '3 months for £1' Add to Plan offer is ongoing (not free, not modelled as edge). Terms used: version 13 April 2026 PDF.\nO2: Ultimate 'Extra for lifetime of plan' (Disney+ Premium / Amazon Prime / Cafeyn); leaving within 6 months of redeeming means paying partner price for the rest of that 6 months. Classic=3 months, Plus=6 months free then auto opt-in at standalone price (Disney+ Standard £9.99). Paid Extras give £2/month airtime discount (not free -> not modelled). Manage: My O2 > Your Extras.\nTHREE: Complete plans include Paramount+ Standard for full contract term. Three Your Way price guide also shows Value SIM-only with Paramount+ for half the term, contradicting the Three Your Way page and FAQ (marked unverified). Three shop pages are behind a queue-it redirect (not fetchable).\nEE TV vs BT TV: same packages; EE's partner page says Full Works also includes NOW Cinema, BT page does not (marked unverified). Standalone TV package prices are not shown; only £38.99 bundles.\nTALKTALK: NOW Entertainment is a paid add-on (£9.99 with TalkTalk TV) - not included free; no included subscription found.\nTESCO MOBILE: Clubcard Plus 6 months free for new/upgrading customers on eligible 12/18-month SIM-only (from £12.50) and selected Anytime Upgrade Flex tariffs.\nNOT FOUND / NOT VERIFIED: giffgaff, Lebara, iD Mobile (a third-party listing mentions 3 months free Apple Music on an iD SIM, not verified on iD's site), Sky Mobile - no subscription perks found on official pages. BT/EE TV cancel page not found (bt.com URL tried returned 404). HBO Max, hayu, Cafeyn, Google AI, Clubcard Plus, McAfee perk ids are new (not in shared list)."
+}

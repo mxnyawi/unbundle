@@ -1,0 +1,836 @@
+{
+  "providers": [
+    {
+      "id": "uber",
+      "name": "Uber",
+      "kind": "membership"
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon",
+      "kind": "membership"
+    },
+    {
+      "id": "deliveroo",
+      "name": "Deliveroo",
+      "kind": "delivery"
+    },
+    {
+      "id": "just-eat",
+      "name": "Just Eat",
+      "kind": "delivery"
+    },
+    {
+      "id": "apple",
+      "name": "Apple",
+      "kind": "streaming"
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "kind": "streaming"
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "kind": "streaming"
+    },
+    {
+      "id": "tesco",
+      "name": "Tesco",
+      "kind": "retail"
+    }
+  ],
+  "plans": [
+    {
+      "id": "uber-one-monthly",
+      "providerId": "uber",
+      "name": "Uber One (monthly)",
+      "priceMonthly": 499,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.uber.com/gb/en/u/uber-one/",
+      "checkedAt": "2026-12-08",
+      "quote": "Sign up now for just £4.99/month or £49.99/year.",
+      "confidence": "verified",
+      "note": "Monthly members are not eligible for the Disney+ promotion. Page gives no cancel steps; cancel in the Uber One section of the app (unverified, from search snippet only)."
+    },
+    {
+      "id": "uber-one-annual",
+      "providerId": "uber",
+      "name": "Uber One (annual)",
+      "priceMonthly": null,
+      "priceAnnual": 4999,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.uber.com/gb/en/u/uber-one/",
+      "checkedAt": "2026-12-08",
+      "quote": "Sign up now for just £4.99/month or £49.99/year.",
+      "confidence": "verified"
+    },
+    {
+      "id": "amazon-prime-monthly",
+      "providerId": "amazon",
+      "name": "Amazon Prime (monthly)",
+      "priceMonthly": 899,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "checkedAt": "2026-12-08",
+      "quote": "A Prime membership is £8.99 per month, or £95 per year if you pay annually",
+      "confidence": "verified",
+      "note": "amazon.co.uk pages and help pages returned 503 to the fetcher; price from Amazon's own UK news site aboutamazon.co.uk (updated 01 December 2026)."
+    },
+    {
+      "id": "amazon-prime-annual",
+      "providerId": "amazon",
+      "name": "Amazon Prime (annual)",
+      "priceMonthly": null,
+      "priceAnnual": 9500,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "checkedAt": "2026-12-08",
+      "quote": "A Prime membership is £8.99 per month, or £95 per year if you pay annually",
+      "confidence": "verified"
+    },
+    {
+      "id": "amazon-prime-young-adult",
+      "providerId": "amazon",
+      "name": "Amazon Prime for Young Adults / Students",
+      "priceMonthly": 449,
+      "priceAnnual": 4749,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "checkedAt": "2026-12-08",
+      "quote": "If you are a higher education student, or are aged 18–24 ... for only £4.49 per month or £47.49 a year—that's 50% off the usual cost.",
+      "confidence": "verified",
+      "note": "Quote stitched from two fragments returned by the fetcher; eligibility: higher education students or ages 18-24."
+    },
+    {
+      "id": "deliveroo-plus-gold",
+      "providerId": "deliveroo",
+      "name": "Deliveroo Plus Gold",
+      "priceMonthly": 499,
+      "priceAnnual": 7990,
+      "cancelUrl": "https://deliveroo.co.uk/faq",
+      "sourceUrl": "https://deliveroo.co.uk/faq",
+      "checkedAt": "2026-12-08",
+      "quote": "Subscription to Deliveroo Plus Gold varies by customer, and is either £4.99/month (not available as an annual plan) or £7.99 per month/£79.90 per year.",
+      "confidence": "verified",
+      "note": "Price varies by customer: £4.99/month (no annual) OR £7.99/month / £79.90/year. Elsewhere the same FAQ says 'Plus Gold is either £4.99 per month or £49.90 per year.' — internal inconsistency. Cancel from the Account page of the website or app."
+    },
+    {
+      "id": "deliveroo-plus-silver",
+      "providerId": "deliveroo",
+      "name": "Deliveroo Plus Silver (partner-only)",
+      "priceMonthly": null,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://deliveroo.co.uk/faq",
+      "checkedAt": "2026-12-08",
+      "quote": "Deliveroo Plus Silver is available via one of our partnerships for a 1 year period at no cost",
+      "confidence": "verified",
+      "note": "Not sold directly; only via partners (e.g. Amazon Prime) or selected students."
+    },
+    {
+      "id": "deliveroo-plus-diamond",
+      "providerId": "deliveroo",
+      "name": "Deliveroo Plus Diamond",
+      "priceMonthly": null,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://deliveroo.co.uk/faq",
+      "checkedAt": "2026-12-08",
+      "quote": "Plus Diamond is available by invite only at this time.",
+      "confidence": "unverified",
+      "note": "Invite-only, price not published."
+    },
+    {
+      "id": "just-eat-plus",
+      "providerId": "just-eat",
+      "name": "Just Eat+",
+      "priceMonthly": null,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.just-eat.co.uk/plus/terms-and-conditions",
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "note": "just-eat.co.uk returned 403. Secondary sources (not fetched from provider) describe a one-off £5.99 pass for 90 days, not a monthly subscription."
+    },
+    {
+      "id": "apple-one-individual",
+      "providerId": "apple",
+      "name": "Apple One Individual",
+      "priceMonthly": 1895,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.apple.com/uk/apple-one/",
+      "checkedAt": "2026-12-08",
+      "quote": "£18.95/mo.",
+      "confidence": "verified",
+      "note": "Includes 50GB iCloud+, Apple TV, Apple Music, Apple Arcade."
+    },
+    {
+      "id": "apple-one-family",
+      "providerId": "apple",
+      "name": "Apple One Family",
+      "priceMonthly": 2495,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.apple.com/uk/apple-one/",
+      "checkedAt": "2026-12-08",
+      "quote": "£24.95/mo.",
+      "confidence": "verified",
+      "note": "Includes 200GB iCloud+, Apple TV, Apple Music, Apple Arcade; share with up to five people."
+    },
+    {
+      "id": "apple-one-premier",
+      "providerId": "apple",
+      "name": "Apple One Premier",
+      "priceMonthly": 3695,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.apple.com/uk/apple-one/",
+      "checkedAt": "2026-12-08",
+      "quote": "£36.95/mo.",
+      "confidence": "verified",
+      "note": "Includes 2TB iCloud+, Apple TV, Apple Music, Apple Arcade, Apple Fitness+, Apple News+ ('all six Apple subscriptions')."
+    },
+    {
+      "id": "youtube-premium",
+      "providerId": "youtube",
+      "name": "YouTube Premium (Individual)",
+      "priceMonthly": null,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://support.google.com/youtube/answer/6307365?hl=en-GB",
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "note": "youtube.com/premium is JS-rendered; no UK price could be read. A YouTube Google One offer terms page says 'the standard subscription price, currently £11.99' but does not say which plan and may be stale; third-party sites say £12.99. Left null."
+    },
+    {
+      "id": "tesco-clubcard-plus",
+      "providerId": "tesco",
+      "name": "Tesco Clubcard Plus",
+      "priceMonthly": 799,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.tescomobile.com/clubcard-plus",
+      "checkedAt": "2026-12-08",
+      "quote": "Subscription continues at £7.99 a month unless cancelled.",
+      "confidence": "verified",
+      "note": "No streaming or delivery subscription bundled (benefits: 10% off two shops, 10% off Tesco brands, Tesco Mobile double data). tesco.com returned 403. Included only to record that it bundles nothing relevant."
+    }
+  ],
+  "perks": [
+    {
+      "id": "disney-plus-standard-ads",
+      "name": "Disney+ Standard With Ads",
+      "directPriceMonthly": 699,
+      "directPlanName": "Disney+ Standard With Ads, monthly",
+      "sourceUrl": "https://www.disneyplus.com/en-gb/welcome/plans",
+      "checkedAt": "2026-12-08",
+      "quote": "Standard With Ads (£6.99/month or £5.99/month with a 6-month saver plan)",
+      "confidence": "verified"
+    },
+    {
+      "id": "disney-plus-standard",
+      "name": "Disney+ Standard",
+      "directPriceMonthly": 1199,
+      "directPlanName": "Disney+ Standard, monthly",
+      "sourceUrl": "https://www.disneyplus.com/en-gb/welcome/plans",
+      "checkedAt": "2026-12-08",
+      "quote": "Standard (£11.99/month or £9.99/month with a 6-month saver plan or £119.90/year)",
+      "confidence": "verified",
+      "directPriceAnnual": 11990
+    },
+    {
+      "id": "disney-plus-premium",
+      "name": "Disney+ Premium",
+      "directPriceMonthly": 1599,
+      "directPlanName": "Disney+ Premium, monthly",
+      "sourceUrl": "https://www.disneyplus.com/en-gb/welcome/plans",
+      "checkedAt": "2026-12-08",
+      "quote": "Premium (£15.99/month or £11.99/month with a 6-month saver plan or £159.90/year)",
+      "confidence": "verified",
+      "directPriceAnnual": 15990
+    },
+    {
+      "id": "netflix-standard-ads",
+      "name": "Netflix Standard with adverts",
+      "directPriceMonthly": 799,
+      "directPlanName": "Netflix Standard with adverts",
+      "sourceUrl": "https://help.netflix.com/en/node/24926/gb",
+      "checkedAt": "2026-12-08",
+      "quote": "Standard with adverts: £7.99 / month",
+      "confidence": "verified"
+    },
+    {
+      "id": "netflix-standard",
+      "name": "Netflix Standard",
+      "directPriceMonthly": 1399,
+      "directPlanName": "Netflix Standard",
+      "sourceUrl": "https://help.netflix.com/en/node/24926/gb",
+      "checkedAt": "2026-12-08",
+      "quote": "Standard: £13.99 / month",
+      "confidence": "verified"
+    },
+    {
+      "id": "netflix-premium",
+      "name": "Netflix Premium",
+      "directPriceMonthly": 2099,
+      "directPlanName": "Netflix Premium",
+      "sourceUrl": "https://help.netflix.com/en/node/24926/gb",
+      "checkedAt": "2026-12-08",
+      "quote": "Premium: £20.99 / month",
+      "confidence": "verified"
+    },
+    {
+      "id": "apple-tv-plus",
+      "name": "Apple TV (formerly Apple TV+)",
+      "directPriceMonthly": 999,
+      "directPlanName": "Apple TV, monthly",
+      "sourceUrl": "https://www.apple.com/uk/apple-tv-plus/",
+      "checkedAt": "2026-12-08",
+      "quote": "A monthly subscription is just £9.99 per month after a free seven-day trial.",
+      "confidence": "verified"
+    },
+    {
+      "id": "apple-music",
+      "name": "Apple Music Individual",
+      "directPriceMonthly": 1199,
+      "directPlanName": "Apple Music Individual",
+      "sourceUrl": "https://www.apple.com/uk/apple-music/",
+      "checkedAt": "2026-12-08",
+      "quote": "3 months free for new subscribers, then £11.99/month.",
+      "confidence": "verified"
+    },
+    {
+      "id": "apple-music-family",
+      "name": "Apple Music Family",
+      "directPriceMonthly": 1999,
+      "directPlanName": "Apple Music Family",
+      "sourceUrl": "https://www.apple.com/uk/apple-music/",
+      "checkedAt": "2026-12-08",
+      "quote": "3 months free for new subscribers, then £19.99/month.",
+      "confidence": "verified"
+    },
+    {
+      "id": "spotify-premium",
+      "name": "Spotify Premium Individual",
+      "directPriceMonthly": 1299,
+      "directPlanName": "Spotify Premium Individual",
+      "sourceUrl": "https://www.spotify.com/uk/premium/",
+      "checkedAt": "2026-12-08",
+      "quote": "Premium Individual 1 account – for one person. £12.99/month after",
+      "confidence": "verified"
+    },
+    {
+      "id": "spotify-premium-duo",
+      "name": "Spotify Premium Duo",
+      "directPriceMonthly": 1799,
+      "directPlanName": "Spotify Premium Duo",
+      "sourceUrl": "https://www.spotify.com/uk/premium/",
+      "checkedAt": "2026-12-08",
+      "quote": "Premium Duo 2 accounts – for couples under one roof. £17.99 / month",
+      "confidence": "verified"
+    },
+    {
+      "id": "spotify-premium-family",
+      "name": "Spotify Premium Family",
+      "directPriceMonthly": 2199,
+      "directPlanName": "Spotify Premium Family",
+      "sourceUrl": "https://www.spotify.com/uk/premium/",
+      "checkedAt": "2026-12-08",
+      "quote": "Premium Family Up to 6 accounts – for family under one roof. £21.99 / month",
+      "confidence": "verified"
+    },
+    {
+      "id": "spotify-premium-student",
+      "name": "Spotify Premium Student",
+      "directPriceMonthly": 599,
+      "directPlanName": "Spotify Premium Student",
+      "sourceUrl": "https://www.spotify.com/uk/premium/",
+      "checkedAt": "2026-12-08",
+      "quote": "Premium Student 1 account – discount for eligible students. £5.99/month after",
+      "confidence": "verified"
+    },
+    {
+      "id": "youtube-premium",
+      "name": "YouTube Premium Individual",
+      "directPriceMonthly": null,
+      "directPlanName": "YouTube Premium Individual",
+      "sourceUrl": "https://www.youtube.com/premium?gl=GB&hl=en-GB",
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "note": "Page is JS-rendered; no price readable. See plans[youtube-premium].note."
+    },
+    {
+      "id": "youtube-premium-family",
+      "name": "YouTube Premium Family",
+      "directPriceMonthly": null,
+      "directPlanName": "YouTube Premium Family",
+      "sourceUrl": "https://www.youtube.com/premium?gl=GB&hl=en-GB",
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified"
+    },
+    {
+      "id": "youtube-music-premium",
+      "name": "YouTube Music Premium",
+      "directPriceMonthly": null,
+      "directPlanName": "YouTube Music Premium",
+      "sourceUrl": "https://support.google.com/youtube/answer/6307365?hl=en-GB",
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified"
+    },
+    {
+      "id": "amazon-prime",
+      "name": "Amazon Prime",
+      "directPriceMonthly": 899,
+      "directPlanName": "Amazon Prime, monthly",
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "checkedAt": "2026-12-08",
+      "quote": "A Prime membership is £8.99 per month, or £95 per year if you pay annually",
+      "confidence": "verified",
+      "directPriceAnnual": 9500
+    },
+    {
+      "id": "prime-video",
+      "name": "Prime Video (standalone)",
+      "directPriceMonthly": null,
+      "directPlanName": "Prime Video membership (standalone)",
+      "sourceUrl": "https://www.primevideo.com/",
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "note": "amazon.co.uk/primevideo returned 503 and primevideo.com served US content. Third-party sources say £5.99/month standalone with ads, +£2.99/month ad-free add-on; not verified on an Amazon page. Whether Prime Video in Prime includes ads was not confirmed on a fetched Amazon page."
+    },
+    {
+      "id": "amazon-music-prime",
+      "name": "Amazon Music (included with Prime)",
+      "directPriceMonthly": null,
+      "directPlanName": null,
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "checkedAt": "2026-12-08",
+      "quote": "Amazon Music gives members access to a catalogue of over 100 million songs in shuffle mode",
+      "confidence": "verified",
+      "note": "No standalone price; listed so the Prime inclusion edge has a target."
+    },
+    {
+      "id": "prime-gaming",
+      "name": "Prime Gaming",
+      "directPriceMonthly": null,
+      "directPlanName": null,
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "checkedAt": "2026-12-08",
+      "quote": "Prime Gaming gives members instant access to games, benefits, and a monthly Twitch channel subscription",
+      "confidence": "verified",
+      "note": "No standalone price."
+    },
+    {
+      "id": "uber-one",
+      "name": "Uber One",
+      "directPriceMonthly": 499,
+      "directPlanName": "Uber One, monthly",
+      "sourceUrl": "https://www.uber.com/gb/en/u/uber-one/",
+      "checkedAt": "2026-12-08",
+      "quote": "Sign up now for just £4.99/month or £49.99/year.",
+      "confidence": "verified",
+      "directPriceAnnual": 4999
+    },
+    {
+      "id": "deliveroo-plus",
+      "name": "Deliveroo Plus Gold",
+      "directPriceMonthly": 499,
+      "directPlanName": "Deliveroo Plus Gold, monthly (price varies by customer)",
+      "sourceUrl": "https://deliveroo.co.uk/faq",
+      "checkedAt": "2026-12-08",
+      "quote": "Subscription to Deliveroo Plus Gold varies by customer, and is either £4.99/month (not available as an annual plan) or £7.99 per month/£79.90 per year.",
+      "confidence": "verified",
+      "directPriceAnnual": 7990,
+      "note": "Customer-specific: £4.99/month or £7.99/month (£79.90/year). Lowest figure used."
+    },
+    {
+      "id": "deliveroo-plus-silver",
+      "name": "Deliveroo Plus Silver",
+      "directPriceMonthly": null,
+      "directPlanName": "Not sold directly",
+      "sourceUrl": "https://deliveroo.co.uk/faq",
+      "checkedAt": "2026-12-08",
+      "quote": "Deliveroo Plus Silver is available via one of our partnerships for a 1 year period at no cost",
+      "confidence": "verified"
+    },
+    {
+      "id": "just-eat-plus",
+      "name": "Just Eat+",
+      "directPriceMonthly": null,
+      "directPlanName": "Just Eat+",
+      "sourceUrl": "https://www.just-eat.co.uk/plus/terms-and-conditions",
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "note": "403 from just-eat.co.uk; secondary sources say £5.99 one-off for a 90-day pass."
+    },
+    {
+      "id": "now-entertainment",
+      "name": "NOW Entertainment",
+      "directPriceMonthly": 799,
+      "directPlanName": "NOW Entertainment, monthly after 6-month offer",
+      "sourceUrl": "https://www.nowtv.com/plans/new/entertainment",
+      "checkedAt": "2026-12-08",
+      "quote": "£4.99 a month ... 6-month minimum term ... £7.99pm unless cancelled.",
+      "confidence": "verified",
+      "note": "£4.99/month for a 6-month minimum term then £7.99/month. Flexible (rolling) tab price not shown on fetched page."
+    },
+    {
+      "id": "now-cinema",
+      "name": "NOW Cinema",
+      "directPriceMonthly": 999,
+      "directPlanName": "NOW Cinema, monthly after 6-month offer",
+      "sourceUrl": "https://www.nowtv.com/plans/new/cinema",
+      "checkedAt": "2026-12-08",
+      "quote": "6-month minimum term, then £9.99pm.",
+      "confidence": "verified",
+      "note": "Saver offer £6.99/month for 6 months, then £9.99/month."
+    },
+    {
+      "id": "discovery-plus",
+      "name": "discovery+ Entertainment",
+      "directPriceMonthly": 399,
+      "directPlanName": "discovery+ Entertainment",
+      "sourceUrl": "https://www.tntsports.co.uk/all-sports/new-tnt-sports-plan-launched-on-discovery-plus-subscribers_sto23206275/story.shtml",
+      "checkedAt": "2026-12-08",
+      "quote": "Available for £3.99 per month",
+      "confidence": "unverified",
+      "note": "From a TNT Sports (same owner) article published 28/07/2025; discoveryplus.com/gb served US content. May be stale."
+    },
+    {
+      "id": "tnt-sports",
+      "name": "TNT Sports (on discovery+)",
+      "directPriceMonthly": 3099,
+      "directPlanName": "discovery+ TNT Sports",
+      "sourceUrl": "https://www.tntsports.co.uk/all-sports/new-tnt-sports-plan-launched-on-discovery-plus-subscribers_sto23206275/story.shtml",
+      "checkedAt": "2026-12-08",
+      "quote": "available for £30.99 per month",
+      "confidence": "unverified",
+      "note": "Provider's own site but article published 28/07/2025; TNT Sports & Entertainment was £33.99/month. Could not confirm current price."
+    },
+    {
+      "id": "paramount-plus",
+      "name": "Paramount+ Standard",
+      "directPriceMonthly": 999,
+      "directPlanName": "Paramount+ Standard, monthly",
+      "sourceUrl": "https://www.three.co.uk/support/internet-and-apps/paramount-plus-price-update",
+      "checkedAt": "2026-12-08",
+      "quote": "From 27 August 2026, Paramount+ is increasing the price of a standard monthly subscription from £7.99 to £9.99 a month.",
+      "confidence": "unverified",
+      "note": "Source is Three (a reseller), not Paramount+; paramountplus.com/gb served US prices. Basic/Premium tier prices unknown."
+    },
+    {
+      "id": "xbox-game-pass-ultimate",
+      "name": "Xbox Game Pass Ultimate",
+      "directPriceMonthly": 1699,
+      "directPlanName": "Xbox Game Pass Ultimate, monthly",
+      "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
+      "checkedAt": "2026-12-08",
+      "quote": "£16.99/month",
+      "confidence": "verified"
+    },
+    {
+      "id": "xbox-game-pass-premium",
+      "name": "Xbox Game Pass Premium",
+      "directPriceMonthly": 1099,
+      "directPlanName": "Xbox Game Pass Premium, monthly",
+      "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
+      "checkedAt": "2026-12-08",
+      "quote": "£10.99/month",
+      "confidence": "verified",
+      "note": "Shown on the Ultimate store page alongside PC Game Pass £10.99/month."
+    },
+    {
+      "id": "xbox-game-pass-core",
+      "name": "Xbox Game Pass Essential (formerly Core)",
+      "directPriceMonthly": 699,
+      "directPlanName": "Xbox Game Pass Essential, monthly",
+      "sourceUrl": "https://www.xbox.com/en-GB/games/store/xbox-game-pass-essential/CFQ7TTC0K5DJ",
+      "checkedAt": "2026-12-08",
+      "quote": "£1.00 for 14 days£6.99/month after that",
+      "confidence": "verified",
+      "note": "Product is now named 'Essential'; the page does not mention the old 'Core' name (mapping to core id is ours)."
+    },
+    {
+      "id": "audible",
+      "name": "Audible Standard",
+      "directPriceMonthly": 599,
+      "directPlanName": "Audible Standard, monthly",
+      "sourceUrl": "https://www.audible.co.uk/",
+      "checkedAt": "2026-12-08",
+      "quote": "Auto-renews at £5.99/mo. after 3 months.",
+      "confidence": "verified",
+      "note": "Audible Premium Plus/Premium reportedly £8.99/month but could not be verified on a fetched page (help article had no price; plan page 503)."
+    },
+    {
+      "id": "railcard",
+      "name": "16-25 Railcard",
+      "directPriceMonthly": null,
+      "directPlanName": "16-25 Railcard, 1 year",
+      "sourceUrl": "https://www.16-25railcard.co.uk/",
+      "checkedAt": "2026-12-08",
+      "quote": "Just £35 for 1 year or £80 for 3 years.",
+      "confidence": "verified",
+      "directPriceAnnual": 3500,
+      "note": "Annual product only; no monthly price."
+    },
+    {
+      "id": "rac-breakdown",
+      "name": "RAC Roadside Assistance",
+      "directPriceMonthly": 529,
+      "directPlanName": "RAC Roadside, single vehicle, 'from' price",
+      "sourceUrl": "https://www.rac.co.uk/breakdown-cover",
+      "checkedAt": "2026-12-08",
+      "quote": "Breakdown cover from £5.29 a month for Roadside Assistance*",
+      "confidence": "verified",
+      "note": "'From' price; footnote: 'For single-vehicle Roadside with social use.' AA skipped: page gives only '10% of new AA customers paid £5.49', not a clear price."
+    }
+  ],
+  "edges": [
+    {
+      "from": "uber-one-annual",
+      "to": "disney-plus-standard",
+      "kind": "conditional",
+      "sourceUrl": "https://www.uber.com/gb/en/blog/disney-uberone/",
+      "quote": "The offer is for new subscribers or returning Disney+ subscribers.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": "2027-05-24",
+      "confidence": "verified",
+      "condition": "newCustomer",
+      "duration": "12 months",
+      "note": "12-month Disney+ Standard (not Standard with Ads). Must be annual Uber One billed directly by Uber (third-party/platform/financial-institution memberships excluded); existing Disney+ subscribers excluded; claim via 'Claim Offer' in the Uber/Uber Eats app or Account → Uber One, code emailed, redeem at disneyplus.com/redeem; card required and it rolls to £11.99/month after 12 months unless cancelled. Promotion closes 23:59 GMT 24 May 2027 (header says 25 May 2027). Monthly Uber One members are not eligible."
+    },
+    {
+      "from": "amazon-prime-monthly",
+      "to": "prime-video",
+      "kind": "included",
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "quote": "Prime Video, a one-stop entertainment destination offering customers a vast collection of premium programming…",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Whether this tier carries ads was not stated on the fetched page."
+    },
+    {
+      "from": "amazon-prime-monthly",
+      "to": "amazon-music-prime",
+      "kind": "included",
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "quote": "Amazon Music gives members access to a catalogue of over 100 million songs in shuffle mode",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "amazon-prime-monthly",
+      "to": "prime-gaming",
+      "kind": "included",
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "quote": "Prime Gaming gives members instant access to games, benefits, and a monthly Twitch channel subscription",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "amazon-prime-monthly",
+      "to": "deliveroo-plus-silver",
+      "kind": "included",
+      "sourceUrl": "https://deliveroo.co.uk/faq",
+      "quote": "If you have an Amazon Prime membership, you can get our Deliveroo Plus Silver membership for a year at no cost.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Must link accounts. FAQ: lasts 'at least 12 months' and continues 'so long as you remain an Amazon Prime member'. aboutamazon.co.uk: 'Every Prime membership in the UK comes with a one-year Deliveroo Plus Silver subscription at no additional cost.'"
+    },
+    {
+      "from": "amazon-prime-annual",
+      "to": "prime-video",
+      "kind": "included",
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "quote": "Prime Video, a one-stop entertainment destination offering customers a vast collection of premium programming…",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Whether this tier carries ads was not stated on the fetched page."
+    },
+    {
+      "from": "amazon-prime-annual",
+      "to": "amazon-music-prime",
+      "kind": "included",
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "quote": "Amazon Music gives members access to a catalogue of over 100 million songs in shuffle mode",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "amazon-prime-annual",
+      "to": "prime-gaming",
+      "kind": "included",
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "quote": "Prime Gaming gives members instant access to games, benefits, and a monthly Twitch channel subscription",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "amazon-prime-annual",
+      "to": "deliveroo-plus-silver",
+      "kind": "included",
+      "sourceUrl": "https://deliveroo.co.uk/faq",
+      "quote": "If you have an Amazon Prime membership, you can get our Deliveroo Plus Silver membership for a year at no cost.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Must link accounts. FAQ: lasts 'at least 12 months' and continues 'so long as you remain an Amazon Prime member'. aboutamazon.co.uk: 'Every Prime membership in the UK comes with a one-year Deliveroo Plus Silver subscription at no additional cost.'"
+    },
+    {
+      "from": "amazon-prime-young-adult",
+      "to": "prime-video",
+      "kind": "included",
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "quote": "Prime Video, a one-stop entertainment destination offering customers a vast collection of premium programming…",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Whether this tier carries ads was not stated on the fetched page."
+    },
+    {
+      "from": "amazon-prime-young-adult",
+      "to": "amazon-music-prime",
+      "kind": "included",
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "quote": "Amazon Music gives members access to a catalogue of over 100 million songs in shuffle mode",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "amazon-prime-young-adult",
+      "to": "prime-gaming",
+      "kind": "included",
+      "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
+      "quote": "Prime Gaming gives members instant access to games, benefits, and a monthly Twitch channel subscription",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "amazon-prime-young-adult",
+      "to": "deliveroo-plus-silver",
+      "kind": "included",
+      "sourceUrl": "https://deliveroo.co.uk/faq",
+      "quote": "If you have an Amazon Prime membership, you can get our Deliveroo Plus Silver membership for a year at no cost.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "unverified",
+      "note": "Assumes Prime for Young Adults counts as a Prime membership; not explicitly confirmed."
+    },
+    {
+      "from": "apple-one-individual",
+      "to": "apple-tv-plus",
+      "kind": "included",
+      "sourceUrl": "https://www.apple.com/uk/apple-tv-plus/",
+      "quote": "Apple TV is included in Apple One, which bundles up to five other Apple services into a single monthly subscription.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Quote from https://www.apple.com/uk/apple-tv-plus/; apple-one page lists Apple TV in every tier."
+    },
+    {
+      "from": "apple-one-individual",
+      "to": "apple-music",
+      "kind": "included",
+      "sourceUrl": "https://www.apple.com/uk/apple-one/",
+      "quote": "Includes Apple TV, Apple Music and Apple Arcade (summarised by fetcher; every UK tier lists Apple Music).",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Premier is mapped to apple-music (individual) because the fetched page did not state Premier's sharing; Family 'Share with up to five people.'"
+    },
+    {
+      "from": "apple-one-family",
+      "to": "apple-tv-plus",
+      "kind": "included",
+      "sourceUrl": "https://www.apple.com/uk/apple-tv-plus/",
+      "quote": "Apple TV is included in Apple One, which bundles up to five other Apple services into a single monthly subscription.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Quote from https://www.apple.com/uk/apple-tv-plus/; apple-one page lists Apple TV in every tier."
+    },
+    {
+      "from": "apple-one-family",
+      "to": "apple-music-family",
+      "kind": "included",
+      "sourceUrl": "https://www.apple.com/uk/apple-one/",
+      "quote": "Includes Apple TV, Apple Music and Apple Arcade (summarised by fetcher; every UK tier lists Apple Music).",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Family: 'Share with up to five people.'"
+    },
+    {
+      "from": "apple-one-premier",
+      "to": "apple-tv-plus",
+      "kind": "included",
+      "sourceUrl": "https://www.apple.com/uk/apple-tv-plus/",
+      "quote": "Apple TV is included in Apple One, which bundles up to five other Apple services into a single monthly subscription.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Quote from https://www.apple.com/uk/apple-tv-plus/; apple-one page lists Apple TV in every tier."
+    },
+    {
+      "from": "apple-one-premier",
+      "to": "apple-music",
+      "kind": "included",
+      "sourceUrl": "https://www.apple.com/uk/apple-one/",
+      "quote": "Includes Apple TV, Apple Music and Apple Arcade (summarised by fetcher; every UK tier lists Apple Music).",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Premier is mapped to apple-music (individual) because the fetched page did not state Premier's sharing; Family 'Share with up to five people.'"
+    },
+    {
+      "from": "youtube-premium",
+      "to": "youtube-music-premium",
+      "kind": "included",
+      "sourceUrl": "https://support.google.com/youtube/answer/6307365?hl=en-GB",
+      "quote": "Premium members get access to your paid membership benefits and music library in the YouTube Music app.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "unverified",
+      "note": "Help page does not clearly separate YouTube Premium from YouTube Music Premium; widely known inclusion but not stated plainly on a fetched page."
+    }
+  ],
+  "refuted": [
+    {
+      "claim": "An annual Uber One membership includes a year of Disney+, found only in the app",
+      "finding": "Mostly confirmed but incomplete/misleading. Annual Uber One (billed directly by Uber) members can claim 12 months of Disney+ STANDARD (not Standard with Ads) — but only if they are new or returning Disney+ subscribers (existing Disney+ subscribers are excluded); memberships via third parties/platforms/banks excluded; monthly members not eligible. It is a limited-time promotion running 1 June 2026 to 23:59 GMT 24 May 2027 (page header says 25 May 2027), not a permanent inclusion. 'Only in the app' is partly right: claim via the 'Claim Offer' button on 'the Uber or Uber Eats Platform / App' or Account → Uber One, but the code arrives by email and is redeemed on the web at disneyplus.com/redeem. A card is needed and Disney+ continues at £11.99/month after 12 months unless cancelled.",
+      "sourceUrl": "https://www.uber.com/gb/en/blog/disney-uberone/"
+    },
+    {
+      "claim": "(implicit) Uber One costs £5.99/month or £59.99/year",
+      "finding": "Uber's own UK page says £4.99/month or £49.99/year. Search results quoting £5.99/£59.99 (ubereats.com/gb, launch coverage) could not be confirmed: ubereats.com returned 403.",
+      "sourceUrl": "https://www.uber.com/gb/en/u/uber-one/"
+    },
+    {
+      "claim": "Amazon Prime includes Deliveroo Plus for exactly one year",
+      "finding": "Deliveroo FAQ says the Plus Silver benefit lasts 'at least 12 months' and continues 'so long as you remain an Amazon Prime member'; it's Silver tier (free delivery over £15 restaurants / £25 retail), not Gold.",
+      "sourceUrl": "https://deliveroo.co.uk/faq"
+    }
+  ],
+  "notes": "All prices integer pence, checked 2026-12-08 via WebFetch. Fetch blocks (403/503): ubereats.com, amazon.co.uk (incl. help & primevideo), just-eat.co.uk, tesco.com, vitality.co.uk, audible plan page. Not verified: YouTube Premium prices (JS page), Prime Video standalone price and whether Prime Video in Prime has ads, Just Eat+ price/structure, Paramount+ (only a Three reseller page), TNT Sports/discovery+ (provider article from July 2025), Audible Premium Plus £8.99. Uber blog page is dated 14 Oct 2026 in header but 22 May 2026 in related-articles list. Vitality: search shows an Amazon Prime reward on vitality.co.uk pages (annual Prime, eligible health plans, 0% finance repaid via activity points) but a Vitality help article says 'The Amazon Prime benefit ended 15 January 2024'; vitality.co.uk returned 403 so nothing recorded. Tesco Clubcard Plus (£7.99/month) bundles no streaming; Clubcard voucher-for-Disney+ exchanges exist but are not a subscription inclusion. No streaming bundle found for Nectar/Sainsbury's, Boots, ASDA, Currys, Argos, Waitrose, Octopus, Virgin Red (single search, nothing found; not exhaustively checked). Out of scope but surfaced by search (unverified, for the bank/mobile researchers): Club Lloyds 12 months Disney+ Standard with Ads; O2 Ultimate plan includes Prime; Sky VIP streaming trials. Search snippets also mention an earlier Uber One Disney+ promo (15 May 2025 to 15 Feb 2026) — not fetched. xbox-game-pass-premium, apple-music-family, spotify-premium-duo, spotify-premium-student, youtube-music-premium, amazon-music-prime, prime-gaming, deliveroo-plus-silver, rac-breakdown are extra perk ids beyond the suggested list. directPriceAnnual is an added optional field."
+}

@@ -1,0 +1,176 @@
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { ReachResult } from "../lib/reach";
+import { ix } from "../lib/catalogue";
+import { formatPence } from "../lib/money";
+import type { Columns } from "./layout";
+import { Edges, type Box } from "./Edges";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+
+interface Props {
+  columns: Columns;
+  result: ReachResult;
+  onToggle: (id: string) => void;
+  onDetails: (id: string) => void;
+  onSearch: () => void;
+}
+
+/** Column index of each node, used to stagger motion left to right. */
+export type ColumnOf = Map<string, 0 | 1 | 2>;
+
+const DRAW_MS = 420;
+const COLUMN_STAGGER_MS = 160;
+
+export function Graph({ columns, result, onToggle, onDetails, onSearch }: Props) {
+  const container = useRef<HTMLDivElement>(null);
+  const nodes = useRef(new Map<string, HTMLElement>());
+  const [boxes, setBoxes] = useState<Map<string, Box>>(new Map());
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const horizontal = useMediaQuery("(min-width: 960px)");
+
+  const columnOf: ColumnOf = new Map();
+  columns.pay.forEach((id) => columnOf.set(id, 0));
+  columns.members.forEach((id) => columnOf.set(id, 1));
+  columns.perks.forEach((id) => columnOf.set(id, 2));
+
+  const measure = useCallback(() => {
+    const root = container.current;
+    if (!root) return;
+    const origin = root.getBoundingClientRect();
+    const next = new Map<string, Box>();
+    for (const [id, el] of nodes.current) {
+      const r = el.getBoundingClientRect();
+      next.set(id, { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height });
+    }
+    setBoxes(next);
+    setSize({ w: origin.width, h: origin.height });
+  }, []);
+
+  useLayoutEffect(() => {
+    measure();
+  }, [measure, columns, horizontal]);
+
+  useLayoutEffect(() => {
+    const root = container.current;
+    if (!root) return;
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(root);
+    void document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
+  }, [measure]);
+
+  const register = (id: string) => (el: HTMLElement | null) => {
+    if (el) nodes.current.set(id, el);
+    else nodes.current.delete(id);
+  };
+
+  /** When a node lights, wait for the edge that reaches it to land first. */
+  const landDelay = (id: string): number => {
+    const node = result.nodes.get(id);
+    if (!node) return 0;
+    let delay = 0;
+    for (const v of node.via) {
+      if (v.state === "off" || v.state === "blocked") continue;
+      const col = columnOf.get(v.edge.from) ?? 0;
+      delay = Math.max(delay, col * COLUMN_STAGGER_MS + DRAW_MS * 0.8);
+    }
+    return delay;
+  };
+
+  const renderNode = (id: string, kind: "plan" | "member" | "perk") => {
+    const n = result.nodes.get(id);
+    if (!n) return null;
+    const plan = ix.plans.get(id);
+    const perk = ix.perks.get(id);
+    const reached = n.via.some((v) => v.state !== "off" && v.state !== "blocked");
+    const meta =
+      kind === "plan"
+        ? plan?.priceMonthly != null
+          ? formatPence(plan.priceMonthly)
+          : plan?.priceAnnual != null
+            ? `${formatPence(plan.priceAnnual)}/yr`
+            : ""
+        : n.paid && n.monthlyPrice != null
+          ? formatPence(n.monthlyPrice)
+          : "";
+    const label =
+      kind === "plan"
+        ? `${n.name}${n.paid ? ", you pay for this" : ""}`
+        : `${n.name}${reached ? ", included" : ""}${n.overlap ? `, you get it ${n.count} times` : ""}${n.paid ? ", you also pay directly" : ""}`;
+    const delay = reached || n.overlap ? landDelay(id) : 0;
+    return (
+      <li key={id} className="node-wrap" ref={register(id)}>
+        <button
+          type="button"
+          className={`node node-${kind}`}
+          aria-pressed={n.paid}
+          aria-label={label}
+          data-lit={kind !== "plan" && reached}
+          data-overlap={n.overlap}
+          style={{ ["--d" as string]: `${delay}ms` }}
+          onClick={() => onToggle(id)}
+        >
+          <span className="node-dot" aria-hidden="true" />
+          <span className="node-name">{n.name}</span>
+          {n.overlap && (
+            <span className="badge" aria-hidden="true">
+              ×{n.count}
+            </span>
+          )}
+          {meta && (
+            <span className="node-meta tabular" aria-hidden="true">
+              {meta}
+            </span>
+          )}
+        </button>
+        {(n.paid || reached || kind === "plan" || perk) && (
+          <button type="button" className="node-more" aria-label={`Details for ${n.name}`} onClick={() => onDetails(id)}>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
+      </li>
+    );
+  };
+
+  return (
+    <div className="graph" ref={container}>
+      <Edges
+        result={result}
+        boxes={boxes}
+        width={size.w}
+        height={size.h}
+        horizontal={horizontal}
+        columnOf={columnOf}
+        drawMs={DRAW_MS}
+        staggerMs={COLUMN_STAGGER_MS}
+      />
+      <section className="col col-pay" aria-labelledby="col-pay" ref={register("§0")}>
+        <h2 className="col-title" id="col-pay">
+          You pay
+        </h2>
+        <ul className="col-list">{columns.pay.map((id) => renderNode(id, "plan"))}</ul>
+        <button type="button" className="add-plan" onClick={onSearch}>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
+          Add another plan
+        </button>
+      </section>
+      {columns.members.length > 0 && (
+        <section className="col col-members" aria-labelledby="col-members" ref={register("§1")}>
+          <h2 className="col-title" id="col-members">
+            Memberships
+          </h2>
+          <ul className="col-list">{columns.members.map((id) => renderNode(id, "member"))}</ul>
+        </section>
+      )}
+      <section className="col col-perks" aria-labelledby="col-perks" ref={register("§2")}>
+        <h2 className="col-title" id="col-perks">
+          Perks
+        </h2>
+        <ul className="col-list">{columns.perks.map((id) => renderNode(id, "perk"))}</ul>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest";
+import { dependentsOf, indexCatalogue, reach, type Selection } from "../../src/lib/reach";
+import { fixture } from "./fixture";
+
+const ix = indexCatalogue(fixture);
+const TODAY = "2026-12-08";
+const run = (paid: string[], extra: Partial<Selection> = {}) =>
+  reach(ix, { paid, annual: [], ...extra }, TODAY);
+
+describe("reach", () => {
+  it("matches the design canvas default scenario: £14.98 paid twice", () => {
+    const r = run(["monzo-perks", "sky-ultimate-tv", "uber-one", "disney-plus"]);
+    expect(r.saving).toBe(1498);
+    expect(r.nodes.get("disney-plus")!.count).toBe(3);
+    expect(r.nodes.get("uber-one")!.count).toBe(2);
+    expect(r.overlaps.map((n) => n.id)).toEqual(["disney-plus", "uber-one"]);
+  });
+
+  it("lights nothing for an empty selection", () => {
+    const r = run([]);
+    expect(r.saving).toBe(0);
+    expect(r.includedCount).toBe(0);
+    expect([...r.nodes.values()].some((n) => n.lit)).toBe(false);
+    expect(r.edges.every((e) => e.state === "off")).toBe(true);
+  });
+
+  it("follows chains: bank -> membership", () => {
+    const r = run(["monzo-perks"]);
+    expect(r.nodes.get("uber-one")!.lit).toBe(true);
+    expect(r.nodes.get("railcard")!.lit).toBe(true);
+  });
+
+  it("does not unlock paidDirect perks for a membership received free", () => {
+    const r = run(["monzo-perks"]);
+    const disney = r.nodes.get("disney-plus")!;
+    expect(disney.count).toBe(0);
+    const edge = r.edges.find((e) => e.edge.from === "uber-one" && e.edge.to === "disney-plus")!;
+    expect(edge.state).toBe("blocked");
+    expect(edge.reason).toMatch(/pay for Uber One yourself/);
+  });
+
+  it("unlocks paidDirect perks when the membership is paid for", () => {
+    const r = run(["uber-one"]);
+    expect(r.nodes.get("disney-plus")!.count).toBe(1);
+    expect(r.nodes.get("disney-plus")!.overlap).toBe(false);
+  });
+
+  it("counts free-only perks as included but adds nothing to the saving", () => {
+    const r = run(["monzo-perks", "railcard"]);
+    const railcard = r.nodes.get("railcard")!;
+    expect(railcard.overlap).toBe(true);
+    expect(railcard.saving).toBe(0);
+    expect(r.saving).toBe(0);
+  });
+
+  it("treats pick-one options as an overlap only with a real source", () => {
+    const both = run(["club-lloyds", "ee-extras"]);
+    // Disney+: Lloyds option + EE trial -> not an overlap; nothing paid.
+    expect(both.nodes.get("disney-plus")!.overlap).toBe(false);
+    const paid = run(["club-lloyds", "disney-plus"]);
+    expect(paid.nodes.get("disney-plus")!.overlap).toBe(true);
+    expect(paid.saving).toBe(999);
+  });
+
+  it("gives a pick-one group to the most valuable item only", () => {
+    const r = run(["ee-extras", "netflix", "apple-music"]);
+    expect(r.nodes.get("netflix")!.overlap).toBe(true);
+    expect(r.nodes.get("apple-music")!.overlap).toBe(true);
+    expect(r.nodes.get("apple-music")!.saving).toBe(1099);
+    expect(r.nodes.get("netflix")!.saving).toBe(0);
+    expect(r.saving).toBe(1099);
+  });
+
+  it("prefers a plain inclusion over spending a pick", () => {
+    const r = run(["ee-extras", "sky-ultimate-tv", "netflix", "apple-music"]);
+    // Netflix is covered by Sky, so EE's pick goes to Apple Music.
+    expect(r.saving).toBe(599 + 1099);
+  });
+
+  it("shows trials but never counts them", () => {
+    const r = run(["ee-extras", "disney-plus"]);
+    const disney = r.nodes.get("disney-plus")!;
+    expect(disney.lit).toBe(true);
+    expect(disney.via.map((v) => v.state)).toEqual(["trial"]);
+    expect(disney.count).toBe(1);
+    expect(r.saving).toBe(0);
+  });
+
+  it("drops edges past expiresAt", () => {
+    const r = run(["monzo-perks", "old-promo"]);
+    expect(r.nodes.get("old-promo")!.overlap).toBe(false);
+    const before = reach(ix, { paid: ["monzo-perks", "old-promo"], annual: [] }, "2026-01-15");
+    expect(before.nodes.get("old-promo")!.overlap).toBe(true);
+  });
+
+  it("applies the 18 to 24 condition only when set", () => {
+    expect(run(["monzo-perks", "young-perk"]).saving).toBe(0);
+    expect(run(["monzo-perks", "young-perk"], { age18to24: true }).saving).toBe(200);
+  });
+
+  it("uses the annual price when billed yearly", () => {
+    const r = run(["monzo-perks", "uber-one"], { annual: ["uber-one"] });
+    expect(r.nodes.get("uber-one")!.saving).toBe(Math.round(4999 / 12));
+  });
+
+  it("values what is included, one pick per group, as a floor", () => {
+    // Sky: Disney+ 9.99 + Netflix 5.99. EE extras: best of Netflix/Apple Music = 10.99.
+    const r = run(["sky-ultimate-tv", "ee-extras"]);
+    expect(r.includedValue).toBe(999 + 599 + 1099);
+    // Monzo: Uber One 4.99; Railcard and Greggs have no price.
+    expect(run(["monzo-perks"]).includedValue).toBe(499);
+  });
+
+  it("terminates on cycles", () => {
+    const r = run(["loop-a"]);
+    expect(r.nodes.get("loop-b")!.lit).toBe(true);
+    expect(r.nodes.get("loop-a")!.count).toBe(2);
+  });
+
+  it("ignores unknown ids", () => {
+    const r = run(["nope", "monzo-perks"]);
+    expect(r.nodes.has("nope")).toBe(false);
+    expect(r.nodes.get("railcard")!.lit).toBe(true);
+  });
+
+  it("lists perks that depend on paying for a membership yourself", () => {
+    const r = run(["uber-one"]);
+    expect(dependentsOf(r, ix, "uber-one").map((d) => d.edge.to)).toEqual(["disney-plus"]);
+  });
+});

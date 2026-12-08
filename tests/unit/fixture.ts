@@ -1,0 +1,65 @@
+import { Catalogue, type CatalogueInput } from "../../data/schema";
+
+const src = "https://example.com/terms";
+const checkedAt = "2026-12-01";
+const e = (from: string, to: string, extra: Record<string, unknown> = {}) => ({
+  from,
+  to,
+  kind: "included" as const,
+  sourceUrl: src,
+  quote: `${from} includes ${to}`,
+  checkedAt,
+  ...extra,
+});
+
+/** Mirrors the approved design canvas so its default scenario can be asserted. */
+export const fixtureInput: CatalogueInput = {
+  version: 1,
+  updatedAt: checkedAt,
+  providers: [
+    { id: "monzo", name: "Monzo", kind: "bank" },
+    { id: "sky", name: "Sky", kind: "tv" },
+    { id: "uber", name: "Uber", kind: "membership" },
+    { id: "lloyds", name: "Lloyds", kind: "bank" },
+    { id: "ee", name: "EE", kind: "mobile" },
+    { id: "loop", name: "Loop", kind: "membership" },
+  ],
+  plans: [
+    { id: "monzo-perks", providerId: "monzo", name: "Monzo Perks", priceMonthly: 900, sourceUrl: src, checkedAt },
+    { id: "sky-ultimate-tv", providerId: "sky", name: "Sky Ultimate TV", priceMonthly: 2400, sourceUrl: src, checkedAt },
+    { id: "uber-one", providerId: "uber", name: "Uber One", priceMonthly: 499, priceAnnual: 4999, sourceUrl: src, checkedAt },
+    { id: "club-lloyds", providerId: "lloyds", name: "Club Lloyds", priceMonthly: 500, sourceUrl: src, checkedAt },
+    { id: "ee-extras", providerId: "ee", name: "EE plan with Extras", priceMonthly: 3000, sourceUrl: src, checkedAt },
+    { id: "loop-a", providerId: "loop", name: "Loop A", priceMonthly: 100, sourceUrl: src, checkedAt },
+    { id: "loop-b", providerId: "loop", name: "Loop B", priceMonthly: 100, sourceUrl: src, checkedAt },
+  ],
+  perks: [
+    { id: "disney-plus", name: "Disney+", directPriceMonthly: 999, sourceUrl: src, checkedAt },
+    { id: "netflix", name: "Netflix", directPriceMonthly: 599, sourceUrl: src, checkedAt },
+    { id: "apple-music", name: "Apple Music", directPriceMonthly: 1099, sourceUrl: src, checkedAt },
+    { id: "railcard", name: "Railcard", directPriceMonthly: null, sourceUrl: src, checkedAt },
+    { id: "greggs-treat", name: "Greggs treat", directPriceMonthly: null, sourceUrl: src, checkedAt },
+    { id: "cinema", name: "Cinema tickets", directPriceMonthly: null, sourceUrl: src, checkedAt },
+    { id: "old-promo", name: "Old promo", directPriceMonthly: 300, sourceUrl: src, checkedAt },
+    { id: "young-perk", name: "Young perk", directPriceMonthly: 200, sourceUrl: src, checkedAt },
+  ],
+  edges: [
+    e("monzo-perks", "uber-one"),
+    e("monzo-perks", "railcard"),
+    e("monzo-perks", "greggs-treat"),
+    e("sky-ultimate-tv", "disney-plus"),
+    e("sky-ultimate-tv", "netflix"),
+    e("uber-one", "disney-plus", { kind: "conditional", condition: "paidDirect" }),
+    e("club-lloyds", "disney-plus", { kind: "pickOne", group: "lifestyle" }),
+    e("club-lloyds", "cinema", { kind: "pickOne", group: "lifestyle" }),
+    e("ee-extras", "netflix", { kind: "pickOne", group: "extras" }),
+    e("ee-extras", "apple-music", { kind: "pickOne", group: "extras" }),
+    e("ee-extras", "disney-plus", { kind: "trial", duration: "6 months" }),
+    e("monzo-perks", "old-promo", { expiresAt: "2026-01-31" }),
+    e("monzo-perks", "young-perk", { kind: "conditional", condition: "age18to24" }),
+    e("loop-a", "loop-b"),
+    e("loop-b", "loop-a"),
+  ],
+};
+
+export const fixture = Catalogue.parse(fixtureInput);

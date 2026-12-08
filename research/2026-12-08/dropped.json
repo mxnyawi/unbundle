@@ -1,0 +1,87 @@
+[
+ [
+  "monzo-extra",
+  "uber-one",
+  "unverified"
+ ],
+ [
+  "club-lloyds",
+  "disney-plus-standard-ads",
+  "unverified"
+ ],
+ [
+  "club-lloyds",
+  "cinema-tickets",
+  "unverified"
+ ],
+ [
+  "club-lloyds",
+  "magazines",
+  "unverified"
+ ],
+ [
+  "club-lloyds",
+  "gourmet-society",
+  "unverified"
+ ],
+ [
+  "revolut-premium",
+  "travel-insurance",
+  "unverified"
+ ],
+ [
+  "ee-tv-full-works",
+  "now-cinema",
+  "unverified"
+ ],
+ [
+  "three-value-sim",
+  "paramount-plus-standard",
+  "unverified"
+ ],
+ [
+  "amazon-prime-annual",
+  "prime-video",
+  "duplicate tier"
+ ],
+ [
+  "amazon-prime-annual",
+  "amazon-music-prime",
+  "duplicate tier"
+ ],
+ [
+  "amazon-prime-annual",
+  "prime-gaming",
+  "duplicate tier"
+ ],
+ [
+  "amazon-prime-annual",
+  "deliveroo-plus-silver",
+  "duplicate tier"
+ ],
+ [
+  "amazon-prime-young-adult",
+  "deliveroo-plus-silver",
+  "unverified"
+ ],
+ [
+  "youtube-premium",
+  "youtube-music-premium",
+  "unverified"
+ ],
+ [
+  "monzo-extra",
+  "*",
+  "plan has no verified inclusions"
+ ],
+ [
+  "monzo-max-family",
+  "*",
+  "plan has no verified inclusions"
+ ],
+ [
+  "three-value-sim",
+  "*",
+  "plan has no verified inclusions"
+ ]
+]

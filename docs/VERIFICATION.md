@@ -1,0 +1,97 @@
+# Data verification, 8 December 2026
+
+Before the first catalogue shipped, every claim in the PRD and every plan in the
+v1 seed set was checked against the provider's own pages. This file records
+what was checked, what changed, and what is still open. The raw findings,
+with the exact quote for every claim, are in
+[`research/2026-12-08/`](../research/2026-12-08/).
+
+## Method
+
+- Four research passes: banks, mobile and TV, memberships and direct
+  prices, and cancel pages.
+- Rule: a claim counts only if it was read on the provider's own domain on
+  8 December 2026, with the exact sentence quoted. News articles and resellers
+  could point the way but were never used as the source.
+- Anything a site blocked was marked unverified. Nobody tried to get round a
+  block.
+- [`merge.py`](../research/2026-12-08/merge.py) imports only verified
+  claims into `data/catalogue.json`. Every edge carries `sourceUrl`, `quote` and
+  `checkedAt`.
+
+## Result
+
+| | Count |
+|---|---|
+| Providers | 20 |
+| Plans | 45 |
+| Perks | 32 |
+| Inclusions (edges), all verified | 124 |
+| Claims dropped as unverified or duplicate | 17 (listed in [`dropped.json`](../research/2026-12-08/dropped.json)) |
+| Official cancel pages verified | 11 of 17 services |
+
+## PRD claims, checked
+
+| PRD claim | Finding | Catalogue |
+|---|---|---|
+| "An annual Uber One membership includes a year of Disney+, found only in the app" | **Partly wrong.** It is a time-limited promotion (to 24 May 2027) for annual members billed by Uber. It covers 12 months of Disney+ Standard. **Only new or returning Disney+ subscribers qualify**, so someone already paying for Disney+ cannot use it. You claim it in the app, but the code is redeemed on disneyplus.com, and it rolls into paid Disney+ afterwards. | `conditional: newCustomer` with an end date. Shown, never counted as a saving. |
+| "Sky Ultimate TV also includes Disney+" | **True, with a tier.** It is Disney+ Standard with Ads. Ultimate also includes Netflix Standard with adverts, HBO Max Basic with Ads, hayu and discovery+. The £24 price is for new customers; the offer listed ends 9 Dec 2026. Sky Essential TV does **not** include Disney+. | `included`, tier recorded. |
+| "Monzo Perks includes Uber One" | **True.** It is an annual membership, also on Max. If you already pay for Uber One, Monzo's starts when yours ends, so a double payment lasts only until your renewal. | `included`, with that note. |
+| Monzo Perks price shown in the mockup (£9) | **True from 2026.** Perks rose from £7 to £9 and Max from £17 to £19 (new customers from 13 Aug 2026). | £9.00 and £19.00 |
+| "Monzo Perks: Greggs treat, Railcard" | **True.** Perks now also include a monthly Vue ticket and YouTube Premium Lite. The Railcard comes through Trainline; a fee applies if you cancel Perks after claiming it. | `included` |
+| "Club Lloyds: pick one, including Disney+" | **Unverified.** Every lloydsbank.com page refused automated access. Secondary sources say the Disney+ option is Standard with Ads for 12 months. | **Not in v1.** Needs a person to check. |
+| "EE Inclusive Extras: pick one" | **True, but the lists differ by plan.** All Rounder: Apple Music, Apple TV, Netflix (Standard with adverts), Google AI Plus. Full Works: Apple One, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate, Google AI Pro. Disney+ is **not** an option. Swappable every 30 days. | `pickOne`, two groups |
+| "O2 includes Disney+ / Prime" | **Only on the Ultimate plan**, which includes one Extra for the life of the plan: Disney+ Premium, Prime or Cafeyn. Classic and Plus get 3 or 6 months free, then it becomes paid. O2 has **no** Netflix or Spotify extras. | Ultimate `pickOne`; Classic and Plus `trial` |
+| "Vodafone Entertainment includes streaming" | **True.** You choose Disney+ Standard or Amazon Prime once, for the 24-month contract. Netflix, Spotify and NOW are no longer included. | `pickOne` |
+| Revolut Premium, Metal, Ultra perks | **Unverified.** revolut.com refused automated access on every page. | **Not in v1.** Needs a person to check. |
+| Virgin Media includes Disney+ | **False.** Disney+ costs extra; only Netflix Standard with adverts is included. | Netflix only |
+| Amazon Prime includes Deliveroo Plus | **True, Silver tier**, for at least 12 months while you keep Prime. | `included`, tier Silver |
+| Uber One price | £4.99 a month or £49.99 a year on Uber's own page. Figures of £5.99 or £59.99 found in search results could not be confirmed. | £4.99 / £49.99 |
+
+## How it changes the product
+
+1. **The mockup's £14.98 becomes £11.98.** The default scenario is Monzo
+   Perks and Sky Ultimate TV, paying Uber One and Disney+ directly. The
+   mockup counted Disney+ three times (Sky, Uber One, direct), but the Uber One
+   route excludes current Disney+ subscribers. With real data Disney+ is ×2
+   (£6.99, the Standard with Ads floor) and Uber One is ×2 (£4.99). The unit
+   tests keep the mockup's figure on a fixture so the engine stays checked
+   against the approved design.
+2. **Tiers matter.** Bundles mostly include the cheapest tier with adverts.
+   The catalogue keeps one node per service (Disney+, Netflix, HBO Max), records
+   the tier on each edge, and prices the service at its cheapest verified tier.
+   The saving shown is therefore a floor.
+3. **"Paying twice" is often temporary or blocked by the provider.** Monzo
+   queues Uber One behind an existing membership, and Uber excludes existing
+   Disney+ subscribers. The perk sheet says so.
+4. **Several prices have no trustworthy public figure.** Paramount+ (reseller
+   page only), discovery+ and TNT Sports (2025 press only), Deliveroo Plus (the
+   FAQ contradicts itself) and Railcards (many types) count as included but add
+   £0 to the saving until someone verifies a price.
+
+## Still open: needs a person
+
+These pages refuse automated requests, and the PRD rules out scraping around a
+block. Each needs a contributor to read the page in a browser and open a PR
+with the quote.
+
+- [ ] Club Lloyds lifestyle benefits (Disney+, cinema, magazines, Gourmet Society)
+- [ ] Revolut Plus, Premium, Metal, Ultra: prices and partner subscriptions
+- [ ] Halifax Reward
+- [ ] Prime Video standalone price; YouTube Premium prices (the page renders with JavaScript)
+- [ ] Just Eat+ (blocked)
+- [ ] Prime for Young Adults including Deliveroo Plus
+- [ ] EE TV Full Works including NOW Cinema (EE and BT pages disagree)
+- [ ] Three Value SIM including Paramount+ (the price guide and FAQ disagree)
+- [ ] Cancel pages for Xbox, Audible, Amazon Prime, Clubcard Plus, Paramount+, discovery+ UK
+- [ ] Sky cancel steps (the help page has headings only)
+
+## Freshness from here
+
+- Every edge shows "checked N days ago" in the app.
+- The Worker's scheduled job re-reads each source page and checks that the
+  quoted sentence is still there. If the wording has gone, it marks the source
+  "needs review" on `/status` and, with `GITHUB_TOKEN` set, opens an issue.
+- A source that fails three times is marked for a manual check. The job never
+  retries around a block.
+- Run the same check locally with `npm run check-sources`.

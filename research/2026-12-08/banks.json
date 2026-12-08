@@ -1,0 +1,1055 @@
+{
+  "providers": [
+    {
+      "id": "monzo",
+      "name": "Monzo",
+      "kind": "bank"
+    },
+    {
+      "id": "revolut",
+      "name": "Revolut",
+      "kind": "bank"
+    },
+    {
+      "id": "lloyds",
+      "name": "Lloyds Bank",
+      "kind": "bank"
+    },
+    {
+      "id": "halifax",
+      "name": "Halifax",
+      "kind": "bank"
+    },
+    {
+      "id": "barclays",
+      "name": "Barclays",
+      "kind": "bank"
+    },
+    {
+      "id": "nationwide",
+      "name": "Nationwide",
+      "kind": "bank"
+    },
+    {
+      "id": "natwest",
+      "name": "NatWest",
+      "kind": "bank"
+    },
+    {
+      "id": "rbs",
+      "name": "Royal Bank of Scotland",
+      "kind": "bank"
+    },
+    {
+      "id": "hsbc",
+      "name": "HSBC UK",
+      "kind": "bank"
+    },
+    {
+      "id": "virgin-money",
+      "name": "Virgin Money",
+      "kind": "bank"
+    },
+    {
+      "id": "chase-uk",
+      "name": "Chase UK",
+      "kind": "bank"
+    }
+  ],
+  "plans": [
+    {
+      "id": "monzo-extra",
+      "providerId": "monzo",
+      "name": "Monzo Extra",
+      "priceMonthly": 300,
+      "priceAnnual": null,
+      "cancelUrl": "https://monzo.com/help/monzo-perks/upgrade-downgrade-plans",
+      "sourceUrl": "https://monzo.com/current-account/extra",
+      "checkedAt": "2026-12-08",
+      "quote": "Upgrade to the bank account that makes budgeting a breeze - for £3 a month."
+    },
+    {
+      "id": "monzo-perks",
+      "providerId": "monzo",
+      "name": "Monzo Perks",
+      "priceMonthly": 900,
+      "priceAnnual": null,
+      "cancelUrl": "https://monzo.com/help/monzo-perks/perks-cancellation-fee",
+      "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
+      "checkedAt": "2026-12-08",
+      "quote": "Monzo Perks is £9 a month.",
+      "notes": "Price rose from £7 to £9: new sign-ups from 13 Aug 2026, existing customers from first billing date on/after 14 Oct 2026 (source: https://monzo.com/help/monzo-perks/monzo-plan-price-change). No minimum term, but cancelling after claiming a Railcard incurs a fee (£23 in cooling-off; otherwise pro-rata at £2.09/month to next anniversary). 18+, UK resident."
+    },
+    {
+      "id": "monzo-max",
+      "providerId": "monzo",
+      "name": "Monzo Max",
+      "priceMonthly": 1900,
+      "priceAnnual": null,
+      "cancelUrl": "https://monzo.com/help/monzo-perks/upgrade-downgrade-plans",
+      "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
+      "checkedAt": "2026-12-08",
+      "quote": "Max is £19 a month, or £23 a month if you add your family.",
+      "notes": "Was £17 before the 2026 price change. 18-69 to apply, 3 months minimum term; cannot downgrade during minimum term. Family add-on +£4/month extends phone, travel and breakdown cover."
+    },
+    {
+      "id": "monzo-max-family",
+      "providerId": "monzo",
+      "name": "Monzo Max (with family add-on)",
+      "priceMonthly": 2300,
+      "priceAnnual": null,
+      "cancelUrl": "https://monzo.com/help/monzo-perks/upgrade-downgrade-plans",
+      "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
+      "checkedAt": "2026-12-08",
+      "quote": "Max is £19 a month, or £23 a month if you add your family.",
+      "notes": "Was £22 before the 2026 price change. Family members covered under main policy for phone, travel and breakdown."
+    },
+    {
+      "id": "revolut-plus",
+      "providerId": "revolut",
+      "name": "Revolut Plus",
+      "priceMonthly": null,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "notes": "revolut.com returned HTTP 403 on every page tried; price not verified."
+    },
+    {
+      "id": "revolut-premium",
+      "providerId": "revolut",
+      "name": "Revolut Premium",
+      "priceMonthly": null,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "notes": "revolut.com blocked (403). Search snippets only (not fetched): £8.99/month."
+    },
+    {
+      "id": "revolut-metal",
+      "providerId": "revolut",
+      "name": "Revolut Metal",
+      "priceMonthly": null,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "notes": "revolut.com blocked (403). Search snippets only (not fetched): £16.99/month."
+    },
+    {
+      "id": "revolut-ultra",
+      "providerId": "revolut",
+      "name": "Revolut Ultra",
+      "priceMonthly": null,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "notes": "revolut.com blocked (403). Search snippets only (not fetched): £60/month."
+    },
+    {
+      "id": "club-lloyds",
+      "providerId": "lloyds",
+      "name": "Club Lloyds",
+      "priceMonthly": null,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "notes": "Every lloydsbank.com page and PDF fetched (product page, lifestyle-benefits page, T&Cs PDF, monetary-value PDF) returned a bot/error page (Error 1007). Fee and fee-waiver condition not verified."
+    },
+    {
+      "id": "halifax-reward",
+      "providerId": "halifax",
+      "name": "Halifax Reward Current Account",
+      "priceMonthly": null,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "confidence": "unverified",
+      "notes": "halifax.co.uk returned the same error page as Lloyds; not verified. Likely cashback-only, but could not confirm."
+    },
+    {
+      "id": "barclays-blue-rewards",
+      "providerId": "barclays",
+      "name": "Barclays Blue Rewards",
+      "priceMonthly": 500,
+      "priceAnnual": null,
+      "cancelUrl": "https://www.barclays.co.uk/current-accounts/blue-rewards/",
+      "sourceUrl": "https://www.barclays.co.uk/current-accounts/blue-rewards/",
+      "checkedAt": "2026-12-08",
+      "quote": "all for just £5 a month",
+      "notes": "Conditions: 18+, UK resident, eligible current account, 'Have at least £800 paid into your nominated account every month', registered for Barclays app, email address. Page says 'Cancel any time.' The help URL /help/accounts/added-features/leave-blue-rewards/ now 301-redirects to this page."
+    },
+    {
+      "id": "barclays-premier",
+      "providerId": "barclays",
+      "name": "Barclays Premier Banking",
+      "priceMonthly": 0,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.barclays.co.uk/premier-banking/",
+      "checkedAt": "2026-12-08",
+      "quote": null,
+      "notes": "Page lists no monthly fee for the Premier Current Account (treated as 0 but not explicitly stated as free). Apple TV included 'at no extra cost'. Travel/breakdown and tech insurance on Premier are offered as separate paid packs, not included."
+    },
+    {
+      "id": "barclays-travel-pack",
+      "providerId": "barclays",
+      "name": "Barclays Travel Pack",
+      "priceMonthly": 1750,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
+      "checkedAt": "2026-12-08",
+      "quote": "£17.50 a month.",
+      "notes": "Add-on pack. Page does not state minimum term or whether a Barclays current account is required (Premier page mentions a six-month minimum term for travel/breakdown)."
+    },
+    {
+      "id": "barclays-travel-plus-pack",
+      "providerId": "barclays",
+      "name": "Barclays Travel Plus Pack",
+      "priceMonthly": 2600,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
+      "checkedAt": "2026-12-08",
+      "quote": "£26.00 a month.",
+      "notes": "Travel Pack plus fast-track security discount, six free lounge visits a year, digital concierge."
+    },
+    {
+      "id": "barclays-breakdown-cover-pack",
+      "providerId": "barclays",
+      "name": "Barclays Breakdown Cover Pack",
+      "priceMonthly": 900,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
+      "checkedAt": "2026-12-08",
+      "quote": "£9 a month."
+    },
+    {
+      "id": "nationwide-flexplus",
+      "providerId": "nationwide",
+      "name": "Nationwide FlexPlus",
+      "priceMonthly": 1800,
+      "priceAnnual": null,
+      "cancelUrl": "https://www.nationwide.co.uk/current-accounts/help/change-current-account/",
+      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus/",
+      "checkedAt": "2026-12-08",
+      "quote": "With FlexPlus, you'll be charged £18 a month.",
+      "notes": "18+ to apply. From 1 Dec 2026 onward travel and European breakdown cover underwritten by AA Underwriting Insurance Company Limited. Cancel URL is the generic 'change your account type' help page."
+    },
+    {
+      "id": "natwest-reward-silver",
+      "providerId": "natwest",
+      "name": "NatWest Reward Silver",
+      "priceMonthly": 1200,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "checkedAt": "2026-12-08",
+      "quote": "£12 monthly fee"
+    },
+    {
+      "id": "natwest-reward-platinum",
+      "providerId": "natwest",
+      "name": "NatWest Reward Platinum",
+      "priceMonthly": 2300,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "checkedAt": "2026-12-08",
+      "quote": "£23 monthly fee",
+      "notes": "'Specific account eligibility criteria and fees apply.' Third-party pages still show £22 (old price)."
+    },
+    {
+      "id": "natwest-premier-reward-black",
+      "providerId": "natwest",
+      "name": "NatWest Premier Reward Black",
+      "priceMonthly": 3900,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "checkedAt": "2026-12-08",
+      "quote": "£39 monthly fee",
+      "notes": "'Premier eligibility criteria apply.'"
+    },
+    {
+      "id": "rbs-reward-silver",
+      "providerId": "rbs",
+      "name": "RBS Reward Silver",
+      "priceMonthly": 1200,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "checkedAt": "2026-12-08",
+      "quote": "£12 monthly fee"
+    },
+    {
+      "id": "rbs-reward-platinum",
+      "providerId": "rbs",
+      "name": "RBS Reward Platinum",
+      "priceMonthly": 2300,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "checkedAt": "2026-12-08",
+      "quote": "£23 monthly fee"
+    },
+    {
+      "id": "rbs-premier-reward-black",
+      "providerId": "rbs",
+      "name": "RBS Premier Reward Black",
+      "priceMonthly": 3900,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "checkedAt": "2026-12-08",
+      "quote": "£39 monthly fee",
+      "notes": "'Premier eligibility criteria apply.'"
+    },
+    {
+      "id": "hsbc-premier",
+      "providerId": "hsbc",
+      "name": "HSBC Premier Bank Account",
+      "priceMonthly": 0,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.hsbc.co.uk/premier/",
+      "checkedAt": "2026-12-08",
+      "quote": "Unlock a world of benefits with no monthly fee.",
+      "notes": "Eligibility: individual annual income of at least £100,000 paid into the account, or £100,000 savings/investments with HSBC UK, or Premier status elsewhere. A separate £500 switching offer ends 10 Dec 2026."
+    },
+    {
+      "id": "virgin-money-club-m",
+      "providerId": "virgin-money",
+      "name": "Virgin Money Club M Account",
+      "priceMonthly": 1400,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://uk.virginmoney.com/current-accounts/club-m-account/",
+      "checkedAt": "2026-12-08",
+      "quote": "The £14.00 monthly fee is for maintaining the account.",
+      "notes": "18+ UK resident. Travel insurance: all adults insured must be under 75. Insurance benefit changes from 31 Dec 2026 and 1 Feb 2027 (see changes page) - no benefit removed wholesale, some exclusions added."
+    },
+    {
+      "id": "chase-protect",
+      "providerId": "chase-uk",
+      "name": "Chase Protect (add-on to Chase current account)",
+      "priceMonthly": 1250,
+      "priceAnnual": null,
+      "cancelUrl": null,
+      "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
+      "checkedAt": "2026-12-08",
+      "quote": "You'll get worldwide travel insurance, mobile phone insurance and UK breakdown cover, all for just £12.50 a month.",
+      "notes": "Launched 4 Feb 2026; add-on to Chase current account; must be aged between 18 and 69. Cancellation FAQ answer not visible in fetch."
+    }
+  ],
+  "perks": [
+    {
+      "id": "railcard",
+      "name": "Railcard (annual)",
+      "directPriceMonthly": null,
+      "directPlanName": "16-25 / 26-30 / Senior / Two Together / Network / Family & Friends Railcard, £35 for 1 year",
+      "sourceUrl": "https://www.railcard.co.uk/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "greggs-treat",
+      "name": "Weekly Greggs treat",
+      "directPriceMonthly": null,
+      "directPlanName": null,
+      "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
+      "checkedAt": "2026-12-08",
+      "notes": "Not sold as a subscription; one sausage roll, regular hot drink, doughnut or muffin per week."
+    },
+    {
+      "id": "cinema-tickets",
+      "name": "Cinema tickets (Monzo: one Vue ticket per month + 10% off food/soft drinks)",
+      "directPriceMonthly": null,
+      "directPlanName": null,
+      "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "uber-one",
+      "name": "Uber One",
+      "directPriceMonthly": 499,
+      "directPlanName": "Uber One, £4.99/month or £49.99/year",
+      "sourceUrl": "https://www.uber.com/gb/en/u/uber-one/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "youtube-premium-lite",
+      "name": "YouTube Premium Lite",
+      "directPriceMonthly": 799,
+      "directPlanName": "YouTube Premium Lite (usually £7.99/month per Monzo; youtube.com page showed no price when fetched)",
+      "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-plan-price-change",
+      "checkedAt": "2026-12-08",
+      "notes": "Different tier from youtube-premium: excludes Music and Shorts."
+    },
+    {
+      "id": "apple-tv-plus",
+      "name": "Apple TV (formerly Apple TV+)",
+      "directPriceMonthly": 999,
+      "directPlanName": "Apple TV monthly, £9.99",
+      "sourceUrl": "https://www.apple.com/uk/apple-tv-plus/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "disney-plus-standard-ads",
+      "name": "Disney+ Standard With Ads",
+      "directPriceMonthly": 699,
+      "directPlanName": "Standard With Ads £6.99/month",
+      "sourceUrl": "https://www.disneyplus.com/en-gb",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "magazines",
+      "name": "Magazine subscription",
+      "directPriceMonthly": null,
+      "directPlanName": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "gourmet-society",
+      "name": "Gourmet Society",
+      "directPriceMonthly": null,
+      "directPlanName": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "tastecard",
+      "name": "tastecard",
+      "directPriceMonthly": null,
+      "directPlanName": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08",
+      "notes": "tastecard.co.uk returned 403; direct price not verified."
+    },
+    {
+      "id": "travel-insurance",
+      "name": "Travel insurance",
+      "directPriceMonthly": null,
+      "directPlanName": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "phone-insurance",
+      "name": "Mobile phone insurance",
+      "directPriceMonthly": null,
+      "directPlanName": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "breakdown-cover",
+      "name": "Breakdown cover",
+      "directPriceMonthly": null,
+      "directPlanName": null,
+      "sourceUrl": null,
+      "checkedAt": "2026-12-08"
+    }
+  ],
+  "edges": [
+    {
+      "from": "monzo-perks",
+      "to": "railcard",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
+      "quote": "Claim an annual Railcard every year to save 1/3 or more on eligible train journeys.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Issued via Trainline 'if you're eligible'; cancelling Perks after claiming means paying a fee to keep it."
+    },
+    {
+      "from": "monzo-perks",
+      "to": "greggs-treat",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
+      "quote": "Claim a sausage roll, regular sized hot drink, doughnut or muffin every week at Greggs.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "monzo-perks",
+      "to": "uber-one",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
+      "quote": "Enjoy £0 Delivery Fee and 5-10% credit back on eligible orders and rides.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Listed under heading 'Annual Uber One Membership'. T&Cs v1.6 (13 Aug 2026) list 'An Uber One membership' with no duration/new-member restriction stated."
+    },
+    {
+      "from": "monzo-perks",
+      "to": "cinema-tickets",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
+      "quote": "Get one cinema ticket at Vue ticket every month, plus 10% off food and non-alcoholic drinks (exclusions apply).",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Vue only, one per month."
+    },
+    {
+      "from": "monzo-perks",
+      "to": "youtube-premium-lite",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
+      "quote": "Watch most videos ad-free, offline and in the background.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "'Music and Shorts are excluded.' This is Premium Lite, not full YouTube Premium."
+    },
+    {
+      "from": "monzo-max",
+      "to": "railcard",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/current-account/plans",
+      "quote": "Comparison table row \"Annual Railcard\": tick under Max",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Also described on https://monzo.com/help/monzo-max/monzo-max-what"
+    },
+    {
+      "from": "monzo-max",
+      "to": "greggs-treat",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/current-account/plans",
+      "quote": "Comparison table row \"Weekly Greggs treat\": tick under Max",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Also described on https://monzo.com/help/monzo-max/monzo-max-what"
+    },
+    {
+      "from": "monzo-max",
+      "to": "cinema-tickets",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/current-account/plans",
+      "quote": "Comparison table row \"Monthly cinema ticket at Vue\": tick under Max",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Also described on https://monzo.com/help/monzo-max/monzo-max-what"
+    },
+    {
+      "from": "monzo-max",
+      "to": "youtube-premium-lite",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/current-account/plans",
+      "quote": "Comparison table row \"YouTube Premium Lite\": tick under Max",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Also described on https://monzo.com/help/monzo-max/monzo-max-what"
+    },
+    {
+      "from": "monzo-max",
+      "to": "uber-one",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
+      "quote": "Enjoy £0 Delivery Fee and 5-10% credit back on eligible orders and rides.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "monzo-max",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
+      "quote": "Multi-trip cover while travelling in the UK and abroad, including winter sports and car hire excess.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "condition": "age18to69",
+      "note": "Must be 18-69 to apply; 3 months minimum."
+    },
+    {
+      "from": "monzo-max",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
+      "quote": "Protect your phone and accessories from loss, theft and accidental damage occurring anywhere in the world.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "monzo-max",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://monzo.com/current-account/plans",
+      "quote": "Comparison table row \"UK & Europe breakdown cover\": tick under Max only",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "monzo-extra",
+      "to": "uber-one",
+      "kind": "trial",
+      "sourceUrl": "https://monzo.com/current-account/plans",
+      "quote": "Comparison table row \"Annual Uber One Membership\": \"3 month free trial\" in the free Monzo and Extra columns",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "unverified",
+      "duration": "3 months",
+      "note": "Conflicts with monzo.com/current-account/extra, which mentions no Uber One trial; table-cell alignment was inferred by the fetch tool. Do not show until confirmed."
+    },
+    {
+      "from": "club-lloyds",
+      "to": "disney-plus-standard-ads",
+      "kind": "pickOne",
+      "sourceUrl": null,
+      "quote": null,
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "unverified",
+      "group": "club-lloyds-lifestyle",
+      "note": "lloydsbank.com blocked every fetch. Search-result snippets (not fetched) say: choose one Lifestyle Benefit per 12 months from 12-month Disney+ Standard With Ads, six Vue/ODEON cinema tickets, a magazine subscription, or Coffee Club + Gourmet Society membership; T&Cs dated 05/26. Candidate source: https://www.lloydsbank.com/current-accounts/club-lifestyle-benefits.html"
+    },
+    {
+      "from": "club-lloyds",
+      "to": "cinema-tickets",
+      "kind": "pickOne",
+      "sourceUrl": null,
+      "quote": null,
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "unverified",
+      "group": "club-lloyds-lifestyle",
+      "note": "lloydsbank.com blocked every fetch. Search-result snippets (not fetched) say: choose one Lifestyle Benefit per 12 months from 12-month Disney+ Standard With Ads, six Vue/ODEON cinema tickets, a magazine subscription, or Coffee Club + Gourmet Society membership; T&Cs dated 05/26. Candidate source: https://www.lloydsbank.com/current-accounts/club-lifestyle-benefits.html"
+    },
+    {
+      "from": "club-lloyds",
+      "to": "magazines",
+      "kind": "pickOne",
+      "sourceUrl": null,
+      "quote": null,
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "unverified",
+      "group": "club-lloyds-lifestyle",
+      "note": "lloydsbank.com blocked every fetch. Search-result snippets (not fetched) say: choose one Lifestyle Benefit per 12 months from 12-month Disney+ Standard With Ads, six Vue/ODEON cinema tickets, a magazine subscription, or Coffee Club + Gourmet Society membership; T&Cs dated 05/26. Candidate source: https://www.lloydsbank.com/current-accounts/club-lifestyle-benefits.html"
+    },
+    {
+      "from": "club-lloyds",
+      "to": "gourmet-society",
+      "kind": "pickOne",
+      "sourceUrl": null,
+      "quote": null,
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "unverified",
+      "group": "club-lloyds-lifestyle",
+      "note": "lloydsbank.com blocked every fetch. Search-result snippets (not fetched) say: choose one Lifestyle Benefit per 12 months from 12-month Disney+ Standard With Ads, six Vue/ODEON cinema tickets, a magazine subscription, or Coffee Club + Gourmet Society membership; T&Cs dated 05/26. Candidate source: https://www.lloydsbank.com/current-accounts/club-lifestyle-benefits.html"
+    },
+    {
+      "from": "barclays-blue-rewards",
+      "to": "apple-tv-plus",
+      "kind": "included",
+      "sourceUrl": "https://www.barclays.co.uk/current-accounts/blue-rewards/",
+      "quote": "Enjoy unlimited access to Apple TV worth £9.99 a month",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "'Must be activated in the Barclays app.' Requires £800/month paid in plus £5 fee. One subscription per person even with multiple accounts. Auto-cancelled on leaving Blue Rewards (unless Premier)."
+    },
+    {
+      "from": "barclays-premier",
+      "to": "apple-tv-plus",
+      "kind": "included",
+      "sourceUrl": "https://www.barclays.co.uk/current-accounts/blue-rewards/apple-tv-plus/",
+      "quote": "Apple TV normally costs £9.99 a month, and is included with Barclays Blue Rewards and Premier, at no extra cost.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "condition": "premierEligibility",
+      "note": "Premier eligibility: £75k gross annual income paid in or £100k savings/investments with Barclays. MLS Season Pass not mentioned on current pages."
+    },
+    {
+      "from": "barclays-travel-pack",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
+      "quote": "Which? Best Buy travel insurance",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Worldwide multi-trip cover including the UK."
+    },
+    {
+      "from": "barclays-travel-pack",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
+      "quote": "RAC complete breakdown cover in the UK and Europe, both roadside and at home",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Quote reconstructed by fetch tool from page summary; verify wording."
+    },
+    {
+      "from": "barclays-travel-plus-pack",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
+      "quote": "Everything in the Travel Pack, plus discounted fast-track airport security, six free airport lounge visits a year, and a 24/7 digital concierge service",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Paraphrase from fetch tool."
+    },
+    {
+      "from": "barclays-travel-plus-pack",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
+      "quote": "Everything in the Travel Pack",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Inherits Travel Pack RAC cover."
+    },
+    {
+      "from": "barclays-breakdown-cover-pack",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
+      "quote": "Get unlimited RAC callouts anywhere in the UK.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "nationwide-flexplus",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus/",
+      "quote": "Worldwide travel insurance cover for your family, for trips up to 31 days",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "nationwide-flexplus",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus/",
+      "quote": "Mobile phone insurance for the whole family",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "nationwide-flexplus",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus/",
+      "quote": "Vehicle breakdown cover in the UK and the rest of Europe",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "natwest-reward-silver",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "quote": "European travel insurance.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Europe only."
+    },
+    {
+      "from": "natwest-reward-silver",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "quote": "Mobile phone insurance.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "natwest-reward-platinum",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "quote": "Worldwide family travel insurance.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "natwest-reward-platinum",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "quote": "UK car breakdown cover.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "UK only."
+    },
+    {
+      "from": "natwest-reward-platinum",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "quote": "Family mobile phone insurance.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "natwest-reward-platinum",
+      "to": "tastecard",
+      "kind": "included",
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "quote": "Tastecard membership.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "natwest-premier-reward-black",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "quote": "Worldwide family travel insurance",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "natwest-premier-reward-black",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "quote": "UK and European breakdown cover.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "natwest-premier-reward-black",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
+      "quote": "Family mobile phone insurance",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "rbs-reward-silver",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "quote": "European travel insurance.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Europe only."
+    },
+    {
+      "from": "rbs-reward-silver",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "quote": "Mobile phone insurance.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "rbs-reward-platinum",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "quote": "Worldwide family travel insurance.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "rbs-reward-platinum",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "quote": "UK car breakdown cover.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "UK only."
+    },
+    {
+      "from": "rbs-reward-platinum",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "quote": "Family mobile phone insurance.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "rbs-reward-platinum",
+      "to": "tastecard",
+      "kind": "included",
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "quote": "Tastecard membership.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "rbs-premier-reward-black",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "quote": "Worldwide family travel insurance",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "rbs-premier-reward-black",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "quote": "UK and European breakdown cover.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "rbs-premier-reward-black",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
+      "quote": "Family mobile phone insurance",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified"
+    },
+    {
+      "from": "hsbc-premier",
+      "to": "travel-insurance",
+      "kind": "conditional",
+      "sourceUrl": "https://www.hsbc.co.uk/premier/",
+      "quote": "Give you and your family peace of mind with HSBC Premier Worldwide Travel Insurance",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "condition": "premierEligibility",
+      "note": "Account has no monthly fee but requires £100k income or £100k savings/investments; UK residents only."
+    },
+    {
+      "from": "virgin-money-club-m",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://uk.virginmoney.com/current-accounts/club-m-account/",
+      "quote": "Worldwide family multi-trip travel insurance.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "All adults insured must be under 75. Enhancements from 1 Feb 2027 per https://uk.virginmoney.com/current-accounts/club-m-account/changes"
+    },
+    {
+      "from": "virgin-money-club-m",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://uk.virginmoney.com/current-accounts/club-m-account/",
+      "quote": "Cover for mobile phones, cameras, tablets and more.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Gadget insurance; from 1 Feb 2027 locator services must be active for loss/theft claims."
+    },
+    {
+      "from": "virgin-money-club-m",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://uk.virginmoney.com/current-accounts/club-m-account/",
+      "quote": "Vehicle rescue day and night.",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "UK and Europe; underwriter changes to Aviva from 31 Dec 2026."
+    },
+    {
+      "from": "chase-protect",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
+      "quote": "Worldwide travel insurance",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Age 18-69. Launch press release: https://www.chase.co.uk/gb/en/media/insurance-launch/"
+    },
+    {
+      "from": "chase-protect",
+      "to": "phone-insurance",
+      "kind": "included",
+      "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
+      "quote": "Mobile phone insurance",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Age 18-69. Launch press release: https://www.chase.co.uk/gb/en/media/insurance-launch/"
+    },
+    {
+      "from": "chase-protect",
+      "to": "breakdown-cover",
+      "kind": "included",
+      "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
+      "quote": "Breakdown cover",
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "verified",
+      "note": "Age 18-69. Launch press release: https://www.chase.co.uk/gb/en/media/insurance-launch/"
+    },
+    {
+      "from": "revolut-premium",
+      "to": "travel-insurance",
+      "kind": "included",
+      "sourceUrl": null,
+      "quote": null,
+      "checkedAt": "2026-12-08",
+      "expiresAt": null,
+      "confidence": "unverified",
+      "note": "revolut.com blocked; not verified."
+    }
+  ],
+  "refuted": [],
+  "notes": "PRD CLAIMS: Monzo Perks includes Uber One: CONFIRMED. monzo.com/help/monzo-perks/monzo-perks-what lists 'Annual Uber One Membership' for Perks (and Max). It is a full membership, not a trial; the free/Extra tiers appear to get only a 3-month free trial (unverified). | Club Lloyds lets you pick one lifestyle benefit including Disney+: UNVERIFIED (not refuted). All lloydsbank.com pages/PDFs returned a bot error page. Search snippets suggest it is true, but the Disney+ option is specifically Disney+ Standard With Ads for 12 months, so the app should use disney-plus-standard-ads rather than disney-plus. | Monzo Perks includes a weekly Greggs treat and a Railcard: CONFIRMED on monzo.com help page and comparison table. Note: Railcard is annual and issued via Trainline 'if you're eligible'; cancelling Perks after claiming it incurs a fee (£23 in cooling-off, else £2.09/month pro-rata).\nCHANGED FACTS: Monzo Perks now costs £9/month (was £7); Max £19 (was £17); Max Family £23 (was £22). New sign-ups from 13 Aug 2026, existing from first billing on/after 14 Oct 2026. | Monzo Perks/Max also now include a monthly Vue cinema ticket and YouTube Premium Lite (not full Premium). Perks does NOT include breakdown cover (Max only). | Barclays now calls it 'Apple TV' (not Apple TV+), priced at £9.99/month direct. MLS Season Pass is no longer mentioned on the Blue Rewards/Apple TV pages. No Disney+ found in any Barclays bundle. | Monzo Extra is still sold at £3/month.\nBLOCKED/UNVERIFIED: revolut.com (all en-GB plan pages, legal pages, news, help.revolut.com): HTTP 403. All Revolut plan prices and partner subscriptions are UNVERIFIED. Search snippets only: Plus £3.99, Premium £8.99, Metal £16.99, Ultra £60/month; Ultra lists partner subscriptions (snippet names ChatGPT Go, Financial Times Premium Digital, Chess.com); Premium snippets mention Freeletics, Headspace, Tinder Plus; Plan Partnerships terms say UK partnerships are for Premium, Metal and Ultra. None of this has been confirmed from a fetched page, and partner lists change often. | lloydsbank.com and halifax.co.uk: every page and PDF returned 'We are sorry an error has occurred' (Error 1007), so Club Lloyds and Halifax are UNVERIFIED. | tastecard.co.uk: 403, so the direct tastecard price is unknown. | youtube.com/premium/lite showed no price; the £7.99 figure comes from Monzo's page ('usually £7.99 a month').\nSKIPPED: Starling: no paid personal plan found (only business add-ons). Chase: the only paid bundle is Chase Protect (insurance). Barclays Avios Rewards (£12) is a rewards/points add-on with no subscription bundle, so it is not included.\nAMBIGUOUS: Monzo comparison table seems to show an Uber One '3 month free trial' for free and Extra customers, but the Extra product page doesn't mention it. Marked unverified. | Barclays Premier: the page lists no monthly fee, so it is recorded as 0. It is not explicitly stated as free. | Barclays Travel packs: the page doesn't state whether a Barclays current account or a minimum term is needed. | Several edge quotes for Barclays Travel/Travel Plus are paraphrases from the fetch tool, not verbatim."
+}

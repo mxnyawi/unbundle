@@ -1,0 +1,30 @@
+name: Wrong perk
+description: Something on unbundle is out of date or wrong.
+title: "Wrong perk: "
+labels: ["catalogue", "needs-review"]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: What is wrong?
+      placeholder: "Sky Ultimate TV no longer includes hayu"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link to the provider's own page that shows the current terms
+      placeholder: "https://www.sky.com/..."
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: The sentence on that page (copy it exactly)
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Source
+      options:
+        - label: The link is on the provider's own website, not a news or comparison site
+          required: true

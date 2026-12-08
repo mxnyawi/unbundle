@@ -51,7 +51,7 @@ the £7.99 double in huge type, and a large wordmark in the footer.
   "designed".
 - **Risk:** the most work to make tappable. It's the closest to the trends
   other apps follow, so it needs care not to look generic.
-- **Cost:** one new font (Figtree, about 30 KB).
+- **Cost:** one new font (Figtree, 20 KB).
 
 ## Motion, whichever is chosen
 

@@ -1,7 +1,7 @@
 // The instruments: the sound effects and the short musical stings. Each returns a mono
 // sound starting at t = 0. Choices follow sound/RESEARCH.md: one transient per
 // hit, whooshes with the 200–400 Hz mud cut, a shared low layer to glue repeated
-// pops, and saturated lows so they still speak on a phone speaker.
+// card landings, and saturated lows so they still speak on a phone speaker.
 import { biquad, env, gain, hit, midi, mix, noise, rng, saturate, sine, SR, type Mono } from "./dsp";
 
 /* ───────────── Effects ───────────── */
@@ -23,12 +23,18 @@ export function key(seed: number, space = false): Mono {
   return out;
 }
 
-/** A card popping on: a quick downward chirp with a click, over a shared low "glue" layer. */
-export function pop(pitch: number, seed: number, glue = 0.35): Mono {
-  const chirp = env(sine(0.09, (t) => pitch * (1 + 0.7 * Math.exp(-t / 0.012))), hit(0.001, 0.035));
-  const click = env(biquad(noise(0.01, seed), "hp", 4000), hit(0.0003, 0.0015));
-  const low = env(sine(0.12, (t) => 70 + 40 * Math.exp(-t / 0.02)), hit(0.002, 0.05));
-  return mix([chirp, 0.6], [click, 0.25], [low, glue]);
+/**
+ * A card landing, as if placed on a table: a soft paper flick over a low,
+ * unpitched thud, with a shared low layer to glue a flurry together. No tone
+ * and nothing above about 3 kHz, so a crowd of them reads as cards, not sparkle.
+ * `weight` (0–1) makes it heavier: lower and fuller.
+ */
+export function card(seed: number, weight = 0.5, glue = 0.3): Mono {
+  const r = rng(seed);
+  const flick = env(biquad(biquad(noise(0.05, seed), "bp", 1300 + r() * 700 - weight * 400, 0.8), "lp", 3000), hit(0.001, 0.008 + 0.004 * r()));
+  const thud = env(biquad(noise(0.1, seed + 1), "lp", 260 + r() * 120 - weight * 80, 0.9), hit(0.002, 0.03 + 0.02 * weight));
+  const low = env(sine(0.12, (t) => 65 + 25 * Math.exp(-t / 0.015)), hit(0.003, 0.045));
+  return mix([flick, 0.55], [thud, 1.4 + weight], [low, glue]);
 }
 
 /** A soft tick, for small UI landings (rows, chips, counters). */

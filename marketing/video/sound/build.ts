@@ -4,7 +4,7 @@
 //
 // The plan, and why, is in sound/RESEARCH.md. In short:
 //   0–2.7 s    the question types on silence: soft mechanical keys
-//   2.7 s      the pull-back: a short falling whoosh, then a flurry of pops
+//   2.7 s      the pull-back: a short falling whoosh, then a flurry of cards landing
 //   3.3–7.2 s  a reversed-wind build under the doubles; each double rings the "twice" notes
 //   7.2 s      the build cuts: a held breath, true silence
 //   7.65 s     the band sweeps left to right with the sound; a low hit and the reveal sting
@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Bus, EASE_IN_OUT, EASE_OUT, SR, bezier, reverb, toWav } from "./dsp";
-import { boom, counter, key, pad, plink, pop, roll, tick, whoosh, windRise } from "./kit";
+import { boom, card, counter, key, pad, plink, roll, tick, whoosh, windRise } from "./kit";
 import { B, CAPTIONS, FPS, GLIDE, GLIDE_CURVE, LAUNCH_SECONDS, THINGS, THREAD_DELAY, THREAD_DRAW, TYPED, rnd, typingTimes } from "../src/timeline";
 import { columns, includes } from "../src/data";
 
@@ -48,19 +48,18 @@ const TYPED_END = sec(typingTimes(TYPED.address.text, TYPED.address.start, 0, TY
 // The pull-back: fast out, soft landing, so the whoosh peaks early and falls in pitch.
 fx(whoosh({ dur: 0.75, from: 2200, peak: 1100, to: 260, peakAt: 0.18, seed: 31, body: 0.6 }), B.zoom - 0.03, 0.75, 0, 0.2);
 
-// Cards pop on. The first wave is a flurry, so each is quiet; later arrivals
-// are fewer, louder and climb in pitch as they come faster.
+// Cards land. The first wave is a flurry, so each is quiet; later arrivals
+// are fewer, louder and heavier as they come faster.
 THINGS.forEach((t, i) => {
   const late = t.at > B.chaos;
-  const pitch = late ? 820 + (t.at - B.chaos) * 160 : 700 + rnd(i, 7) * 500;
-  fx(pop(pitch, 50 + i, late ? 0.3 : 0.18), t.at - 0.005, late ? 0.42 : 0.24, panX(t.x));
+  fx(card(50 + i, late ? 0.3 + (t.at - B.chaos) * 0.12 : rnd(i, 7) * 0.4, late ? 0.3 : 0.18), t.at - 0.005, late ? 0.55 : 0.32, panX(t.x));
 });
 
 // The build: from full pull-back to the freeze, cut dead at the stop.
 fx(windRise(B.stop - B.chaos), B.chaos, 0.5, 0, 0.1);
 
 // The caption pill arrives with a low knock.
-fx(pop(240, 77, 0.4), B.netflix - 2 / FPS, 0.45, 0);
+fx(card(77, 1, 0.45), B.netflix - 2 / FPS, 0.5, 0);
 
 // Each double: a soft air move as the camera glides, then the "twice" notes ring
 // as the thread reaches each copy, climbing from double to double.
@@ -93,22 +92,22 @@ const COLS = columns(5);
   COLS[col].forEach((_, ri) => fx(tick(1500 + ci * 450 + ri * 60, 80 + ci * 10 + ri), sec(Math.round((B.organise + 0.45) * FPS) + ci * 3 + ri * 2) + 0.03, 0.3, (ci - 1) * 0.4)),
 );
 
-// Understand: the Sky row grows into its card, its perks pop in, and the two it
+// Understand: the Sky row grows into its card, its perks land, and the two it
 // pays for twice ring the "twice" notes.
 fx(whoosh({ dur: 0.6, from: 500, peak: 1500, to: 700, seed: 81, body: 0.3 }), B.understand + 0.05, 0.3);
-includes("sky-ultimate-tv").forEach((_, i) => fx(pop(900 + i * 90, 90 + i, 0.15), sec(Math.round((B.understand + 0.5) * FPS) + i * 2), 0.3, -0.3 + i * 0.15));
+includes("sky-ultimate-tv").forEach((_, i) => fx(card(90 + i, 0.2, 0.15), sec(Math.round((B.understand + 0.5) * FPS) + i * 2), 0.3, -0.3 + i * 0.15));
 fx(plink(81), B.understand + 0.8, 0.45, 0, 0.25);
 fx(plink(84), B.understand + 0.8 + 0.07, 0.4, 0, 0.25);
 
 // Filter: the chips arrive row by row, the search types, the misses fall away.
 for (let r = 0; r < 13; r++) fx(tick(3200 + r * 40, 120 + r), sec(Math.round((B.filter + 0.05) * FPS) + r) + 0.02, 0.18, 0);
 fx(whoosh({ dur: 0.45, from: 1200, peak: 3000, to: 900, seed: 91, body: 0.1 }), B.filter + 0.95, 0.28);
-fx(pop(520, 95, 0.4), B.filter + 1.3, 0.45);
+fx(card(95, 0.8, 0.4), B.filter + 1.3, 0.5);
 
 /* ───────────── The number ───────────── */
 
 // £19.97 counts up over 0.6 s on an ease-out, so the ticks start fast and slow down.
-fx(pop(380, 97, 0.4), B.impact + 0.15, 0.35);
+fx(card(97, 0.9, 0.4), B.impact + 0.15, 0.4);
 const roll_ = { at: B.impact + 0.2, dur: 0.6 };
 for (let k = 1; k <= 12; k++) {
   // When the eased count passes k/13.

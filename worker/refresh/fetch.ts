@@ -1,0 +1,53 @@
+/**
+ * Fetch a provider's page as plain text. We ask once, with an honest user
+ * agent, and accept the answer: a refusal is recorded, never worked around.
+ * PDFs are converted with Workers AI toMarkdown, which runs off the Worker's
+ * CPU budget and costs no neurons.
+ */
+import { htmlToText, markdownToText } from "./text";
+
+export const USER_AGENT = "unbundle-freshness/1.0 (+https://github.com/mxnyawi/unbundle)";
+
+/** Pages larger than this are cut, to keep the cron inside its CPU budget. */
+export const MAX_BYTES = 1_500_000;
+
+export type Fetched =
+  | { ok: true; text: string }
+  | { ok: false; status: number | null; reason: string };
+
+/** The slice of the Workers AI binding we use here; a plain interface so tests can fake it. */
+export interface ToMarkdown {
+  toMarkdown(files: { name: string; blob: Blob }[]): Promise<{ format: string; data?: string; error?: string }[]>;
+}
+
+export async function fetchSourceText(url: string, ai: ToMarkdown | undefined, fetcher: typeof fetch = fetch): Promise<Fetched> {
+  let res: Response;
+  try {
+    res = await fetcher(url, {
+      headers: { "user-agent": USER_AGENT, accept: "text/html,application/pdf;q=0.9,*/*;q=0.5" },
+      redirect: "follow",
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch (e) {
+    return { ok: false, status: null, reason: `network: ${(e as Error).message}` };
+  }
+  if (!res.ok) {
+    await res.body?.cancel();
+    return { ok: false, status: res.status, reason: `HTTP ${res.status}` };
+  }
+
+  const type = res.headers.get("content-type") ?? "";
+  const isPdf = type.includes("pdf") || new URL(url).pathname.toLowerCase().endsWith(".pdf");
+  if (isPdf) {
+    if (!ai) return { ok: false, status: res.status, reason: "PDF needs the AI binding" };
+    const blob = new Blob([await res.arrayBuffer()], { type: "application/pdf" });
+    const [doc] = await ai.toMarkdown([{ name: "source.pdf", blob }]);
+    if (!doc || doc.format === "error" || typeof doc.data !== "string") {
+      return { ok: false, status: res.status, reason: `PDF conversion failed: ${doc?.error ?? "no result"}` };
+    }
+    return { ok: true, text: markdownToText(doc.data) };
+  }
+
+  const html = await res.text();
+  return { ok: true, text: htmlToText(html.length > MAX_BYTES ? html.slice(0, MAX_BYTES) : html) };
+}

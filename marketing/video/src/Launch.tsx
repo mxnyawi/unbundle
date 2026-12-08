@@ -9,37 +9,14 @@ import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoCon
 import { C, EASE_IN_OUT, EASE_OUT, FONT, POP, SNAP } from "./theme";
 import { LoopBack, Money, Pill, Stage, Tag, Tick, Words, useIn, useT } from "./parts";
 import { NETFLIX_PLANS, PLAN_NAMES, columns, includes, proof } from "./data";
-import { PLAN_PRICES, PRICES, SCENARIOS, pounds } from "./facts";
+import { PLAN_PRICES, SCENARIOS, pounds } from "./facts";
+import { B, CAPTIONS, GLIDE, LAUNCH_SECONDS, LOOP, THINGS, TYPED, rnd, typingTimes, type Thing } from "./timeline";
 
-export const LAUNCH_SECONDS = 20.5;
-const LOOP = 0.4;
+export { LAUNCH_SECONDS };
+
 const EASE_DRAWER = Easing.bezier(0.32, 0.72, 0, 1);
 
-// Beats, in seconds. Deliberately uneven: a slow open, an accelerating middle,
-// one held breath, then three short demonstrations of different lengths.
-const B = {
-  zoom: 2.7, // a snap pull-back
-  chaos: 3.3, // fully pulled back; the camera creeps in as the mess grows
-  netflix: 4.4, // the camera glides double to double, each stop shorter than the last
-  disney: 5.45,
-  uber: 6.35,
-  stop: 7.2, // everything freezes: the held breath
-  sweep: 7.65, // unbundle sweeps across
-  tagline: 8.4,
-  organise: 9.85,
-  understand: 11.3,
-  filter: 13.4,
-  impact: 15.3, // what the doubles add up to: the longest still hold
-  end: 17.45,
-};
-/** How long the camera takes to travel to the next double. */
-const GLIDE = 0.5;
 
-/** Deterministic noise in [0, 1). */
-const rnd = (i: number, k: number) => {
-  const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
-  return x - Math.floor(x);
-};
 
 export const Launch = () => {
   const { fps } = useVideoConfig();
@@ -68,20 +45,6 @@ function Scene() {
 
 /* ───────────── Typing ───────────── */
 
-/** When each character of `text` appears: an uneven, human rhythm, a beat longer after spaces. */
-function typingTimes(text: string, start: number, pre: number, pace: number) {
-  const times: number[] = [];
-  let t = start;
-  for (let i = 0; i < text.length; i++) {
-    if (i < pre) {
-      times.push(-1e6);
-      continue;
-    }
-    t += (1.3 + rnd(i, 1) * 1.7 + (text[i - 1] === " " ? 1.5 : 0)) * pace;
-    times.push(t);
-  }
-  return times;
-}
 
 let ruler: CanvasRenderingContext2D | null = null;
 /** Width of each character as typed at this size and weight, kerning included (the font is loaded before any frame renders). */
@@ -129,66 +92,6 @@ function Typed({ text, start, pre = 0, pace = 1, centre = false, style, highligh
 
 /* ───────────── The mess ───────────── */
 
-type Kind = "statement" | "toast" | "plan" | "price" | "calendar" | "email";
-type Thing = {
-  kind: Kind;
-  x: number;
-  y: number;
-  title: string;
-  body?: string;
-  pence?: number;
-  group?: "tv" | "bank" | "phone";
-  /** Which double this belongs to, and what it says when picked out. */
-  tags?: Partial<Record<Double, string>>;
-  at: number; // seconds
-};
-type Double = "netflix" | "disney" | "uber";
-
-// World coordinates, centred on the question. The doubles stay clear of the
-// bottom band, where the captions sit. The camera ends at 0.55 scale,
-// so the visible world is about ±1745 × ±980.
-const THINGS: Thing[] = [
-  // The doubles, spread across the frame so the lines between them cross it.
-  { kind: "statement", x: -1180, y: -640, title: "Netflix.com", pence: PRICES.netflix, tags: { netflix: "Paid direct" }, at: 2.7 },
-  { kind: "plan", x: 1180, y: -650, title: "EE All Rounder", pence: PLAN_PRICES["ee-all-rounder"], group: "phone", tags: { netflix: "Netflix, your EE extra" }, at: 2.7 },
-  { kind: "plan", x: -160, y: 350, title: "Sky Ultimate TV", pence: PLAN_PRICES["sky-ultimate-tv"], group: "tv", tags: { netflix: "Includes Netflix", disney: "Includes Disney+" }, at: 2.9 },
-  { kind: "toast", x: 1220, y: 360, title: "Disney+", body: `Renews tomorrow, ${pounds(PRICES["disney-plus"])}`, tags: { disney: "Paid direct" }, at: 2.95 },
-  { kind: "toast", x: -1260, y: 330, title: "Uber One", body: `Renews in 3 days, ${pounds(PRICES["uber-one"])}`, tags: { uber: "Paid direct" }, at: 3.0 },
-  { kind: "plan", x: 760, y: -280, title: "Monzo Max", pence: PLAN_PRICES["monzo-max"], group: "bank", tags: { uber: "Includes Uber One" }, at: 2.85 },
-  // The rest of the noise.
-  { kind: "price", x: -620, y: -400, title: "Amazon Prime", pence: PRICES["amazon-prime"], at: 2.85 },
-  { kind: "calendar", x: 420, y: -620, title: "14", body: "Audible renews", at: 2.8 },
-  { kind: "statement", x: -820, y: 560, title: "Apple.com/bill", pence: PRICES["apple-one"], at: 3.0 },
-  { kind: "toast", x: -1420, y: -60, title: "Paramount+", body: "Free trial ends today", at: 2.7 },
-  { kind: "price", x: 1480, y: -60, title: "Game Pass Ultimate", pence: PRICES["xbox-game-pass-ultimate"], at: 2.75 },
-  { kind: "email", x: 520, y: 560, title: "Tesco Clubcard Plus", body: "Your monthly statement", at: 3.05 },
-  { kind: "calendar", x: -360, y: -760, title: "28", body: "Calm Premium renews", at: 2.7 },
-  { kind: "statement", x: 900, y: 790, title: "Apple TV", pence: PRICES["apple-tv-plus"], at: 2.8 },
-  { kind: "toast", x: 60, y: -480, title: "NOW Entertainment", body: "Payment taken", at: 3.0 },
-  { kind: "price", x: -1000, y: -240, title: "Apple Music", pence: PRICES["apple-music"], at: 2.9 },
-  { kind: "plan", x: -1380, y: 740, title: "EE Full Works", pence: PLAN_PRICES["ee-full-works"], group: "phone", at: 2.7 },
-  { kind: "calendar", x: 1500, y: 700, title: "3", body: "The Times renews", at: 2.8 },
-  { kind: "email", x: -760, y: 250, title: "HBO Max", body: "Your plan is changing", at: 3.05 },
-  { kind: "toast", x: 560, y: 270, title: "YouTube Premium Lite", body: "Renewed", at: 3.0 },
-  // Arriving faster and faster while the doubles are picked out.
-  { kind: "toast", x: -980, y: -520, title: "Audible", body: "Your credit expires soon", at: 3.8 },
-  { kind: "calendar", x: 1000, y: -470, title: "19", body: "Deliveroo Plus renews", at: 4.25 },
-  { kind: "email", x: -200, y: -300, title: "TNT Sports", body: "Payment due", at: 4.6 },
-  { kind: "toast", x: 1300, y: 120, title: "hayu", body: "Renews tomorrow", at: 4.9 },
-  { kind: "email", x: -1200, y: 120, title: "discovery+", body: "Your free trial is ending", at: 5.15 },
-  { kind: "calendar", x: -700, y: 820, title: "22", body: "EA Play renews", at: 5.35 },
-  { kind: "toast", x: 380, y: 860, title: "McAfee", body: "Renews in 7 days", at: 5.55 },
-  { kind: "email", x: 1150, y: -820, title: "Google AI Pro", body: "Your plan renews soon", at: 5.7 },
-  { kind: "toast", x: -1500, y: -400, title: "tastecard", body: "Membership renewed", at: 5.85 },
-  { kind: "calendar", x: 230, y: -820, title: "9", body: "Ubisoft+ renews", at: 5.98 },
-  { kind: "email", x: 1450, y: 480, title: "Cafeyn", body: "Payment received", at: 6.1 },
-];
-
-const CAPTIONS: { at: number; until: number; tag: Double; text: string; hl: string }[] = [
-  { at: B.netflix, until: B.disney, tag: "netflix", text: "Netflix, three times", hl: "three" },
-  { at: B.disney, until: B.uber, tag: "disney", text: "Disney+, twice", hl: "twice" },
-  { at: B.uber, until: B.stop, tag: "uber", text: "Uber One, twice", hl: "twice" },
-];
 
 /** How lit one caption's copies are at frame f: eases in at its start, out at its end. */
 function envelope(f: number, at: number, until: number, last: boolean) {
@@ -248,15 +151,13 @@ function Mess() {
   const cards = shown.map(({ t, i }) => ({ t, i, ...litOf(t) }));
   const card = ({ t, i, L, note }: (typeof cards)[number]) => <ThingCard key={t.title} t={t} i={i} f={f} creep={creep} L={L} note={note} dim={dim} />;
 
-  const question = "What are you paying for twice?";
-
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 960, top: 540, transform: `rotate(${rot}deg) scale(${cam.z}) translate(${-cam.cx}px, ${-cam.cy}px)` }}>
         {cards.filter((c) => c.L === 0).map(card)}
         <div style={{ position: "absolute", left: 0, top: 0, transform: "translate(-50%, -50%)", opacity: 1 - 0.55 * dim }}>
           <div style={{ padding: "0.2em 0.35em", borderRadius: 28, background: pull > 0 ? `rgb(243 241 251 / ${pull * 92}%)` : "transparent" }}>
-            <Typed text={question} start={4} pace={0.85} centre highlight={{ word: "twice?", color: C.twice }} style={{ fontSize: 118, fontWeight: 850, letterSpacing: "-0.04em" }} />
+            <Typed text={TYPED.question.text} start={TYPED.question.start} pace={TYPED.question.pace} centre highlight={{ word: "twice?", color: C.twice }} style={{ fontSize: 118, fontWeight: 850, letterSpacing: "-0.04em" }} />
           </div>
         </div>
         {/* The threads sit under the lit cards, so they run into them rather than across them. */}
@@ -542,8 +443,7 @@ function Filter() {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = (x: number) => Math.round(x * fps);
-  const typeAt = s(B.filter + 0.35);
-  const settle = useT(s(B.filter + 0.95), s(0.4), EASE_IN_OUT);
+    const settle = useT(s(B.filter + 0.95), s(0.4), EASE_IN_OUT);
   const out = useT(s(B.impact), s(0.2), EASE_IN_OUT);
   const count = useIn(s(B.filter + 1.3), POP);
   const cols = 4;
@@ -558,7 +458,7 @@ function Filter() {
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-4-4" />
         </svg>
-        <Typed text="Netflix" start={typeAt} style={{ fontSize: 56, fontWeight: 750 }} />
+        <Typed text={TYPED.search.text} start={TYPED.search.start} style={{ fontSize: 56, fontWeight: 750 }} />
       </div>
       {PLAN_NAMES.map((name, k) => {
         const hit = NETFLIX_PLANS.has(name);
@@ -616,7 +516,7 @@ function End() {
   const s = (x: number) => Math.round(x * fps);
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-      <Typed text="unbundle.uk" start={s(B.end + 0.15)} centre style={{ fontSize: 180, fontWeight: 900, letterSpacing: "-0.05em" }} />
+      <Typed text={TYPED.address.text} start={TYPED.address.start} centre style={{ fontSize: 180, fontWeight: 900, letterSpacing: "-0.05em" }} />
       <div style={{ height: 80, marginTop: 18 }}>
         <Words text="Free, no sign-up, no bank login" at={s(B.end + 1.0)} mode="blur" stagger={2} style={{ fontSize: 50, fontWeight: 700, color: C.muted, justifyContent: "center" }} />
       </div>

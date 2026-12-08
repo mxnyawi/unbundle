@@ -4,7 +4,15 @@ import { bundle } from "@remotion/bundler";
 import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 import path from "node:path";
 import fs from "node:fs";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+
+/** The second-pass loudnorm filter for a file: measure it, then apply a linear gain to -14 LUFS, -1.5 dBTP. */
+function loudnorm(file) {
+  const target = "I=-14:TP=-1.5:LRA=11";
+  const err = spawnSync("ffmpeg", ["-hide_banner", "-i", file, "-af", `loudnorm=${target}:print_format=json`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
+  const m = JSON.parse(err.slice(err.lastIndexOf("{"), err.lastIndexOf("}") + 1));
+  return `loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000`;
+}
 
 const args = process.argv.slice(2);
 const stills = args.includes("--stills");
@@ -41,17 +49,29 @@ for (const id of ids.length ? ids : all) {
       browserExecutable,
       onProgress: ({ progress }) => process.stdout.write(`\r${id} ${Math.round(progress * 100)}%`),
     });
-    // Finish to X's upload spec: TV-range yuv420p, H.264 High at 6 Mbps, a
-    // silent AAC track, and the index at the front so it starts playing at once.
+    // The soundtrack, where a video has one: built from the same timeline,
+    // then set to -14 LUFS with true peaks at or below -1.5 dBTP (headroom for AAC) (two-pass, linear,
+    // so the mix's own balance is kept). Otherwise a silent track.
+    let audio = ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"];
+    let level = [];
+    if (id === "Launch") {
+      execFileSync("npx", ["tsx", "sound/build.ts"], { stdio: "inherit" });
+      const wav = path.join(out, `${id}.wav`);
+      audio = ["-i", wav];
+      level = ["-af", loudnorm(wav)];
+    }
+    // Finish to X's upload spec: TV-range yuv420p, H.264 High at 6 Mbps, AAC
+    // audio, and the index at the front so it starts playing at once.
     execFileSync("ffmpeg", [
       "-y", "-v", "error",
       "-i", path.join(out, `${id}-raw.mp4`),
-      "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
+      ...audio,
+      ...level,
       "-vf", "scale=in_range=full:out_range=tv,format=yuv420p",
       "-c:v", "libx264", "-profile:v", "high", "-preset", "slow",
       "-b:v", "6M", "-minrate", "6M", "-maxrate", "6M", "-bufsize", "12M", "-x264-params", "nal-hrd=cbr",
       "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-      "-c:a", "aac", "-b:a", "128k", "-shortest",
+      "-c:a", "aac", "-b:a", "192k", "-shortest",
       "-movflags", "+faststart",
       path.join(out, `${id}.mp4`),
     ]);

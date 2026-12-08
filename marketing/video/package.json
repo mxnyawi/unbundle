@@ -6,7 +6,8 @@
     "studio": "remotion studio src/index.ts",
     "render": "node render.mjs",
     "stills": "node render.mjs --stills",
-    "verify": "tsx verify.ts"
+    "verify": "tsx verify.ts",
+    "sound": "tsx sound/build.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
@@ -20,6 +21,7 @@
     "remotion": "^4.0.549"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "typescript": "^7.0.2"
   }

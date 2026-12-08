@@ -10,11 +10,12 @@ import { C, EASE_IN_OUT, EASE_OUT, FONT, POP, SNAP } from "./theme";
 import { LoopBack, Money, Pill, Stage, Tag, Tick, Words, useIn, useT } from "./parts";
 import { NETFLIX_PLANS, PLAN_NAMES, columns, includes, proof } from "./data";
 import { PLAN_PRICES, SCENARIOS, pounds } from "./facts";
-import { B, CAPTIONS, GLIDE, LAUNCH_SECONDS, LOOP, THINGS, TYPED, rnd, typingTimes, type Thing } from "./timeline";
+import { B, CAPTIONS, GLIDE, GLIDE_CURVE, LAUNCH_SECONDS, LOOP, THINGS, THREAD_DELAY, TYPED, rnd, typingTimes, type Thing } from "./timeline";
 
 export { LAUNCH_SECONDS };
 
 const EASE_DRAWER = Easing.bezier(0.32, 0.72, 0, 1);
+const GLIDE_EASE = Easing.bezier(...GLIDE_CURVE);
 
 
 
@@ -93,10 +94,14 @@ function Typed({ text, start, pre = 0, pace = 1, centre = false, style, highligh
 /* ───────────── The mess ───────────── */
 
 
-/** How lit one caption's copies are at frame f: eases in at its start, out at its end. */
+/**
+ * How lit one caption's copies are at frame f. One double hands over to the
+ * next during the camera's glide: the old fades as the new comes up, so there
+ * is never a beat with nothing lit.
+ */
 function envelope(f: number, at: number, until: number, last: boolean) {
   const up = interpolate(f, [at, at + 8], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const down = last ? 0 : interpolate(f, [until - 6, until], [0, 1], { easing: EASE_IN_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const down = last ? 0 : interpolate(f, [until, until + 10], [0, 1], { easing: EASE_IN_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return up * (1 - down);
 }
 
@@ -117,6 +122,20 @@ function frameOf(things: Thing[]) {
   return { z, cx, cy };
 }
 
+/** Where the camera is at frame f: pull back, creep, then a glide to each double. */
+function camAt(f: number, s: (x: number) => number) {
+  const pull = interpolate(f, [s(B.zoom), s(B.chaos)], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const pre = interpolate(f, [s(B.chaos), s(B.netflix)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  let cam = { z: (1 + (0.5 - 1) * pull) * (1 + 0.06 * pre), cx: 0, cy: 0 };
+  for (const c of CAPTIONS) {
+    const g = frameOf(THINGS.filter((t) => t.tags?.[c.tag]));
+    const k = interpolate(f, [s(c.at), s(c.at + GLIDE)], [0, 1], { easing: GLIDE_EASE, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    // Zoom moves in log space, so in and out feel the same speed.
+    cam = { z: Math.exp(Math.log(cam.z) + (Math.log(g.z) - Math.log(cam.z)) * k), cx: cam.cx + (g.cx - cam.cx) * k, cy: cam.cy + (g.cy - cam.cy) * k };
+  }
+  return cam;
+}
+
 function Mess() {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -126,16 +145,14 @@ function Mess() {
 
   // The camera: a snap pull back (fast out, soft landing) and a slow creep in.
   // Then it glides from double to double, one continuous move, never a cut.
-  const pull = interpolate(f, [s(B.zoom), s(B.chaos)], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const creep = interpolate(f, [s(B.chaos), s(B.stop)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const pre = interpolate(f, [s(B.chaos), s(B.netflix)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  let cam = { z: (1 + (0.5 - 1) * pull) * (1 + 0.06 * pre), cx: 0, cy: 0 };
-  for (const c of CAPTIONS) {
-    const g = frameOf(THINGS.filter((t) => t.tags?.[c.tag]));
-    const k = interpolate(f, [s(c.at), s(c.at + GLIDE)], [0, 1], { easing: EASE_IN_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-    // Zoom moves in log space, so in and out feel the same speed.
-    cam = { z: Math.exp(Math.log(cam.z) + (Math.log(g.z) - Math.log(cam.z)) * k), cx: cam.cx + (g.cx - cam.cx) * k, cy: cam.cy + (g.cy - cam.cy) * k };
-  }
+  const pull = interpolate(f, [s(B.zoom), s(B.chaos)], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const cam = camAt(f, s);
+  // While the camera travels fast, soften the world a little, as a lens would:
+  // it hides the jump between frames that 30 fps leaves in a quick glide.
+  const prev = camAt(f - 1, s);
+  const travel = Math.hypot((cam.cx - prev.cx) * cam.z, (cam.cy - prev.cy) * cam.z) + Math.abs(Math.log(cam.z / prev.z)) * 900;
+  const blur = Math.min(3, Math.max(0, (travel - 25) / 40));
   const rot = -1.2 * creep;
 
   const env = CAPTIONS.map((c, k) => envelope(f, s(c.at), s(c.until), k === CAPTIONS.length - 1));
@@ -153,7 +170,7 @@ function Mess() {
 
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 960, top: 540, transform: `rotate(${rot}deg) scale(${cam.z}) translate(${-cam.cx}px, ${-cam.cy}px)` }}>
+      <div style={{ position: "absolute", left: 960, top: 540, transform: `rotate(${rot}deg) scale(${cam.z}) translate(${-cam.cx}px, ${-cam.cy}px)`, filter: blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : undefined }}>
         {cards.filter((c) => c.L === 0).map(card)}
         <div style={{ position: "absolute", left: 0, top: 0, transform: "translate(-50%, -50%)", opacity: 1 - 0.55 * dim }}>
           <div style={{ padding: "0.2em 0.35em", borderRadius: 28, background: pull > 0 ? `rgb(243 241 251 / ${pull * 92}%)` : "transparent" }}>
@@ -162,7 +179,7 @@ function Mess() {
         </div>
         {/* The threads sit under the lit cards, so they run into them rather than across them. */}
         {CAPTIONS.map((c, k) =>
-          env[k]! > 0 ? <Thread key={c.tag} points={THINGS.filter((t) => t.tags?.[c.tag]).map((t) => [t.x, t.y])} at={s(c.at) + 3} f={f} opacity={env[k]!} z={cam.z} /> : null,
+          env[k]! > 0 ? <Thread key={c.tag} points={THINGS.filter((t) => t.tags?.[c.tag]).map((t) => [t.x, t.y])} at={s(c.at) + THREAD_DELAY} f={f} opacity={env[k]!} z={cam.z} /> : null,
         )}
         {cards.filter((c) => c.L > 0).map(card)}
       </div>
@@ -202,8 +219,14 @@ function Caption({ f }: { f: number }) {
 /** A curved orange thread through the copies of one double, with a dot where it meets each. */
 function Thread({ points, at, f, opacity, z }: { points: number[][]; at: number; f: number; opacity: number; z: number }) {
   if (points.length < 2) return null;
+  // Draw in a box just around the copies: a huge canvas makes the browser tile it, and tiles can glitch.
+  const pad = 400;
+  const ox = Math.min(...points.map((p) => p[0]!)) - pad;
+  const oy = Math.min(...points.map((p) => p[1]!)) - pad;
+  const W = Math.max(...points.map((p) => p[0]!)) + pad - ox;
+  const H = Math.max(...points.map((p) => p[1]!)) + pad - oy;
   // Gentle arcs: each segment bows to one side by a fifth of its length.
-  let d = `M${points[0]![0]! + 3000} ${points[0]![1]! + 2000}`;
+  let d = `M${points[0]![0]! - ox} ${points[0]![1]! - oy}`;
   let len = 0;
   for (let k = 1; k < points.length; k++) {
     const [x0, y0] = points[k - 1]! as [number, number];
@@ -213,18 +236,18 @@ function Thread({ points, at, f, opacity, z }: { points: number[][]; at: number;
     const l = Math.hypot(dx, dy);
     const mx = (x0 + x1) / 2 - (dy / l) * l * 0.2;
     const my = (y0 + y1) / 2 + (dx / l) * l * 0.2;
-    d += ` Q${mx + 3000} ${my + 2000} ${x1 + 3000} ${y1 + 2000}`;
+    d += ` Q${mx - ox} ${my - oy} ${x1 - ox} ${y1 - oy}`;
     len += l * 1.1;
   }
   const t = interpolate(f, [at, at + 16], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   // Keep the line the same thickness on screen however far the camera is in.
   const w = 7 / z;
   return (
-    <svg width={6000} height={4000} style={{ position: "absolute", left: -3000, top: -2000, overflow: "visible", opacity }}>
+    <svg width={W} height={H} style={{ position: "absolute", left: ox, top: oy, overflow: "visible", opacity }}>
       <path d={d} fill="none" stroke={C.twice} strokeWidth={w} strokeLinecap="round" strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - t)} />
       {points.map(([x, y], k) => {
         const dot = interpolate(f, [at + (k * 16) / (points.length - 1) - 2, at + (k * 16) / (points.length - 1) + 4], [0, 1], { easing: EASE_OUT, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-        return <circle key={k} cx={x! + 3000} cy={y! + 2000} r={(14 / z) * dot} fill={C.twice} />;
+        return <circle key={k} cx={x! - ox} cy={y! - oy} r={(14 / z) * dot} fill={C.twice} />;
       })}
     </svg>
   );

@@ -25,7 +25,11 @@ export const B = {
   end: 17.45,
 };
 /** How long the camera takes to travel to the next double. */
-export const GLIDE = 0.5;
+export const GLIDE = 0.65;
+/** The glide's curve: a soft ease-in-out, so its fastest frames don't jump at 30 fps. */
+export const GLIDE_CURVE = [0.45, 0, 0.25, 1] as const;
+/** Frames after a double's start that its thread begins to draw: as the camera arrives, not before. */
+export const THREAD_DELAY = 9;
 
 /** Deterministic noise in [0, 1). */
 export const rnd = (i: number, k: number) => {
@@ -107,7 +111,7 @@ export const THINGS: Thing[] = [
   { kind: "email", x: 1150, y: -820, title: "Google AI Pro", body: "Your plan renews soon", at: 5.7 },
   { kind: "toast", x: -1500, y: -400, title: "tastecard", body: "Membership renewed", at: 5.85 },
   { kind: "calendar", x: 230, y: -820, title: "9", body: "Ubisoft+ renews", at: 5.98 },
-  { kind: "email", x: 1450, y: 480, title: "Cafeyn", body: "Payment received", at: 6.1 },
+  { kind: "email", x: 1520, y: -330, title: "Cafeyn", body: "Payment received", at: 6.1 },
 ];
 
 export const CAPTIONS: { at: number; until: number; tag: Double; text: string; hl: string }[] = [

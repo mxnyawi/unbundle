@@ -14,14 +14,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Bus, EASE_IN_OUT, EASE_OUT, SR, biquad, circular, db, reverb, toWav } from "./dsp";
+import { Bus, EASE_IN_OUT, EASE_OUT, SR, bezier, biquad, circular, db, reverb, toWav } from "./dsp";
 import { bass, boom, chord, counter, hat, key, kick, pop, plink, snare, tick, vinyl, whoosh, windRise } from "./kit";
-import { B, CAPTIONS, FPS, LAUNCH_SECONDS, THINGS, TYPED, rnd, typingTimes } from "../src/timeline";
+import { B, CAPTIONS, FPS, GLIDE, GLIDE_CURVE, LAUNCH_SECONDS, THINGS, THREAD_DELAY, TYPED, rnd, typingTimes } from "../src/timeline";
 import { columns, includes } from "../src/data";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const N = Math.round(LAUNCH_SECONDS * SR);
 const sec = (frames: number) => frames / FPS;
+const glide = bezier(...GLIDE_CURVE);
 const panX = (x: number) => Math.max(-0.75, Math.min(0.75, x / 1700));
 
 const sfx = new Bus(N);
@@ -67,9 +68,9 @@ for (const c of CAPTIONS) {
   const copies = THINGS.filter((t) => t.tags?.[c.tag]);
   const toX = copies.reduce((s, t) => s + t.x, 0) / copies.length;
   const fromX = camX;
-  fx(whoosh({ dur: 0.55, from: 500, peak: 1400, to: 600, peakAt: 0.5, seed: 40 + copies.length }), c.at, 0.22, (u) => panX(fromX + (toX - fromX) * EASE_IN_OUT(u / 0.55)) * 1.4);
+  fx(whoosh({ dur: GLIDE, from: 500, peak: 1400, to: 600, peakAt: 0.5, seed: 40 + copies.length }), c.at, 0.22, (u) => panX(fromX + (toX - fromX) * glide(u / GLIDE)) * 1.4);
   camX = toX;
-  const at = Math.round(c.at * FPS) + 3;
+  const at = Math.round(c.at * FPS) + THREAD_DELAY;
   copies.forEach((t, k) => fx(plink(NOTES[c.tag]![k]!), sec(at + (k * 16) / (copies.length - 1)), 0.5, panX(t.x), 0.25));
 }
 

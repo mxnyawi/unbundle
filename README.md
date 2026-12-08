@@ -37,8 +37,7 @@ it already includes.
 **The full checker (`/check`)** draws every plan, membership and perk. Lines
 light up from what you pay for, chains included (bank → Uber One → Disney+),
 and anything you get twice turns orange. On a phone or a small laptop it
-becomes short trees
-you can tap into for the proof.
+becomes short trees you can tap into for the proof.
 
 <table>
   <tr>

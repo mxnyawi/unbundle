@@ -6,6 +6,7 @@ import { decodeSelection, encodeSelection } from "./lib/state";
 import { formatPence, todayISO } from "./lib/money";
 import { track, trackLcp, trackVisit } from "./metrics";
 import { REPO_URL } from "./Footer";
+import { RollingNumber } from "./panels/RollingNumber";
 
 /**
  * The landing page is the checker's first step: tap what you pay for and the
@@ -102,7 +103,16 @@ function viaNames(node: NodeResult): string[] {
 
 function savingText(overlaps: NodeResult[]): string {
   if (overlaps.length > 1) {
-    return `${list(overlaps.map((o) => o.name))} already come with your plans. You can stop paying for them twice.`;
+    // Something you also pay for directly can be cancelled; something two of
+    // your plans both include just comes twice.
+    const paid = overlaps.filter((o) => o.paid).map((o) => o.name);
+    const doubled = overlaps.filter((o) => !o.paid).map((o) => o.name);
+    const parts: string[] = [];
+    if (paid.length === 1) parts.push(`${paid[0]} already comes with your plans. You can cancel the separate one.`);
+    if (paid.length > 1) parts.push(`${list(paid)} already come with your plans. You can cancel the separate ones.`);
+    if (doubled.length === 1) parts.push(`${doubled[0]} comes with more than one of your plans.`);
+    if (doubled.length > 1) parts.push(`${list(doubled)} each come with more than one of your plans.`);
+    return parts.join(" ");
   }
   const o = overlaps[0]!;
   const via = viaNames(o);
@@ -173,14 +183,15 @@ export function Landing() {
   const twice = result.overlaps.length;
   const anything = blocks.length > 0;
 
-  let k = 0;
-  const pill = (item: Item, key: string) => (
+  // New pills stagger within their own plan's group, so a group lower down
+  // never waits on pills above it that did not change.
+  const pill = (item: Item, key: string, i: number) => (
     <li
       key={key}
       className="lp-pill"
       data-twice={item.overlap}
       data-option={item.option}
-      style={{ "--i": Math.min(k++, 10) } as CSSProperties}
+      style={{ "--i": Math.min(i, 5) } as CSSProperties}
     >
       {nameOf(ix, item.id)}
       {item.overlap ? (
@@ -244,7 +255,11 @@ export function Landing() {
                 </p>
                 {twice > 0 && (
                   <div className="lp-save">
-                    {result.saving > 0 && <strong>{formatPence(result.saving)}</strong>}
+                    {result.saving > 0 && (
+                      <strong>
+                        <RollingNumber pence={result.saving} />
+                      </strong>
+                    )}
                     <p>
                       {result.saving > 0 && <b>a month you can save</b>}
                       {savingText(result.overlaps)}
@@ -257,7 +272,7 @@ export function Landing() {
                       <i data-group={b.group} aria-hidden="true" />
                       {b.option ? `${nameOf(ix, b.from)}: you pick one` : `From ${nameOf(ix, b.from)}`}
                     </p>
-                    <ul>{b.items.map((item) => pill(item, `${b.from}|${item.id}`))}</ul>
+                    <ul>{b.items.map((item, i) => pill(item, `${b.from}|${item.id}`, i))}</ul>
                   </div>
                 ))}
               </>

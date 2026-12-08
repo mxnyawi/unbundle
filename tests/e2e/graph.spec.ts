@@ -89,7 +89,7 @@ test("the landing page answers on the first screen and leads to both tools", asy
   // Paying for Apple TV as well shows it twice, with the saving in pounds and pence.
   await chip("Apple TV").click();
   await expect(answer.locator('.lp-pill[data-twice="true"]', { hasText: "Apple TV" })).toBeVisible();
-  await expect(answer.locator(".lp-save strong")).toHaveText(/^£\d+\.\d\d$/);
+  await expect(answer.locator(".lp-save .visually-hidden")).toHaveText(/^£\d+\.\d\d$/);
 
   // The checker carries on with the same choices.
   await answer.getByRole("link", { name: "Open the full checker" }).click();

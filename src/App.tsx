@@ -247,6 +247,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
       {sheet && (
         <Sheet
           open={sheetOpen}
+          tall={sheet.kind === "search"}
           label={
             sheet.kind === "search"
               ? "Search"

@@ -3,6 +3,12 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 interface Props {
   open: boolean;
   label: string;
+  /**
+   * Full height whatever the content, for sheets whose content changes size as
+   * you type (search): a sheet that shrinks under the keyboard makes iOS
+   * scroll the page to find the field.
+   */
+  tall?: boolean;
   onClose: () => void;
   onClosed: () => void;
   children: ReactNode;
@@ -28,7 +34,7 @@ const DISMISS_VELOCITY = 0.4;
 const VELOCITY_WINDOW_MS = 100;
 const MAX_OVERPULL = 24;
 
-export function Sheet({ open, label, onClose, onClosed, children }: Props) {
+export function Sheet({ open, label, tall = false, onClose, onClosed, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
   const backdrop = useRef<HTMLDivElement>(null);
@@ -73,6 +79,31 @@ export function Sheet({ open, label, onClose, onClosed, children }: Props) {
       document.body.style.overflow = overflow;
     };
   }, [open, onClose]);
+
+  // Stay above the on-screen keyboard. iOS Safari doesn't shrink the layout
+  // viewport for the keyboard, so a fixed sheet would sit behind it. Read the
+  // visual viewport and write the keyboard's height and the room left straight
+  // onto the sheet: no React render, and no transition, so it moves with the
+  // keyboard rather than chasing it.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const sheet = ref.current;
+    if (!open || !vv || !sheet) return;
+    const fit = () => {
+      const keyboard = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      sheet.style.setProperty("--keyboard", `${Math.round(keyboard)}px`);
+      sheet.style.setProperty("--room", `${Math.round(vv.height)}px`);
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+      sheet.style.removeProperty("--keyboard");
+      sheet.style.removeProperty("--room");
+    };
+  }, [open]);
 
   const finish = () => {
     if (!open) {
@@ -158,6 +189,7 @@ export function Sheet({ open, label, onClose, onClosed, children }: Props) {
         aria-label={label}
         tabIndex={-1}
         data-open={shown}
+        data-tall={tall || undefined}
         onTransitionEnd={(e) => {
           if (e.target === ref.current && e.propertyName === "transform") finish();
         }}

@@ -67,6 +67,50 @@ test("search adds a plan that is not on the graph", async ({ page }) => {
   await expect(paidFor(page, "Apple One Family")).toBeVisible();
 });
 
+test("search stays above the keyboard and holds still while you type", async ({ page }) => {
+  test.skip(!phone(page), "the on-screen keyboard is a phone problem");
+  await page.getByRole("button", { name: "Search" }).click();
+  const sheet = page.getByRole("dialog");
+  const field = page.getByRole("combobox");
+  const title = sheet.getByRole("heading", { name: "Add what you pay for" });
+  await expect(field).toBeFocused();
+
+  // Fake the keyboard as iOS Safari reports it: the visual viewport shrinks,
+  // the page (layout viewport) does not.
+  const KEYBOARD = 320;
+  await page.evaluate((kb) => {
+    const vv = window.visualViewport!;
+    Object.defineProperty(vv, "height", { configurable: true, get: () => window.innerHeight - kb });
+    Object.defineProperty(vv, "offsetTop", { configurable: true, get: () => 0 });
+    vv.dispatchEvent(new Event("resize"));
+  }, KEYBOARD);
+
+  const viewport = page.viewportSize()!;
+  const box = async () => (await sheet.boundingBox())!;
+  await expect.poll(async () => Math.round((await box()).y + (await box()).height)).toBe(viewport.height - KEYBOARD);
+  const fullHeight = (await box()).height;
+  expect(fullHeight).toBeLessThanOrEqual(viewport.height - KEYBOARD);
+
+  // One result: the sheet keeps its height, so nothing slides under the keyboard.
+  await field.fill("netf");
+  await expect(sheet.getByRole("option")).toHaveCount(1);
+  expect((await box()).height).toBeCloseTo(fullHeight, 0);
+  await expect(field).toBeInViewport();
+
+  // Cleared: the long list scrolls inside the sheet; the title and field stay put.
+  await field.fill("");
+  const results = sheet.getByRole("listbox");
+  await results.evaluate((el) => el.scrollTo({ top: 600 }));
+  await expect(title).toBeInViewport();
+  await expect(field).toBeInViewport();
+  expect((await box()).height).toBeCloseTo(fullHeight, 0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  // New words start the list from the top.
+  await field.fill("apple");
+  await expect.poll(() => results.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
 test("the landing page answers on the first screen and leads to both tools", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Are you paying for something twice?" })).toBeVisible();

@@ -4,7 +4,7 @@ import { ix } from "../lib/catalogue";
 import { formatPence } from "../lib/money";
 import type { Columns } from "./layout";
 import { Edges, type Box } from "./Edges";
-import { useMediaQuery } from "../hooks/useMediaQuery";
+import { DESKTOP, useMediaQuery } from "../hooks/useMediaQuery";
 
 interface Props {
   columns: Columns;
@@ -26,7 +26,7 @@ export function Graph({ columns, result, onToggle, onDetails, onSearch }: Props)
   const nodes = useRef(new Map<string, HTMLElement>());
   const [boxes, setBoxes] = useState<Map<string, Box>>(new Map());
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const horizontal = useMediaQuery("(min-width: 960px)");
+  const horizontal = useMediaQuery(DESKTOP);
 
   const columnOf: ColumnOf = new Map();
   columns.pay.forEach((id) => columnOf.set(id, 0));

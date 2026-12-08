@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { app, runFreshnessCheck, type Env } from "../../worker/index";
+import { app, refreshEnv, type Env } from "../../worker/index";
+import { bundled } from "../../src/lib/catalogue-core";
+import { runRefresh } from "../../worker/refresh/run";
+import { LIVE_KEY } from "../../worker/refresh/state";
 import { encodeSelection } from "../../src/lib/state";
 
 function memoryKV(): KVNamespace {
   const store = new Map<string, string>();
   return {
-    async get(key: string, type?: string) {
+    async get(key: string, opts?: string | { type?: string }) {
       const v = store.get(key);
       if (v === undefined) return null;
+      const type = typeof opts === "string" ? opts : opts?.type;
       return type === "json" ? JSON.parse(v) : v;
     },
     async put(key: string, value: string) {
@@ -42,13 +46,28 @@ describe("worker", () => {
     expect(body.sources.every((s) => s.state === "unchecked")).toBe(true);
   });
 
-  it("rotates through sources in batches and stores the result", async () => {
+  it("reads a batch of pages per run and reports what it saw", async () => {
     const e = { ...env(), SOURCE_BATCH: "5" };
     const fetcher = (async () => new Response("<p>nothing</p>", { headers: { "content-type": "text/html" } })) as typeof fetch;
-    const run = await runFreshnessCheck(e, new Date("2026-12-08T06:00:00Z"), fetcher);
-    expect(run.checked).toBe(5);
-    const body = (await (await app.request("/api/status", {}, e)).json()) as { sources: { state: string }[] };
-    expect(body.sources.filter((s) => s.state === "quote-missing")).toHaveLength(5);
+    const run = await runRefresh(refreshEnv(e), bundled, new Date("2026-12-08T06:00:00Z"), fetcher);
+    expect(run.checked).toHaveLength(5);
+    const body = (await (await app.request("/api/status", {}, e)).json()) as { sources: { state: string }[]; log: unknown[] };
+    expect(body.sources.filter((s) => s.state !== "unchecked")).toHaveLength(5);
+    expect(body.sources.some((s) => s.state === "review")).toBe(true);
+    expect(body.log.length).toBeGreaterThan(0);
+  });
+
+  it("serves the live catalogue inside the page and from the API", async () => {
+    const e = env();
+    const live = { ...bundled, updatedAt: "2026-12-09", edges: bundled.edges.slice(1) };
+    await e.FRESHNESS.put(LIVE_KEY, JSON.stringify(live));
+    const api = (await (await app.request("/api/catalogue", {}, e)).json()) as { updatedAt: string; edges: unknown[] };
+    expect(api).toMatchObject({ updatedAt: "2026-12-09" });
+    expect(api.edges).toHaveLength(bundled.edges.length - 1);
+    const html = await (await app.request("/", {}, e)).text();
+    const inline = html.match(/<script type="application\/json" id="catalogue-data">(.*?)<\/script>/)?.[1];
+    expect(JSON.parse(inline!).updatedAt).toBe("2026-12-09");
+    expect(inline).not.toContain("<");
   });
 
   it("rewrites share-link previews without storing anything", async () => {

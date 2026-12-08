@@ -86,12 +86,35 @@ with the quote.
 - [ ] Cancel pages for Xbox, Audible, Amazon Prime, Clubcard Plus, Paramount+, discovery+ UK
 - [ ] Sky cancel steps (the help page has headings only)
 
+## Second pass: every quote verbatim (same day)
+
+A full audit checked every claim, not only the edges, against its live page.
+It found 92 whose quote was a researcher's note, a paraphrase, or two
+passages joined together, so no automated check could confirm them.
+`research/2026-12-08/requote.json` replaces each with words from the page.
+`scripts/requote.ts` fetched every page and refused any quote it could not
+find. All 74 changes passed. Along the way:
+
+- Monzo Max edges now cite the Max help page, which names each perk.
+- Vodafone's "YouTube Premium, 2 months on us" ran from 28 August 2025 to
+  29 July 2026. It has ended, so it is gone.
+- Audible's £5.99 and Barclays Premier's £0 are not stated in words on their
+  pages, so both prices are now unknown rather than assumed.
+- EE's plan prices come from the price guide table ("£36 to £118" is All
+  Rounder's row). The table's column headings do not survive text
+  extraction, so a person matched each row to its plan.
+
+`npm run check-sources` now passes on every page except Uber One, which
+answers automated requests with HTTP 406.
+
 ## Freshness from here
 
 - Every edge shows "checked N days ago" in the app.
-- The Worker's scheduled job re-reads each source page and checks that the
-  quoted sentence is still there. If the wording has gone, it marks the source
-  "needs review" on `/status` and, with `GITHUB_TOKEN` set, opens an issue.
+- The Worker re-reads every source page several times a day and keeps the
+  live site current on its own (see "How the site stays current" in the
+  README). Every change it makes is listed on `/status`.
+- A quote it cannot repair is flagged on `/status`. With `GITHUB_TOKEN` set,
+  it also opens an issue. After 14 days missing, the claim is taken down.
 - A source that fails three times is marked for a manual check. The job never
   retries around a block.
 - Run the same check locally with `npm run check-sources`.

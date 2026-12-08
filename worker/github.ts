@@ -1,24 +1,24 @@
-import type { SourceRecord } from "./sources";
-
-/** Open one issue per source whose quoted wording disappeared. Needs GITHUB_TOKEN. */
+/**
+ * Optional: open one GitHub issue for a page whose quotes the refresh job
+ * could not repair on its own. Needs the GITHUB_TOKEN secret; without it the
+ * same information is on /status.
+ */
 export async function openReviewIssue(
   token: string,
   repo: string,
-  record: SourceRecord,
-  edges: { from: string; to: string }[],
+  url: string,
+  missing: string[],
   fetcher: typeof fetch = fetch,
 ): Promise<boolean> {
   const body = [
-    `The daily freshness check could not find the quoted wording on ${record.url}.`,
+    `The refresh job could not find these quotes on ${url}, and Workers AI found no replacement wording that the page proves.`,
     "",
-    "Missing quotes:",
-    ...record.missingQuotes.map((q) => `> ${q}`),
+    ...missing.map((m) => `- ${m}`),
     "",
-    "Catalogue entries that cite this page:",
-    ...edges.map((e) => `- \`${e.from}\` -> \`${e.to}\``),
-    "",
-    "Please check the page by hand, update `data/catalogue.json` (quote, `checkedAt`, or remove the edge), and close this issue.",
+    "Claims that stay missing for 14 days are taken down from the live site automatically.",
+    "Please check the page by hand and update `data/catalogue.json` (quote, `checkedAt`, or remove the claim).",
   ].join("\n");
+  const { hostname, pathname } = new URL(url);
   const res = await fetcher(`https://api.github.com/repos/${repo}/issues`, {
     method: "POST",
     headers: {
@@ -27,11 +27,7 @@ export async function openReviewIssue(
       "user-agent": "unbundle-freshness",
       "content-type": "application/json",
     },
-    body: JSON.stringify({
-      title: `Needs review: ${new URL(record.url).hostname}${new URL(record.url).pathname}`,
-      body,
-      labels: ["needs-review", "catalogue"],
-    }),
+    body: JSON.stringify({ title: `Needs review: ${hostname}${pathname}`, body, labels: ["needs-review", "catalogue"] }),
   });
   return res.ok;
 }

@@ -7,12 +7,21 @@
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/s/*"]
+    // The Worker serves these so it can put the live catalogue into the page.
+    "run_worker_first": ["/", "/status", "/api/*", "/s/*"]
   },
   "kv_namespaces": [{ "binding": "FRESHNESS" }],
-  "triggers": { "crons": ["0 6 * * *"] },
+  // Workers AI: converts PDF sources to text and suggests new wording when a
+  // quote disappears. Runs inside the free daily allowance (see README).
+  "ai": { "binding": "AI" },
+  // Every 10 minutes, read two source pages. Each page is re-read several
+  // times a day while staying inside the free plan's per-run limits.
+  "triggers": { "crons": ["*/10 * * * *"] },
   "vars": {
-    "GITHUB_REPO": "mxnyawi/unbundle"
+    "GITHUB_REPO": "mxnyawi/unbundle",
+    "AI_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    "AI_DAILY_CALLS": "40",
+    "SOURCE_BATCH": "2"
   },
   "observability": { "enabled": true }
 }

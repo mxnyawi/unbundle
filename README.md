@@ -12,12 +12,16 @@ one number shows the monthly money you could stop paying.
   share link you choose to send.
 - Every perk links to the page that proves it, with the exact quote and a
   "checked N days ago" date.
-- A daily job re-reads every source page and flags any whose wording has
-  changed.
+- The site keeps itself current. A scheduled job re-reads every source page
+  several times a day. It confirms claims whose quote is still there, uses
+  Workers AI to find the new wording when a page changes, and takes a claim
+  down if it has been missing for 14 days. Every change it makes is on
+  `/status`.
 - Open source (MIT); the catalogue is open data (CC BY 4.0).
 
-> **Status:** v1. 20 providers, 45 plans, 32 perks, 124 inclusions, all
-> verified against providers' own pages on 8 December 2026. See
+> **Status:** v1. 20 providers, 44 plans, 31 perks, 123 inclusions, all
+> verified against providers' own pages on 8 December 2026. Every quote is
+> word for word from its page. See
 > [docs/VERIFICATION.md](docs/VERIFICATION.md) for what was checked and what
 > is still open, and [docs/DEMAND.md](docs/DEMAND.md) for the demand research.
 
@@ -53,32 +57,69 @@ Needs Node 22+.
 ```bash
 npm install
 npm run dev          # Vite + the Worker in workerd, http://localhost:5173
-npm test             # unit tests: reach, state, freshness check, Worker routes
+npm test             # unit tests: reach, state, refresh job, Worker routes
 npm run test:e2e     # Playwright, desktop + mobile, against a production build
 npm run validate     # catalogue schema and integrity
-npm run check-sources  # run the freshness check against live pages (read-only)
+npm run check-sources  # check every claim against its live page (read-only)
 npm run build
 ```
 
 ## Deploy (Cloudflare, one-time)
 
-unbundle is one Cloudflare Worker: it serves the React app as static assets,
+unbundle is one Cloudflare Worker. It serves the React app as static assets,
 answers `/api/*`, rewrites share-link previews on `/s/*`, and runs the
-freshness check on a cron.
+refresh job on a cron. Everything fits in the Workers Free plan.
 
 1. Workers & Pages → Create → Import a repository → pick this repo.
-2. Build command `npm run build`; deploy command `npx wrangler deploy` (the default).
+2. Build command `npm run build`. Deploy command `npx wrangler deploy` (the
+   default). Without the build command, the deploy fails because `dist/`
+   does not exist yet.
 3. Save and Deploy. The `FRESHNESS` KV namespace is created on first deploy
    (wrangler 4.45+ automatic provisioning). If that fails, create one by hand
-   and add its `id` to `wrangler.jsonc`.
+   and add its `id` to `wrangler.jsonc`. The `AI` binding (Workers AI) needs
+   no setup.
 
 Every push to `main` then ships.
 
-Optional: add a `GITHUB_TOKEN` secret (issues: write) so the daily check
-opens an issue when a quoted sentence disappears from a source page.
-Without it, problems show on `/status` only. `SOURCE_BATCH` (default 40) sets
-how many sources each cron run checks, which keeps each run under the Workers
-subrequest limit.
+### How the site stays current
+
+Every 10 minutes the Worker reads two source pages (`SOURCE_BATCH`), so each
+of the ~50 pages is read several times a day.
+
+1. It fetches the page once, with an honest user agent
+   (`unbundle-freshness/1.0`). Three failed reads in a row and the page is
+   marked for a person. It never retries around a block.
+2. A claim whose quote is still on the page is confirmed, and its "checked"
+   date moves to today. PDFs are converted with Workers AI `toMarkdown`.
+3. If a quote has gone, Workers AI (`AI_MODEL`, default
+   `@cf/google/gemma-4-26b-a4b-it`) reads the page and suggests new wording.
+   Its answer is kept only if the quote appears on the page word for word,
+   an edge's quote names the perk, and a new price appears in its quote.
+4. About once a week per page, it also asks for perks the page includes that
+   we do not list. Only plain inclusions that pass the same checks are added.
+   Choices, trials and offers are logged as suggestions for a person.
+5. A claim missing from a readable page for 14 days is taken down. It comes
+   back if the wording returns.
+6. The result is validated against the schema before it goes live. It is
+   stored in KV and put into the page HTML, so visitors get today's data
+   with no extra request.
+
+Corrections only apply while the claim in git is unchanged. Once a person
+edits it, their edit wins. Model use is capped at `AI_DAILY_CALLS` (default
+40) calls a day, a few thousand tokens each, well inside the free 10,000
+neurons a day. Each run uses about 3ms of CPU (one run a day, about 8ms).
+
+Optional:
+
+- Set the repository variable `SITE_URL` to your deployed URL. Once a week,
+  the `Sync live data` workflow then copies what the job learned back into
+  `data/catalogue.json` as a pull request.
+- Add a `GITHUB_TOKEN` secret (issues: write) so the job opens an issue when
+  it cannot repair a quote on its own.
+
+Locally, `npm run dev` and the tests run without a Cloudflare account. The AI
+binding is left out, so PDFs are skipped. Set `UNBUNDLE_REMOTE=1` to use your
+account's Workers AI in dev.
 
 ## Contributing
 
@@ -103,8 +144,9 @@ research/2026-12-08/    raw verification findings, demand report, merge script
 src/lib/reach.ts        pure function: selections -> lit, counts, saving
 src/graph/              layout, SVG edges, nodes
 src/panels/             savings panel, perk sheet, search, sheet
-worker/index.ts         Hono routes and scheduled() handler
-worker/sources.ts       freshness check (fetch, normalise, find quotes)
+worker/index.ts         Hono routes, live catalogue, scheduled() handler
+worker/refresh/         the refresh job: fetch, claims, AI checks, live overlay
+scripts/                validate, check-sources, requote, pull-live
 tests/unit/             Vitest
 tests/e2e/              Playwright
 ```

@@ -41,7 +41,12 @@ export async function fetchSourceText(url: string, ai: ToMarkdown | undefined, f
   if (isPdf) {
     if (!ai) return { ok: false, status: res.status, reason: "PDF needs the AI binding" };
     const blob = new Blob([await res.arrayBuffer()], { type: "application/pdf" });
-    const [doc] = await ai.toMarkdown([{ name: "source.pdf", blob }]);
+    let doc: Awaited<ReturnType<ToMarkdown["toMarkdown"]>>[number] | undefined;
+    try {
+      [doc] = await ai.toMarkdown([{ name: "source.pdf", blob }]);
+    } catch (e) {
+      return { ok: false, status: res.status, reason: `PDF conversion failed: ${(e as Error).message}` };
+    }
     if (!doc || doc.format === "error" || typeof doc.data !== "string") {
       return { ok: false, status: res.status, reason: `PDF conversion failed: ${doc?.error ?? "no result"}` };
     }

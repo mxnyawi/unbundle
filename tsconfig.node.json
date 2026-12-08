@@ -27,6 +27,6 @@
   ],
   "exclude": [
     "tests/unit/worker.test.ts",
-    "tests/unit/sources.test.ts"
+    "tests/unit/refresh.test.ts"
   ]
 }

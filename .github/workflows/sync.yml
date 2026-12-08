@@ -1,0 +1,48 @@
+name: Sync live data
+
+# The Worker keeps the live site current on its own. Once a week this copies
+# what it learned (confirmed dates, new wording, prices, added and removed
+# perks) back into data/catalogue.json as a pull request, so git stays the
+# record and a person can see every change.
+#
+# Set the repository variable SITE_URL (for example https://unbundle.example)
+# to turn it on, and allow GitHub Actions to create pull requests in
+# Settings > Actions > General.
+on:
+  schedule:
+    - cron: "17 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsx scripts/pull-live.ts
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+      - run: npm run validate && npm test
+      - name: Open a pull request if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet data/catalogue.json; then echo "No changes."; exit 0; fi
+          branch="sync/live-data"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git commit -am "Sync live catalogue from ${{ vars.SITE_URL }}"
+          git push -f origin "$branch"
+          gh pr view "$branch" >/dev/null 2>&1 || gh pr create --head "$branch" \
+            --title "Sync live catalogue" \
+            --body "Changes the refresh job made on the live site this week. Every quote was checked against its page; see /status for the log."

@@ -108,5 +108,8 @@ export function priceForms(pence: number): string[] {
 /** Does the quote state this price? "£14", "£14pm" and "£4.99/mo" all count. */
 export function quoteStatesPrice(quote: string, pence: number): boolean {
   const q = loose(quote);
-  return priceForms(pence).some((f) => new RegExp(`(?:^| )${f.replace(/[.+]/g, "\\$&")}(?:pm|pcm|pw|pa)?(?: |$)`).test(q));
+  // "£9" must not be the start of "£9.99", which loose() writes as "£9 99".
+  return priceForms(pence).some((f) =>
+    new RegExp(`(?:^| )${f.replace(/[.+]/g, "\\$&")}(?:pm|pcm|pw|pa)?(?= |$)(?! \\d\\d(?: |$))`).test(q),
+  );
 }

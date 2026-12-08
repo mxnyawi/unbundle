@@ -1,47 +1,106 @@
 import { Hono } from "hono";
-import { catalogue, ix } from "../src/lib/catalogue";
-import { reach } from "../src/lib/reach";
+import type { Catalogue } from "../data/schema";
+import { bundled } from "../src/lib/catalogue-core";
+import { indexCatalogue, reach } from "../src/lib/reach";
 import { decodeSelection } from "../src/lib/state";
 import { formatPence, todayISO } from "../src/lib/money";
-import { checkSource, sourcesOf, type SourceRecord } from "./sources";
-import { openReviewIssue } from "./github";
+import { DEFAULT_DAILY_CALLS, DEFAULT_MODEL } from "./refresh/ai";
+import { claimsByUrl, claimsOf } from "./refresh/claims";
+import { runRefresh, type RefreshEnv } from "./refresh/run";
+import { LIVE_KEY, loadState } from "./refresh/state";
 
 export interface Env {
   ASSETS: Fetcher;
   FRESHNESS: KVNamespace;
-  /** Optional secret: lets the daily check open GitHub issues. */
+  /** Workers AI: reads PDFs and suggests new wording when a quote disappears. */
+  AI?: Ai;
+  AI_MODEL?: string;
+  AI_DAILY_CALLS?: string;
+  /** Source pages read per cron run. */
+  SOURCE_BATCH?: string;
+  /** Optional secret: lets the refresh job open GitHub issues. */
   GITHUB_TOKEN?: string;
   GITHUB_REPO?: string;
-  /** Sources checked per cron run; keeps each run under the subrequest limit. */
-  SOURCE_BATCH?: string;
 }
-
-const RECORDS_KEY = "records:v1";
-const CURSOR_KEY = "cursor:v1";
 
 export const app = new Hono<{ Bindings: Env }>();
 
-app.get("/api/health", (c) => c.json({ ok: true, catalogue: catalogue.updatedAt }));
+/** The catalogue the refresh job last published, or the bundled one before its first run. */
+export async function liveCatalogue(env: Env): Promise<Catalogue> {
+  try {
+    const live = (await env.FRESHNESS.get(LIVE_KEY, { type: "json", cacheTtl: 300 })) as Catalogue | null;
+    if (live?.version === 1 && Array.isArray(live.edges)) return live;
+  } catch {
+    // KV unavailable: the bundled data is still true, only possibly older.
+  }
+  return bundled;
+}
 
-app.get("/api/catalogue", (c) => {
+app.get("/api/health", async (c) => c.json({ ok: true, catalogue: (await liveCatalogue(c.env)).updatedAt }));
+
+app.get("/api/catalogue", async (c) => {
   c.header("cache-control", "public, max-age=300");
-  return c.json(catalogue);
+  return c.json(await liveCatalogue(c.env));
 });
 
 app.get("/api/status", async (c) => {
-  const records = await loadRecords(c.env.FRESHNESS);
-  const sources = sourcesOf(catalogue).map((s) => {
-    const r = records[s.url];
+  const [catalogue, state] = await Promise.all([liveCatalogue(c.env), loadState(c.env.FRESHNESS)]);
+  // Report on every page the bundled or live catalogue cites, so retired claims stay visible.
+  const byUrl = claimsByUrl([...claimsOf(bundled), ...claimsOf(catalogue)]);
+  const today = todayISO();
+  const sources = [...byUrl].map(([url, list]) => {
+    const keys = [...new Set(list.map((x) => x.key))];
+    const s = state.sources[url];
     return {
-      url: s.url,
-      state: r?.state ?? "unchecked",
-      lastFetchedAt: r?.lastFetchedAt ?? null,
-      failures: r?.failures ?? 0,
-      missingQuotes: r?.missingQuotes ?? [],
+      url,
+      state: s?.state ?? "unchecked",
+      lastFetchedAt: s?.lastFetchedAt ?? null,
+      lastOkAt: s?.lastOkAt ?? null,
+      failures: s?.failures ?? 0,
+      reason: s?.reason ?? null,
+      claims: keys.length,
+      confirmedToday: keys.filter((k) => state.claims[k]?.confirmedAt === today).length,
+      missing: keys.filter((k) => state.claims[k]?.missingSince),
     };
   });
   c.header("cache-control", "public, max-age=60");
-  return c.json({ generatedAt: new Date().toISOString(), sources });
+  return c.json({
+    generatedAt: new Date().toISOString(),
+    catalogueUpdatedAt: catalogue.updatedAt,
+    model: c.env.AI_MODEL ?? DEFAULT_MODEL,
+    ai: { day: state.ai.day, calls: state.ai.calls, limit: Number(c.env.AI_DAILY_CALLS ?? DEFAULT_DAILY_CALLS) },
+    sources,
+    log: state.log.slice(0, 80),
+  });
+});
+
+/** Put the live catalogue into the page so the app draws today's data without another request. */
+export function injectCatalogue(html: string, catalogue: Catalogue): string {
+  const json = JSON.stringify(catalogue).replace(/</g, "\\u003c").replace(/[\u2028\u2029]/g, " ");
+  return html.replace("</head>", () => `<script type="application/json" id="catalogue-data">${json}</script></head>`);
+}
+
+async function appPage(c: { env: Env; req: { url: string } }) {
+  const res = await c.env.ASSETS.fetch(new URL("/", c.req.url));
+  return res.text();
+}
+
+const htmlHeaders = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60" };
+
+app.get("/", async (c) => {
+  const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
+  return new Response(injectCatalogue(html, catalogue), { headers: htmlHeaders });
+});
+
+app.get("/status", async (c) => {
+  const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
+  const page = rewriteMeta(html, {
+    title: "Data freshness · unbundle",
+    ogTitle: "Data freshness",
+    description: "Every source page, when it was last read, and what changed.",
+    image: new URL("/og-default.png", c.req.url).toString(),
+  });
+  return new Response(injectCatalogue(page, catalogue), { headers: htmlHeaders });
 });
 
 /**
@@ -49,10 +108,10 @@ app.get("/api/status", async (c) => {
  * sender's graph. Selections only ever travel in the URL; nothing is stored.
  */
 app.get("/s/:state", async (c) => {
-  const page = await c.env.ASSETS.fetch(new URL("/", c.req.url));
+  const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
   const selection = decodeSelection(c.req.param("state"));
-  if (!selection) return page;
-  const result = reach(ix, selection, todayISO());
+  if (!selection) return new Response(injectCatalogue(html, catalogue), { headers: htmlHeaders });
+  const result = reach(indexCatalogue(catalogue), selection, todayISO());
   const title =
     result.saving > 0
       ? `${formatPence(result.saving)} a month, paid twice`
@@ -63,13 +122,13 @@ app.get("/s/:state", async (c) => {
   const description = doubles.length
     ? `Paying more than once for ${doubles.join(", ")}. Tap what you pay for to check yours.`
     : "Tap the UK plans you pay for. See every subscription they already include.";
-  const html = rewriteMeta(await page.text(), {
+  const page = rewriteMeta(html, {
     title: `${title} · unbundle`,
     ogTitle: title,
     description,
     image: new URL("/og-default.png", c.req.url).toString(),
   });
-  return c.html(html);
+  return new Response(injectCatalogue(page, catalogue), { headers: htmlHeaders });
 });
 
 const escapeHtml = (s: string) =>
@@ -97,41 +156,13 @@ export function rewriteMeta(
 
 app.notFound((c) => c.json({ error: "not found" }, 404));
 
-async function loadRecords(kv: KVNamespace): Promise<Record<string, SourceRecord>> {
-  return ((await kv.get(RECORDS_KEY, "json")) as Record<string, SourceRecord> | null) ?? {};
-}
-
-/** One batch of the daily check. Rotates through every source across runs. */
-export async function runFreshnessCheck(env: Env, now = new Date(), fetcher: typeof fetch = fetch) {
-  const sources = sourcesOf(catalogue);
-  if (sources.length === 0) return { checked: 0 };
-  const batch = Math.max(1, Number(env.SOURCE_BATCH ?? 40));
-  const cursor = Number((await env.FRESHNESS.get(CURSOR_KEY)) ?? 0) % sources.length;
-  const slice = Array.from({ length: Math.min(batch, sources.length) }, (_, i) => sources[(cursor + i) % sources.length]!);
-  const records = await loadRecords(env.FRESHNESS);
-  const stamp = now.toISOString();
-
-  for (const source of slice) {
-    const next = await checkSource(source, records[source.url] ?? null, stamp, fetcher);
-    if (next.state === "quote-missing" && !next.issueOpened && env.GITHUB_TOKEN && env.GITHUB_REPO) {
-      const edges = catalogue.edges.filter((e) => e.sourceUrl === source.url).map(({ from, to }) => ({ from, to }));
-      next.issueOpened = await openReviewIssue(env.GITHUB_TOKEN, env.GITHUB_REPO, next, edges, fetcher);
-    }
-    records[source.url] = next;
-  }
-
-  // Forget sources no longer in the catalogue.
-  const live = new Set(sources.map((s) => s.url));
-  for (const url of Object.keys(records)) if (!live.has(url)) delete records[url];
-
-  await env.FRESHNESS.put(RECORDS_KEY, JSON.stringify(records));
-  await env.FRESHNESS.put(CURSOR_KEY, String((cursor + slice.length) % sources.length));
-  return { checked: slice.length };
+export function refreshEnv(env: Env): RefreshEnv {
+  return { ...env, AI: env.AI as unknown as RefreshEnv["AI"] };
 }
 
 export default {
   fetch: app.fetch,
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(runFreshnessCheck(env).then(() => undefined));
+    ctx.waitUntil(runRefresh(refreshEnv(env), bundled).then(() => undefined));
   },
 } satisfies ExportedHandler<Env>;

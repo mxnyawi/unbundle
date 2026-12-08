@@ -7,6 +7,10 @@ Read README.md for what this is and docs/VERIFICATION.md for the state of the da
 - Never scrape around a block. If a site refuses automated access, mark the claim unverified and leave it for a person.
 - Keep one perk per service; put the tier on the edge; price perks at their cheapest verified tier.
 - Run `npm run validate && npm test` after any catalogue change.
+- The refresh job (`worker/refresh/`) follows the same rules. A model's answer
+  is used only if its quote is on the page word for word. Keep those checks in
+  `accept()` and their tests in `tests/unit/refresh.test.ts`. Plain `included`
+  edges are the only ones it may add on its own.
 
 ## Code
 - `src/lib/reach.ts` stays pure and fully unit-tested; the UI never computes reachability itself.

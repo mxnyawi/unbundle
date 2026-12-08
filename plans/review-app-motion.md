@@ -70,3 +70,17 @@ While checking the saving box, a wording bug turned up and was fixed in the same
 Typecheck, 69 unit tests and the end-to-end tests pass on desktop and phone. Two end-to-end tests were already skipped before these changes.
 
 Re-run `review-animations` on this change before merging.
+
+## Re-review of a2a4670
+
+| Before | After | Why |
+| --- | --- | --- |
+| `src/Landing.tsx:183`: global counter `k`, capped at 10 (up to 300ms) | `src/Landing.tsx:194`: `--i: min(index in group, 5)`, at most 150ms, measured 0–120ms | Resolved. The first new pill in a group starts as soon as you tap, and the stagger stays at 30ms per item, within 30–80ms. |
+| `src/styles.css:2119`: `box-shadow` was not transitioned | `box-shadow 160ms ease` alongside the fill and border | Resolved. Pressing and releasing a chip changes colour and lift together. |
+| `src/Landing.tsx:247`: the number swapped instantly | `src/Landing.tsx:260`: `<RollingNumber>`, 280ms `--ease-out` on `transform` | Resolved. The landing page and the checker now animate the saving the same way. Reduced motion makes it instant through the global rule. |
+
+No new findings. Notes that don't block:
+- Doubles sort to the front of their group (`src/Landing.tsx:95`). When one appears, the pills reorder instantly and don't replay their entrance. This is an instant state change, which is allowed.
+- The pressed-chip shadow is the one property that repaints, on a single element for 160ms.
+
+**Decision: Approve.**

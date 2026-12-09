@@ -5,10 +5,11 @@
  * alarm, because a job that has stopped cannot report itself.
  */
 import type { Catalogue } from "../../data/schema";
+import { claimKey, edgeId } from "./claims";
 import type { RefreshState } from "./state";
 
 export type Attention = {
-  code: "stalled" | "unpublished" | "store" | "models" | "blocked";
+  code: "stalled" | "unpublished" | "store" | "models" | "blocked" | "unreadable";
   detail: string;
 };
 
@@ -55,6 +56,25 @@ export function attention(state: RefreshState, catalogue: Catalogue, served: { f
     const age = Math.floor((Date.parse(today) - Date.parse(at)) / DAY);
     if (age >= HAND_CHECK_DAYS) out.push({ code: "blocked", detail: `${url} refuses automated reads and was last checked by a person ${age} days ago.` });
   }
+
+  // Quotes the job has never managed to read, on pages it can open. It will
+  // not take these down, so a person's check has to stand in, as above.
+  const unread = new Map<string, { keys: string[]; at: string }>();
+  const never = (key: string, url: string | null, at: string | null) => {
+    const c = state.claims[key];
+    if (!url || !at || !c?.missingSince || c.confirmedAt || state.sources[url]?.state === "blocked") return;
+    const u = unread.get(url) ?? { keys: [], at };
+    u.keys.push(key);
+    if (at < u.at) u.at = at;
+    unread.set(url, u);
+  };
+  for (const p of catalogue.plans) never(claimKey("plan", p.id), p.sourceUrl, p.checkedAt);
+  for (const p of catalogue.perks) never(claimKey("perk", p.id), p.sourceUrl, p.checkedAt);
+  for (const e of catalogue.edges) never(claimKey("edge", edgeId(e.from, e.to)), e.sourceUrl, e.checkedAt);
+  for (const [url, u] of unread) {
+    const age = Math.floor((Date.parse(today) - Date.parse(u.at)) / DAY);
+    if (age >= HAND_CHECK_DAYS) out.push({ code: "unreadable", detail: `The job cannot find the quote for ${u.keys.join(", ")} on ${url}, and a person last checked ${age} days ago.` });
+  }
   return out;
 }
 
@@ -65,6 +85,7 @@ export function notes(state: RefreshState, now: Date) {
   return {
     blocked: sources.filter((s) => s.state === "blocked").length,
     underReview: sources.filter((s) => s.state === "review").length,
+    neverRead: Object.values(state.claims).filter((c) => c.missingSince && !c.confirmedAt).length,
     disputedThisWeek: state.log.filter((l) => l.change === "disputed" && l.at >= week).length,
     changedThisWeek: state.log.filter((l) => ["requoted", "price", "added", "retired", "moved"].includes(l.change) && l.at >= week).length,
   };

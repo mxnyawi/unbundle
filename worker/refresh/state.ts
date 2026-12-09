@@ -31,6 +31,8 @@ export type ClaimState = {
   missingSince: string | null;
   /** Latest day a readable page still lacked the quote. */
   missingSeenAt?: string | null;
+  /** While missing: what the page says nearest to the claim, as the job read it. */
+  near?: string | null;
 };
 
 /**

@@ -128,3 +128,20 @@ export function siteOf(url: string): string {
   const twoPart = labels.length > 2 && /^(co|org|ac|gov|net|me|ltd|plc)$/.test(labels[labels.length - 2]!) && labels[labels.length - 1] === "uk";
   return labels.slice(twoPart ? -3 : -2).join(".");
 }
+
+/**
+ * What a page says closest to a quote it no longer has: the text around the
+ * first of the quote's prices or longer words found there. `looseText` and
+ * the result are in loose() form. Null when nothing of the quote is there.
+ */
+export function nearest(looseText: string, quote: string, pence: number | null = null, span = 110): string | null {
+  const words = loose(quote)
+    .split(" ")
+    .filter((w) => w.length >= 5 || w.startsWith("£"));
+  for (const anchor of [...(pence == null ? [] : priceForms(pence)), ...words]) {
+    const at = ` ${looseText} `.indexOf(` ${anchor} `);
+    if (at < 0) continue;
+    return looseText.slice(Math.max(0, at - span), at + anchor.length + span).trim();
+  }
+  return null;
+}

@@ -20,7 +20,12 @@ export function shouldRetire(s: ClaimState): boolean {
     s.missingSince !== null &&
     !!s.missingSeenAt &&
     days(s.missingSince, s.missingSeenAt) >= RETIRE_DAYS &&
-    (!s.confirmedAt || s.confirmedAt < s.missingSince)
+    // Taking a claim down needs proof of a change: the job read the quote
+    // once and then lost it. A quote it has never managed to read (a PDF
+    // table laid out differently, say) is the reader's fault, not the
+    // page's, and goes to a person through /api/health instead.
+    !!s.confirmedAt &&
+    s.confirmedAt <= s.missingSince
   );
 }
 

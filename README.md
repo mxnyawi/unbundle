@@ -169,8 +169,10 @@ of the ~50 pages is read several times a day.
    new plan needs its price) and then needs the reviewer's agreement. A name
    close to one we already list, a lone choice, or a price more than three
    times the old one is logged as a suggestion instead.
-7. A claim is taken down once a page we could read has lacked it twice, 14 or
-   more days apart. It comes back if the wording returns. A page that refuses
+7. A claim the job has read at least once is taken down once a page we could
+   read has lacked it twice, 14 or more days apart. It comes back if the
+   wording returns. A quote the job has never managed to read stays, and
+   goes to a person through `/api/health` when its last check is 60 days old. A page that refuses
    three times is left for a person and asked again once a day at most.
 8. A page that redirects to a new address on its own site, three reads in a
    row, with every claim still proved there, is read at the new address.
@@ -217,6 +219,7 @@ The `attention` list is the whole of the owner's job. It holds only:
 | `store` | The KV store cannot be read. |
 | `models` | Six model calls in a row gave no usable answer. |
 | `blocked` | A page that refuses automated reads was last checked by hand 60 or more days ago. |
+| `unreadable` | A quote the job has never managed to find on a page it can open, last checked by hand 60 or more days ago. |
 
 What still needs a person, by design: pages that refuse the job (it never
 works around a refusal), and providers or source pages that are not in the

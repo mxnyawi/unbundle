@@ -164,7 +164,9 @@ app.get("/api/status", async (c) => {
   // Report on every page the bundled or live catalogue cites, so retired claims stay visible.
   const byUrl = claimsByUrl([...claimsOf(bundled), ...claimsOf(catalogue)]);
   const today = todayISO();
-  const sources = [...byUrl].map(([url, list]) => {
+  // A page that moved is listed once, at the address it is read at now.
+  const movedFrom = new Set(Object.keys(state.moved ?? {}));
+  const sources = [...byUrl].filter(([url]) => !movedFrom.has(url)).map(([url, list]) => {
     const keys = [...new Set(list.map((x) => x.key))];
     const s = state.sources[url];
     return {
@@ -177,6 +179,8 @@ app.get("/api/status", async (c) => {
       claims: keys.length,
       confirmedToday: keys.filter((k) => state.claims[k]?.confirmedAt === today).length,
       missing: keys.filter((k) => state.claims[k]?.missingSince),
+      // What the job read on the page nearest to each missing quote.
+      near: Object.fromEntries(keys.filter((k) => state.claims[k]?.missingSince && state.claims[k]?.near).map((k) => [k, state.claims[k]!.near!])),
     };
   });
   c.header("cache-control", "public, max-age=60");

@@ -25,6 +25,7 @@ const WHAT_TO_DO: Record<string, string> = {
   store: "Check the FRESHNESS KV binding in the Cloudflare dashboard.",
   models: "Pick current Workers AI text models and set AI_MODEL and AI_VERIFY_MODEL in wrangler.jsonc.",
   blocked: "Open the page in a browser, check each claim that cites it in data/catalogue.json, and set its checkedAt to today.",
+  unreadable: "Open the page, check the claim by hand and set its checkedAt to today. /api/status shows what the job reads there (`near`); a quote copied from that will let it check the claim itself.",
   unreachable: "Check that the site is up and that the SITE_URL repository variable is right.",
 };
 

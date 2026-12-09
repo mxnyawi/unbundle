@@ -19,7 +19,7 @@ import { fetchSourceText, type ToMarkdown } from "./fetch";
 import { openReviewIssue } from "../github";
 import { applyOverlay, finalise, retiredKeys } from "./live";
 import { basisOf, emptySource, LIVE_KEY, loadState, log, STATE_KEY, type LiveMeta, type RefreshState } from "./state";
-import { fingerprint, loose } from "./text";
+import { fingerprint, loose, nearest } from "./text";
 
 export const MAX_FAILURES = 3;
 /** How long a page that refused three times is left alone before one more try. */
@@ -171,12 +171,14 @@ async function refreshSource(
       cs.confirmedAt = today;
       cs.missingSince = null;
       cs.missingSeenAt = null;
+      delete cs.near;
     } else if (verdict === "missing") {
       if (!cs.missingSince) {
         cs.missingSince = today;
         log(state, { at: stamp, key: claim.key, url, change: "missing", detail: `Quote not on the page: "${(claim.quote ?? "").slice(0, 120)}"` });
       }
       cs.missingSeenAt = today;
+      cs.near = nearest(text, claim.quote ?? "", claim.pence);
       missing.push(claim);
     }
     state.claims[claim.key] = cs;

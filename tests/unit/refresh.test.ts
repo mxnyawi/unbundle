@@ -6,7 +6,7 @@ import { claimsOf, judge } from "../../worker/refresh/claims";
 import { applyOverlay, finalise } from "../../worker/refresh/live";
 import { MAX_FAILURES, runRefresh, type RefreshEnv } from "../../worker/refresh/run";
 import { emptyState, LIVE_KEY, STATE_KEY, type RefreshState } from "../../worker/refresh/state";
-import { hasQuote, htmlToText, loose, quoteStatesPrice } from "../../worker/refresh/text";
+import { hasQuote, htmlToText, loose, nearest, quoteStatesPrice } from "../../worker/refresh/text";
 
 const A = "https://acme.example/plans";
 const B = "https://flixo.example/prices";
@@ -202,6 +202,8 @@ describe("refresh run", () => {
     const kv = memoryKV();
     const gone = page("<p>Acme Max costs £10.00 a month.</p>");
     const site = fakeFetch({ [A]: { body: gone }, [B]: { body: pageB } });
+    // The job read the quote once, the day before it went.
+    await runRefresh(env(kv), base(), day("2026-11-30"), fakeFetch({ [A]: { body: pageA }, [B]: { body: pageB } }));
     await runRefresh(env(kv), base(), day("2026-12-01"), site);
     await runRefresh(env(kv), base(), day("2026-12-14"), site);
     expect(live(kv).edges).toHaveLength(1);
@@ -216,6 +218,7 @@ describe("refresh run", () => {
   it("does not take a claim down on one bad read followed by refusals", async () => {
     const kv = memoryKV();
     const gone = page("<p>Acme Max costs £10.00 a month.</p>");
+    await runRefresh(env(kv), base(), day("2026-12-01"), fakeFetch({ [A]: { body: pageA }, [B]: { body: pageB } }));
     await runRefresh(env(kv), base(), day("2026-12-01"), fakeFetch({ [A]: { body: gone }, [B]: { body: pageB } }));
     // The page then refuses us for a fortnight: nothing new was learned.
     const refused = fakeFetch({ [A]: { status: 403 }, [B]: { body: pageB } });
@@ -225,6 +228,19 @@ describe("refresh run", () => {
     // Read again, still missing: now it goes.
     await runRefresh(env(kv), base(), day("2026-12-21"), fakeFetch({ [A]: { body: gone }, [B]: { body: pageB } }));
     expect(live(kv).edges).toHaveLength(0);
+  });
+
+  it("never takes down a quote it has not once managed to read, and records what it reads instead", async () => {
+    const kv = memoryKV();
+    // The page states the price in a table the reader lays out another way.
+    const table = page("<p>Acme Max</p><p>monthly cost £10.00 for 24 months</p><p>Every Acme Max plan includes Flixo Standard.</p>");
+    const site = fakeFetch({ [A]: { body: table }, [B]: { body: pageB } });
+    for (const d of ["2026-12-01", "2026-12-15", "2026-12-30"]) await runRefresh(env(kv), base(), day(d), site);
+    const s = await state(kv);
+    expect(s.claims["plan:acme-max"]).toMatchObject({ confirmedAt: null, missingSince: "2026-12-01", near: expect.stringContaining("monthly cost £10 00 for 24 months") });
+    expect(live(kv).plans.find((p) => p.id === "acme-max")!.priceMonthly).toBe(1000);
+    expect(s.log.some((l) => l.change === "retired")).toBe(false);
+    expect(nearest("nothing like it here", "Acme Max costs £10.00 a month", 1000)).toBeNull();
   });
 
   it("leaves a page that keeps refusing alone for a day", async () => {

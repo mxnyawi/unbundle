@@ -217,3 +217,18 @@ disagreed" entries, which show the reviewer doing its job.
 Still for a person: Revolut, Just Eat, Lloyds and Halifax (they refuse the
 job, so their claims are due a check by hand every 60 days), and any provider
 or source page the catalogue does not cite yet.
+
+## First day live (2026-12-09)
+
+- The job could not find four price quotes it was given: EE All Rounder, Full
+  Works and Full Works Plus, and Three Complete SIM. All four are cells of
+  PDF price tables. The local check reads PDFs with `unpdf` and found them;
+  the Worker reads them with Workers AI `toMarkdown`, which lays tables out
+  differently. The prices were never shown to be wrong.
+- So the take-down rule now needs proof of a change: the job must have read
+  the quote once before losing it. A quote it has never read stays live and
+  goes to a person through `/api/health` (`unreadable`) when its last check
+  by hand is 60 days old.
+- `/api/status` now gives, for each missing quote, the text the job read
+  nearest to it (`near`), so the quote can be rewritten the way the job
+  reads the page.

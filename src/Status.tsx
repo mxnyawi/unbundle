@@ -11,6 +11,7 @@ interface SourceStatus {
   reason: string | null;
   claims: number;
   missing: string[];
+  near?: Record<string, string>;
 }
 
 interface LogEntry {

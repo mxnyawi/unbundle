@@ -46,6 +46,17 @@ describe("what needs a person", () => {
     expect(codes(s)).toEqual(["models"]);
   });
 
+  it("is a quote the job has never managed to read, once a person's check is old", () => {
+    const s = well();
+    s.sources[URL_A] = { ...emptySource(), state: "review" };
+    s.claims["plan:acme-max"] = { quote: "Acme Max costs £10.00 a month", confirmedAt: null, missingSince: "2026-12-01" };
+    expect(attention(s, catalogue, live, now)).toEqual([{ code: "unreadable", detail: `The job cannot find the quote for plan:acme-max on ${URL_A}, and a person last checked 68 days ago.` }]);
+    expect(notes(s, now).neverRead).toBe(1);
+    // One it has read before is the job's to take down, not a person's.
+    s.claims["plan:acme-max"]!.confirmedAt = "2026-11-30";
+    expect(codes(s)).toEqual([]);
+  });
+
   it("is a page that refuses the job, once a person's check is old", () => {
     const s = well();
     s.sources[URL_A] = { ...emptySource(), state: "blocked" };

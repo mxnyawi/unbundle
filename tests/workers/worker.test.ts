@@ -5,6 +5,7 @@ import { env, exports } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "../../worker/index";
 import { bundled } from "../../src/lib/catalogue-core";
+import { SECURITY_HEADERS } from "../../worker/headers";
 import { claimsByUrl, claimsOf } from "../../worker/refresh/claims";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -21,6 +22,20 @@ describe("metrics in the Durable Object", () => {
 
     const status = (await (await get("/api/status")).json()) as { metrics: { week: Record<string, number> } };
     expect(status.metrics.week).toEqual({ session: 2, overlap: 1 });
+  });
+});
+
+describe("framing", () => {
+  it("names menyawi.com as the only outside site that may frame a page", async () => {
+    const ancestors = SECURITY_HEADERS["content-security-policy"]!.split("; ").find((d) => d.startsWith("frame-ancestors "));
+    expect(ancestors).toBe("frame-ancestors 'self' https://menyawi.com https://www.menyawi.com");
+    expect(ancestors).not.toContain("*");
+    // This runtime has no asset store, so a page cannot be drawn here: the
+    // other headers are checked on a response the Worker does send.
+    const res = await get("/api/health");
+    expect(res.headers.get("x-frame-options")).toBeNull();
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("referrer-policy")).toBe("strict-origin");
   });
 });
 

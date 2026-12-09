@@ -12,13 +12,14 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "img-src 'self' data:",
     "font-src 'self' data:",
     "connect-src 'self'",
-    "frame-ancestors 'none'",
+    // Who may put this site in a frame: itself, and menyawi.com, the owner's
+    // portfolio. That is the only outside site allowed to frame unbundle.
+    "frame-ancestors 'self' https://menyawi.com https://www.menyawi.com",
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",
   ].join("; "),
   "x-content-type-options": "nosniff",
-  "x-frame-options": "DENY",
   // A share link holds the sender's plans: never send the path to another site.
   "referrer-policy": "strict-origin",
 };

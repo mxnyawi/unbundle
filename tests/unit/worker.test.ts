@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import indexHtml from "../../index.html?raw";
+import assetHeaders from "../../public/_headers?raw";
 import { INLINE_SCRIPT_HASH } from "../../worker/headers";
 import { app, refreshEnv, rewriteMeta, withoutGraphHeader, type Env } from "../../worker/index";
 import { bundled } from "../../src/lib/catalogue-core";
@@ -169,6 +170,22 @@ describe("worker", () => {
     expect(res.headers.get("content-security-policy")).toContain(`'${hash}'`);
     // JSON and images carry no page policy.
     expect((await app.request("/api/health", {}, env())).headers.get("content-security-policy")).toBeNull();
+  });
+
+  it("lets only itself and the owner's portfolio frame it", async () => {
+    const res = await app.request("/check/", {}, env());
+    const policy = res.headers.get("content-security-policy")!;
+    const ancestors = policy.split("; ").find((d) => d.startsWith("frame-ancestors "))!;
+    expect(ancestors).toBe("frame-ancestors 'self' https://menyawi.com https://www.menyawi.com");
+    expect(ancestors).not.toContain("*");
+    // X-Frame-Options cannot name a site, and DENY would block the one we allow.
+    expect(res.headers.get("x-frame-options")).toBeNull();
+    expect(assetHeaders).not.toMatch(/x-frame-options/i);
+    expect(assetHeaders).toMatch(/X-Content-Type-Options: nosniff/);
+    // Nothing else in the policy is looser for it.
+    expect(policy).toContain("default-src 'self'");
+    expect(policy).toContain("object-src 'none'");
+    expect(policy).not.toMatch(/frame-src|child-src/);
   });
 
   it("keeps a plan name with a dollar sign intact in the preview tags", () => {

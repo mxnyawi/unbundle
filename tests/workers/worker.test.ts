@@ -90,3 +90,31 @@ describe("the cron, end to end", () => {
     expect(ai.run).not.toHaveBeenCalled();
   });
 });
+
+describe("what AI agents read", () => {
+  it("serves the discovery files, the skill's digest and the MCP endpoint in the real runtime", async () => {
+    const robots = await get("/robots.txt");
+    expect(robots.headers.get("content-type")).toContain("text/plain");
+    expect(await robots.text()).toContain("Content-Signal: search=yes, ai-input=yes");
+
+    const index = (await (await get("/.well-known/agent-skills/index.json")).json()) as { skills: { url: string; digest: string }[] };
+    const skill = await (await get(index.skills[0]!.url)).arrayBuffer();
+    const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", skill))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    expect(index.skills[0]!.digest).toBe(`sha256:${hash}`);
+
+    const openapi = (await (await get("/openapi.json")).json()) as { components: { schemas: { Catalogue: { type: string } } } };
+    expect(openapi.components.schemas.Catalogue.type).toBe("object");
+
+    const res = await self.fetch("https://unbundle.test/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "find_plans_including", arguments: { subscription: bundled.edges[0]!.to } } }),
+    });
+    const reply = (await res.json()) as { result: { content: { text: string }[]; isError?: boolean } };
+    expect(reply.result.isError).toBeUndefined();
+    expect(reply.result.content[0]!.text).toContain(`"${bundled.edges[0]!.quote}"`);
+
+    const missing = await get("/.well-known/agent-card.json");
+    expect(missing.status).toBe(404);
+  });
+});

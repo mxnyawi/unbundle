@@ -14,6 +14,13 @@
     <meta property="og:image" content="https://unbundle.uk/og-default.png" />
     <link rel="canonical" href="https://unbundle.uk/" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- For AI agents: one search over the whole catalogue, answered in
+         Markdown (worker/agents). /llms.txt lists everything else they can read. -->
+    <meta name="agent:instructions" content="Use this search API to find UK plans and the subscriptions they include, with keywords such as a plan, provider or subscription name, instead of crawling individual pages. Results are returned in Markdown." />
+    <meta name="agent:endpoint" content="https://unbundle.uk/.well-known/search?q={query}" />
+    <meta name="agent:method" content="GET" />
+    <meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/" />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
     <!-- One HTML file serves the landing page (/) and the tools. Choose the
          header before the first paint, so neither ever flashes. -->
     <script>document.documentElement.dataset.page = location.pathname === "/" ? "home" : "app";</script>

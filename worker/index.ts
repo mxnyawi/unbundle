@@ -14,6 +14,9 @@ import { DEFAULT_VERIFY_MODEL } from "./refresh/verify";
 import { basisOf, emptyState, LIVE_KEY, loadState, type LiveMeta } from "./refresh/state";
 import { isEvent, type Metrics } from "./metrics";
 import { SECURITY_HEADERS } from "./headers";
+import { LINK_HEADER } from "./agents/discovery";
+import { markdownPage, registerAgentRoutes } from "./agents/routes";
+import { wantsMarkdown } from "./agents/text";
 
 export { Metrics } from "./metrics";
 
@@ -110,6 +113,8 @@ app.get("/api/health", async (c) => {
 app.get("/api/catalogue", async (c) => {
   const s = await serving(c.env);
   c.header("cache-control", "public, max-age=300");
+  // Public data with no cookie behind it: an agent running in a browser may read it too.
+  c.header("access-control-allow-origin", "*");
   // Lets the sync job tell whether this copy was built from the data it has.
   if (s.from === "live") c.header("x-catalogue-basis", BASIS);
   return c.json(s.catalogue);
@@ -211,14 +216,23 @@ async function appPage(c: { env: Env; req: { url: string } }) {
 }
 
 const htmlHeaders = { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60" };
+/**
+ * The three pages below also come as Markdown, for a reader that asks for it
+ * (Accept: text/markdown): the app draws nothing without a script, so an AI
+ * agent gets the same catalogue in words. A cache must keep the two apart.
+ */
+const negotiated = { ...htmlHeaders, vary: "Accept" };
 
 app.get("/", async (c) => {
+  if (wantsMarkdown(c.req.header("accept"))) return markdownPage("home", await liveCatalogue(c.env), new URL(c.req.url).origin);
   const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
-  return new Response(injectCatalogue(html, catalogue), { headers: htmlHeaders });
+  // Tells an agent where the machine-readable descriptions are (worker/agents).
+  return new Response(injectCatalogue(html, catalogue), { headers: { ...negotiated, link: LINK_HEADER } });
 });
 
 /** The two tools. Same page as /, which picks the tool from the path. */
 app.get("/check", async (c) => {
+  if (wantsMarkdown(c.req.header("accept"))) return markdownPage("check", await liveCatalogue(c.env), new URL(c.req.url).origin);
   const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
   const page = rewriteMeta(html, {
     title: "See what you get free · unbundle",
@@ -227,10 +241,11 @@ app.get("/check", async (c) => {
     image: new URL("/og-default.png", c.req.url).toString(),
     canonical: new URL("/check", c.req.url).toString(),
   });
-  return new Response(injectCatalogue(page, catalogue), { headers: htmlHeaders });
+  return new Response(injectCatalogue(page, catalogue), { headers: negotiated });
 });
 
 app.get("/mix", async (c) => {
+  if (wantsMarkdown(c.req.header("accept"))) return markdownPage("mix", await liveCatalogue(c.env), new URL(c.req.url).origin);
   const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
   const page = rewriteMeta(html, {
     title: "Find the cheapest mix · unbundle",
@@ -239,7 +254,7 @@ app.get("/mix", async (c) => {
     image: new URL("/og-default.png", c.req.url).toString(),
     canonical: new URL("/mix", c.req.url).toString(),
   });
-  return new Response(injectCatalogue(page, catalogue), { headers: htmlHeaders });
+  return new Response(injectCatalogue(page, catalogue), { headers: negotiated });
 });
 
 app.get("/status", async (c) => {
@@ -337,6 +352,9 @@ export function rewriteMeta(
         : h,
   ].reduce((h, f) => f(h), html);
 }
+
+/** What AI agents read: robots.txt, llms.txt, search, the API catalog and the MCP endpoint. */
+registerAgentRoutes(app, liveCatalogue);
 
 app.notFound((c) => c.json({ error: "not found" }, 404));
 

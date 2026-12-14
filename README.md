@@ -71,6 +71,37 @@ already pay for as free.
 > [docs/VERIFICATION.md](docs/VERIFICATION.md) for what was checked and what
 > is still open, and [docs/DEMAND.md](docs/DEMAND.md) for the demand research.
 
+## For AI agents
+
+The app draws nothing without a script, so the Worker also serves the same
+catalogue in forms an AI agent can read (`worker/agents/`). All of it is
+public and read-only, with no key and no sign-in, and every line carries the
+provider's page, the quoted words and the checked date.
+
+| Address | What it is |
+|---|---|
+| `/llms.txt`, `/llms-full.txt` | An overview, and the whole catalogue as Markdown |
+| `/`, `/check`, `/mix` with `Accept: text/markdown` | The page as Markdown instead of the app |
+| `/.well-known/search?q=` | Search by plan, provider, kind or subscription; Markdown results |
+| `/mcp` | An MCP server (Streamable HTTP): `search`, `get_plan`, `find_plans_including`, `check_plans` |
+| `/api/catalogue`, `/openapi.json` | The catalogue as JSON, and its description |
+| `/robots.txt`, `/sitemap.xml` | Every crawler is allowed, AI crawlers by name |
+| `/.well-known/api-catalog`, `/.well-known/agent-skills/index.json`, `/.well-known/mcp/server-card.json`, `/.well-known/ai-catalog.json` | Where agents discover the above |
+
+`check_plans` runs `reach()`, so an agent gets the same sums as the site.
+The cheapest mix is not offered to agents: its exact search is sized for a
+browser, not for a Worker request on the free plan. It stays at `/mix`.
+
+`robots.txt` says pages may be used for search and to answer questions
+(`Content-Signal: search=yes, ai-input=yes`). It says nothing about training
+AI models. To state a choice, add `ai-train=yes` or `ai-train=no` to `SIGNAL`
+in `worker/agents/discovery.ts`.
+
+Nothing is published for sign-in, payments or an agent of our own
+(OAuth metadata, an A2A card): the site has none, and a missing
+`/.well-known` file answers 404. Check the result at
+[isitagentready.com](https://isitagentready.com/).
+
 ## How it works
 
 ```

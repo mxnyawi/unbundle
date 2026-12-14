@@ -248,7 +248,7 @@ export function aiCatalog(origin: string) {
   const host = new URL(origin).hostname;
   return {
     specVersion: "1.0",
-    host: { displayName: "unbundle", identifier: `did:web:${host}`, documentationUrl: `${origin}/llms.txt` },
+    host: { displayName: "unbundle", identifier: host, documentationUrl: `${origin}/llms.txt` },
     entries: [
       {
         identifier: `urn:air:${host}:server:catalogue`,

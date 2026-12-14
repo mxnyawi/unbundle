@@ -212,7 +212,7 @@ describe("discovery files", () => {
     expect(res.headers.get("content-type")).toBe("application/json");
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
     const doc = (await res.json()) as { specVersion: string; host: { identifier: string }; entries: { identifier: string; displayName: string; type: string; url: string; representativeQueries: string[] }[] };
-    expect(doc.host.identifier).toBe("did:web:unbundle.test");
+    expect(doc.host.identifier).toBe("unbundle.test");
     expect(doc.entries.map((e) => e.type)).toEqual(["application/mcp-server-card+json", "application/agent-skills+md", "application/vnd.oai.openapi+json"]);
     for (const e of doc.entries) {
       expect(e.identifier).toMatch(/^urn:air:unbundle\.test:(server|skill|api):[a-z-]+$/);

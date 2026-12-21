@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-21",
   "providers": [
     {
       "id": "amazon",
@@ -137,7 +137,7 @@
       "cancelUrl": "https://www.barclays.co.uk/current-accounts/blue-rewards/",
       "sourceUrl": "https://www.barclays.co.uk/current-accounts/blue-rewards/",
       "quote": "all for just £5 a month",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "featured": true,
       "note": "Pay in £800 a month"
     },
@@ -148,7 +148,7 @@
       "priceMonthly": 900,
       "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
       "quote": "£9 a month.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "barclays-premier",
@@ -166,7 +166,7 @@
       "priceMonthly": 1750,
       "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
       "quote": "£17.50 a month.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "barclays-travel-plus-pack",
@@ -175,7 +175,7 @@
       "priceMonthly": 2600,
       "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
       "quote": "£26.00 a month.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "chase-protect",
@@ -184,7 +184,7 @@
       "priceMonthly": 1250,
       "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
       "quote": "You'll get worldwide travel insurance, mobile phone insurance and UK breakdown cover, all for just £12.50 a month.",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "note": "Ages 18 to 69"
     },
     {
@@ -194,7 +194,7 @@
       "priceMonthly": 0,
       "sourceUrl": "https://www.hsbc.co.uk/premier/",
       "quote": "Unlock a world of benefits with no monthly fee.",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "note": "Eligibility rules apply"
     },
     {
@@ -205,7 +205,7 @@
       "cancelUrl": "https://monzo.com/help/monzo-perks/upgrade-downgrade-plans",
       "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
       "quote": "Max is £19 a month, or £23 a month if you add your family.",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "featured": true
     },
     {
@@ -216,7 +216,7 @@
       "cancelUrl": "https://monzo.com/help/monzo-perks/perks-cancellation-fee",
       "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
       "quote": "Monzo Perks is £9 a month.",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "featured": true
     },
     {
@@ -225,9 +225,9 @@
       "name": "Nationwide FlexPlus",
       "priceMonthly": 1800,
       "cancelUrl": "https://www.nationwide.co.uk/current-accounts/help/change-current-account/",
-      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus/",
+      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus",
       "quote": "With FlexPlus, you'll be charged £18 a month.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "natwest-premier-reward-black",
@@ -236,7 +236,7 @@
       "priceMonthly": 3900,
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "£39 monthly fee",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "natwest-reward-platinum",
@@ -245,7 +245,7 @@
       "priceMonthly": 2300,
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "£23 monthly fee",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "featured": true
     },
     {
@@ -255,7 +255,7 @@
       "priceMonthly": 1200,
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "£12 monthly fee",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "rbs-premier-reward-black",
@@ -264,7 +264,7 @@
       "priceMonthly": 3900,
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "£39 monthly fee",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "rbs-reward-platinum",
@@ -273,7 +273,7 @@
       "priceMonthly": 2300,
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "£23 monthly fee",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "rbs-reward-silver",
@@ -282,7 +282,7 @@
       "priceMonthly": 1200,
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "£12 monthly fee",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "virgin-money-club-m",
@@ -291,7 +291,7 @@
       "priceMonthly": 1400,
       "sourceUrl": "https://uk.virginmoney.com/current-accounts/club-m-account/",
       "quote": "The £14.00 monthly fee is for maintaining the account.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "ee-all-rounder",
@@ -363,7 +363,7 @@
       "priceMonthly": 1250,
       "sourceUrl": "https://www.tescomobile.com/help/clubcard/clubcard-plus-on-us-faqs",
       "quote": "The Clubcard Plus offer will be available on selected Anytime Upgrade Flex tariffs and on 12 or 18 months SIM only tariffs from £12.50 or above.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "three-complete-sim-24m",
@@ -384,7 +384,7 @@
       "cancelUrl": "https://www.vodafone.co.uk/returns",
       "sourceUrl": "https://www.vodafone.co.uk/mobile/music-tv-and-sport",
       "quote": "These plans are available to new and upgrading customers - as 24-month contracts - and have a choice of entertainment built into them.",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "featured": true
     },
     {
@@ -394,7 +394,7 @@
       "priceMonthly": null,
       "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/vf-together-savings-three-supermobile-plans-hbo-max-no-extra-cost",
       "quote": "HBO Max Standard with Ads is included at no extra cost for customers with three or more qualifying Vodafone SuperMobile plans",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "vodafone-tv-essential",
@@ -403,23 +403,23 @@
       "priceMonthly": 1700,
       "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/new-vodafone-tv-netflix-hbo-max-17quid-a-month/",
       "quote": "Plans start from £10 per month, or Vodafone TV Essential – with Netflix and HBO Max included – for just £17 per month.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "bt-tv-entertainment-ff150",
       "providerId": "bt",
       "name": "BT TV Entertainment",
       "priceMonthly": 3899,
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Full Fibre 150 and Entertainment for £38.99 a month.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-10"
     },
     {
       "id": "bt-tv-entertainment-plus",
       "providerId": "bt",
       "name": "BT TV Entertainment Plus",
       "priceMonthly": null,
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "checkedAt": "2026-12-08"
     },
     {
@@ -427,7 +427,7 @@
       "providerId": "bt",
       "name": "BT TV Full Works",
       "priceMonthly": null,
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "checkedAt": "2026-12-08"
     },
     {
@@ -435,9 +435,9 @@
       "providerId": "ee-tv",
       "name": "EE TV Entertainment",
       "priceMonthly": 3899,
-      "sourceUrl": "https://ee.co.uk/tv",
+      "sourceUrl": "https://ee.co.uk/broadband/tv",
       "quote": "EE tV + Full Fibre 900 for just £38.99 a month",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-10"
     },
     {
       "id": "ee-tv-full-works",
@@ -455,7 +455,7 @@
       "cancelUrl": "https://www.sky.com/help/articles/cancel-sky-tv",
       "sourceUrl": "https://www.sky.com/tv/apps/disney-plus",
       "quote": "Sky Cinema: £14pm extra with a 24 month minimum term for Sky Cinema on Sky Glass and Sky Stream",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "note": "Add-on to Sky TV"
     },
     {
@@ -466,7 +466,7 @@
       "cancelUrl": "https://www.sky.com/help/articles/cancel-sky-tv",
       "sourceUrl": "https://www.sky.com/tv/apps/netflix",
       "quote": "Sky Essential TV from £15 a month",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "featured": true,
       "note": "New customer price"
     },
@@ -478,7 +478,7 @@
       "cancelUrl": "https://www.sky.com/help/articles/cancel-sky-tv",
       "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
       "quote": "Sky Ultimate TV from £24 a month",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-14",
       "featured": true,
       "note": "New customer price"
     },
@@ -488,9 +488,9 @@
       "name": "Virgin Media Entertainment",
       "priceMonthly": 3499,
       "cancelUrl": "https://www.virginmedia.com/help/cancel-virgin-media",
-      "sourceUrl": "https://www.virginmedia.com/shop/tv",
+      "sourceUrl": "https://www.virginmedia.com/tv",
       "quote": "Currently £34.99* a month for 24 months.",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-16",
       "featured": true
     },
     {
@@ -499,9 +499,9 @@
       "name": "Virgin Media Max Volt",
       "priceMonthly": 7699,
       "cancelUrl": "https://www.virginmedia.com/help/cancel-virgin-media",
-      "sourceUrl": "https://www.virginmedia.com/shop/tv",
+      "sourceUrl": "https://www.virginmedia.com/tv",
       "quote": "Currently £76.99* a month for 24 months, £95.94* from month 25.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-16"
     },
     {
       "id": "amazon-prime",
@@ -511,7 +511,7 @@
       "priceAnnual": 9500,
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
       "quote": "A Prime membership is £8.99 per month, or £95 per year if you pay annually",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "amazon-prime-young-adult",
@@ -521,7 +521,7 @@
       "priceAnnual": 4749,
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
       "quote": "If you are a higher education student, or are aged 18–24 , you can become a Prime member and enjoy its many benefits, including fast, free, unlimited delivery, exclusive deals events, incredible savings, award-winning entertainment on Prime Video and Amazon Music, and much more, for only £4.49 per month or £47.49 a year—that’s 50% off the usual cost.",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "note": "Students or ages 18 to 24"
     },
     {
@@ -533,7 +533,7 @@
       "cancelUrl": "https://help.uber.com/en-GB/riders/article/how-can-i-cancel-my-uber-one-membership?nodeId=8f62fc7a-6cc9-4ac7-a59a-3f5627bf616c",
       "sourceUrl": "https://www.uber.com/gb/en/uber-one/",
       "quote": "Sign up now for just £4.99/month or £49.99/year.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "apple-one",
@@ -542,7 +542,7 @@
       "priceMonthly": 1895,
       "sourceUrl": "https://www.apple.com/uk/apple-one/",
       "quote": "£18.95/mo.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "apple-one-family",
@@ -551,7 +551,7 @@
       "priceMonthly": 2495,
       "sourceUrl": "https://www.apple.com/uk/apple-one/",
       "quote": "£24.95/mo.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "apple-one-premier",
@@ -560,7 +560,7 @@
       "priceMonthly": 3695,
       "sourceUrl": "https://www.apple.com/uk/apple-one/",
       "quote": "£36.95/mo.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "xbox-game-pass-ultimate",
@@ -569,7 +569,7 @@
       "priceMonthly": 1699,
       "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
       "quote": "£16.99/month after that",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "amex-platinum",
@@ -580,7 +580,7 @@
       "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
       "quote": "Annual Fee £650",
       "note": "Credit card",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "pc-game-pass",
@@ -589,7 +589,7 @@
       "priceMonthly": 1099,
       "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
       "quote": "PC Game Pass £10.99/month",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "now-entertainment-hbo-max",
@@ -598,7 +598,7 @@
       "priceMonthly": 999,
       "sourceUrl": "https://www.nowtv.com/plans/new/entertainment",
       "quote": "6-month minimum term, then £9.99 a month.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "santander-edge-explorer",
@@ -607,7 +607,7 @@
       "priceMonthly": 1700,
       "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
       "quote": "Use your card abroad with no fees from us £17 monthly fee",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "id": "santander-edge-student",
@@ -617,7 +617,7 @@
       "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
       "quote": "Free 16-25 railcard for four years Interest free overdraft of £1,500 for the first 3 years of your studies No monthly fee.",
       "note": "Students only",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-16"
     },
     {
       "id": "ulster-bank-ufirstgold",
@@ -627,7 +627,7 @@
       "sourceUrl": "https://www.ulsterbank.co.uk/current-accounts.html",
       "quote": "For £12 a month you'll get: Worldwide travel insurance for you and your family.",
       "note": "Existing customers only",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     }
   ],
   "perks": [
@@ -653,7 +653,7 @@
       "directPriceMonthly": 1199,
       "directPlanName": "Apple Music Individual",
       "sourceUrl": "https://www.apple.com/uk/apple-music/",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "quote": "3 months free for new subscribers, then £11.99/month.",
       "cancelUrl": "https://support.apple.com/en-gb/118399"
     },
@@ -662,8 +662,8 @@
       "name": "Apple TV",
       "directPriceMonthly": 999,
       "directPlanName": "Apple TV (formerly Apple TV+)",
-      "sourceUrl": "https://www.apple.com/uk/apple-tv-plus/",
-      "checkedAt": "2026-12-08",
+      "sourceUrl": "https://www.apple.com/uk/apple-tv/",
+      "checkedAt": "2026-12-21",
       "cancelUrl": "https://support.apple.com/en-gb/118428",
       "quote": "Get Apple TV for just £9.99 per month after a free 7-day trial."
     },
@@ -705,7 +705,7 @@
       "name": "discovery+",
       "directPriceMonthly": null,
       "directPlanName": "only found in a 2025 press article",
-      "sourceUrl": "https://www.tntsports.co.uk/all-sports/new-tnt-sports-plan-launched-on-discovery-plus-subscribers_sto23206275/story.shtml",
+      "sourceUrl": "https://www.tntsports.co.uk/all-sports/new-tnt-sports-plan-discovery-plus-subscribers_sto23206275/story.shtml",
       "checkedAt": "2026-12-08"
     },
     {
@@ -714,7 +714,7 @@
       "directPriceMonthly": 699,
       "directPlanName": "Disney+ Standard With Ads",
       "sourceUrl": "https://www.disneyplus.com/en-gb",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "cancelUrl": "https://help.disneyplus.com/en-GB/article/disneyplus-cancel",
       "quote": "Standard With Ads (£6.99/month or £5.99/month with a 6-month saver plan)"
     },
@@ -774,7 +774,7 @@
       "directPriceMonthly": 799,
       "directPlanName": "Netflix Standard with adverts",
       "sourceUrl": "https://help.netflix.com/en/node/24926/gb",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "quote": "Standard with adverts: £7.99 / month",
       "cancelUrl": "https://help.netflix.com/en-GB/node/407"
     },
@@ -784,7 +784,7 @@
       "directPriceMonthly": 799,
       "directPlanName": "NOW Entertainment",
       "sourceUrl": "https://www.nowtv.com/plans/new/entertainment",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "quote": "6-month minimum term, then £7.99pm unless cancelled.",
       "cancelUrl": "https://www.nowtv.com/gb/help/article/how-do-i-cancel-now"
     },
@@ -793,7 +793,7 @@
       "name": "NOW Sports",
       "directPriceMonthly": null,
       "directPlanName": null,
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "checkedAt": "2026-12-08"
     },
     {
@@ -825,7 +825,7 @@
       "name": "Prime Video",
       "directPriceMonthly": null,
       "directPlanName": null,
-      "sourceUrl": "https://www.primevideo.com/",
+      "sourceUrl": "https://www.primevideo.com/offers/nonprimehomepage?ref_=dv_web_force_root",
       "checkedAt": "2026-12-08"
     },
     {
@@ -849,8 +849,8 @@
       "name": "Tesco Clubcard Plus",
       "directPriceMonthly": 799,
       "directPlanName": "Tesco Clubcard Plus, monthly",
-      "sourceUrl": "https://www.tescomobile.com/clubcard-plus",
-      "checkedAt": "2026-12-08",
+      "sourceUrl": "https://www.tescomobile.com/why-tesco-mobile/supermarket-value/clubcard-plus",
+      "checkedAt": "2026-12-21",
       "quote": "Subscription continues at £7.99 a month unless cancelled."
     },
     {
@@ -858,7 +858,7 @@
       "name": "TNT Sports",
       "directPriceMonthly": null,
       "directPlanName": "only found in a 2025 press article",
-      "sourceUrl": "https://www.tntsports.co.uk/all-sports/new-tnt-sports-plan-launched-on-discovery-plus-subscribers_sto23206275/story.shtml",
+      "sourceUrl": "https://www.tntsports.co.uk/all-sports/new-tnt-sports-plan-discovery-plus-subscribers_sto23206275/story.shtml",
       "checkedAt": "2026-12-08"
     },
     {
@@ -883,7 +883,7 @@
       "directPriceMonthly": null,
       "directPlanName": "only stated on Monzo's page, not YouTube's",
       "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-plan-price-change",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "quote": "We’ve also added YouTube Premium Lite membership to Perks and Max (usually worth £7.99 a month)."
     },
     {
@@ -922,7 +922,7 @@
       "kind": "included",
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
       "quote": "Amazon Music gives members access to a catalogue of over 100 million songs in shuffle mode",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "amazon-prime",
@@ -932,7 +932,7 @@
       "note": "Silver tier, for at least 12 months while you keep Prime.",
       "sourceUrl": "https://deliveroo.co.uk/faq",
       "quote": "If you have an Amazon Prime membership, you can get our Deliveroo Plus Silver membership for a year at no cost.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "amazon-prime",
@@ -940,7 +940,7 @@
       "kind": "included",
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
       "quote": "Prime Gaming gives members instant access to games, benefits, and a monthly Twitch channel subscription",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "amazon-prime",
@@ -948,7 +948,7 @@
       "kind": "included",
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
       "quote": "Prime Video, a one-stop entertainment destination offering customers a vast collection of premium programming",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "amazon-prime-young-adult",
@@ -956,7 +956,7 @@
       "kind": "included",
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
       "quote": "Amazon Music gives members access to a catalogue of over 100 million songs in shuffle mode",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "amazon-prime-young-adult",
@@ -964,7 +964,7 @@
       "kind": "included",
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
       "quote": "Prime Gaming gives members instant access to games, benefits, and a monthly Twitch channel subscription",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "amazon-prime-young-adult",
@@ -972,7 +972,7 @@
       "kind": "included",
       "sourceUrl": "https://www.aboutamazon.co.uk/news/retail/how-much-is-amazon-prime-membership-cost-benefits",
       "quote": "Prime Video, a one-stop entertainment destination offering customers a vast collection of premium programming",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "apple-one",
@@ -980,15 +980,15 @@
       "kind": "included",
       "sourceUrl": "https://www.apple.com/uk/apple-one/",
       "quote": "on your favourite content and iCloud+ storage. iCloud+ 50GB Apple TV Apple Music Apple Arcade",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "apple-one",
       "to": "apple-tv-plus",
       "kind": "included",
-      "sourceUrl": "https://www.apple.com/uk/apple-tv-plus/",
+      "sourceUrl": "https://www.apple.com/uk/apple-tv/",
       "quote": "Apple TV is included in Apple One, which bundles up to five other Apple services into a single monthly subscription.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "apple-one-family",
@@ -997,15 +997,15 @@
       "tier": "Family",
       "sourceUrl": "https://www.apple.com/uk/apple-one/",
       "quote": "Share with up to five people iCloud+ 200GB Apple TV Apple Music Apple Arcade",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "apple-one-family",
       "to": "apple-tv-plus",
       "kind": "included",
-      "sourceUrl": "https://www.apple.com/uk/apple-tv-plus/",
+      "sourceUrl": "https://www.apple.com/uk/apple-tv/",
       "quote": "Apple TV is included in Apple One, which bundles up to five other Apple services into a single monthly subscription.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "apple-one-premier",
@@ -1013,15 +1013,15 @@
       "kind": "included",
       "sourceUrl": "https://www.apple.com/uk/apple-one/",
       "quote": "Share with up to five people iCloud+ 2TB Apple TV Apple Music Apple Arcade Apple Fitness+ Apple News+",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "apple-one-premier",
       "to": "apple-tv-plus",
       "kind": "included",
-      "sourceUrl": "https://www.apple.com/uk/apple-tv-plus/",
+      "sourceUrl": "https://www.apple.com/uk/apple-tv/",
       "quote": "Apple TV is included in Apple One, which bundles up to five other Apple services into a single monthly subscription.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "barclays-blue-rewards",
@@ -1030,7 +1030,7 @@
       "note": "Pay in £800 a month to keep Blue Rewards.",
       "sourceUrl": "https://www.barclays.co.uk/current-accounts/blue-rewards/",
       "quote": "Enjoy unlimited access to Apple TV worth £9.99 a month",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "barclays-breakdown-cover-pack",
@@ -1038,7 +1038,7 @@
       "kind": "included",
       "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
       "quote": "Get unlimited RAC callouts anywhere in the UK.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "barclays-premier",
@@ -1047,7 +1047,7 @@
       "note": "Premier eligibility rules apply.",
       "sourceUrl": "https://www.barclays.co.uk/current-accounts/blue-rewards/apple-tv-plus/",
       "quote": "Apple TV normally costs £9.99 a month, and is included with Barclays Blue Rewards and Premier, at no extra cost.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "barclays-travel-pack",
@@ -1055,7 +1055,7 @@
       "kind": "included",
       "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
       "quote": "RAC complete breakdown cover in the UK and Europe, roadside and at home.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "barclays-travel-pack",
@@ -1063,7 +1063,7 @@
       "kind": "included",
       "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
       "quote": "Which? Best Buy travel insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "barclays-travel-plus-pack",
@@ -1071,7 +1071,7 @@
       "kind": "included",
       "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
       "quote": "All the benefits of our Travel Pack, plus:",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "barclays-travel-plus-pack",
@@ -1079,92 +1079,92 @@
       "kind": "included",
       "sourceUrl": "https://www.barclays.co.uk/insurance/travel-insurance/",
       "quote": "All the benefits of our Travel Pack, plus:",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "bt-tv-entertainment-ff150",
       "to": "netflix",
       "kind": "included",
       "tier": "Standard with adverts",
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Entertainment and Entertainment Plus include Netflix Standard with adverts.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "bt-tv-entertainment-ff150",
       "to": "now-entertainment",
       "kind": "included",
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Entertainment 24 month contract What’s included: Netflix Standard with Ads NOW Entertainment",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "bt-tv-entertainment-plus",
       "to": "hbo-max",
       "kind": "included",
       "tier": "Basic with Ads",
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Entertainment Plus 24 month contract What’s included: Netflix Standard with Ads NOW Entertainment & HBO Max (Basic with Ads)",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "bt-tv-entertainment-plus",
       "to": "netflix",
       "kind": "included",
       "tier": "Standard with adverts",
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Entertainment and Entertainment Plus include Netflix Standard with adverts.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "bt-tv-entertainment-plus",
       "to": "now-entertainment",
       "kind": "included",
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Entertainment Plus 24 month contract What’s included: Netflix Standard with Ads NOW Entertainment & HBO Max (Basic with Ads)",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "bt-tv-full-works",
       "to": "hbo-max",
       "kind": "included",
       "tier": "Basic with Ads",
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Full Works 24 month contract What’s included: Get NOW Entertainment & HBO Max (Basic with Ads)",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "bt-tv-full-works",
       "to": "netflix",
       "kind": "included",
       "tier": "Standard",
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Full Works offers Netflix Standard.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "bt-tv-full-works",
       "to": "now-entertainment",
       "kind": "included",
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Full Works 24 month contract What’s included: Get NOW Entertainment & HBO Max (Basic with Ads)",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "bt-tv-full-works",
       "to": "now-sports",
       "kind": "included",
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Full Works 24 month contract What’s included: Get NOW Entertainment & HBO Max (Basic with Ads) Netflix Standard Sky Sports channels with NOW Sports in HD",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-17"
     },
     {
       "from": "bt-tv-full-works",
       "to": "tnt-sports",
       "kind": "included",
-      "sourceUrl": "https://www.bt.com/tv/",
+      "sourceUrl": "https://www.bt.com/tv",
       "quote": "Full Works 24 month contract What’s included: Get NOW Entertainment & HBO Max (Basic with Ads) Netflix Standard Sky Sports channels with NOW Sports in HD All TNT Sports HD channels",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-17"
     },
     {
       "from": "chase-protect",
@@ -1172,7 +1172,7 @@
       "kind": "included",
       "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
       "quote": "You'll get worldwide travel insurance, mobile phone insurance and UK breakdown cover, all for just £12.50 a month.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "chase-protect",
@@ -1180,7 +1180,7 @@
       "kind": "included",
       "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
       "quote": "You'll get worldwide travel insurance, mobile phone insurance and UK breakdown cover, all for just £12.50 a month.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "chase-protect",
@@ -1188,7 +1188,7 @@
       "kind": "included",
       "sourceUrl": "https://www.chase.co.uk/gb/en/product/insurance/",
       "quote": "You'll get worldwide travel insurance, mobile phone insurance and UK breakdown cover, all for just £12.50 a month.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-all-rounder",
@@ -1197,7 +1197,7 @@
       "group": "ee-extras-all-rounder",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "With an All Rounder plan, you can choose from Apple Music, Apple TV, Netflix Standard with adverts or Google AI Plus 2TB.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-all-rounder",
@@ -1206,7 +1206,7 @@
       "group": "ee-extras-all-rounder",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "With an All Rounder plan, you can choose from Apple Music, Apple TV, Netflix Standard with adverts or Google AI Plus 2TB.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-all-rounder",
@@ -1215,7 +1215,7 @@
       "group": "ee-extras-all-rounder",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "With an All Rounder plan, you can choose from Apple Music, Apple TV, Netflix Standard with adverts or Google AI Plus 2TB.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-all-rounder",
@@ -1225,7 +1225,7 @@
       "tier": "Standard with adverts",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "With an All Rounder plan, you can choose from Apple Music, Apple TV, Netflix Standard with adverts or Google AI Plus 2TB.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-full-works",
@@ -1235,7 +1235,7 @@
       "tier": "Individual",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-full-works",
@@ -1244,7 +1244,7 @@
       "group": "ee-extras-full-works",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-full-works",
@@ -1254,7 +1254,7 @@
       "tier": "Premium",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-full-works",
@@ -1263,7 +1263,7 @@
       "group": "ee-extras-full-works",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-full-works",
@@ -1272,7 +1272,7 @@
       "group": "ee-extras-full-works",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "With Full Works, make your choice from Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-full-works-plus",
@@ -1282,7 +1282,7 @@
       "tier": "Individual",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "Full Works Plus plans include the same Inclusive Extra options as Full Works plans",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-full-works-plus",
@@ -1291,7 +1291,7 @@
       "group": "ee-extras-full-works",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "Full Works Plus plans include the same Inclusive Extra options as Full Works plans",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-full-works-plus",
@@ -1301,7 +1301,7 @@
       "tier": "Premium",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "Full Works Plus plans include the same Inclusive Extra options as Full Works plans",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-full-works-plus",
@@ -1310,7 +1310,7 @@
       "group": "ee-extras-full-works",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "Full Works Plus plans include the same Inclusive Extra options as Full Works plans",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-full-works-plus",
@@ -1319,24 +1319,24 @@
       "group": "ee-extras-full-works",
       "sourceUrl": "https://ee.co.uk/inclusive-extras",
       "quote": "Full Works Plus plans include the same Inclusive Extra options as Full Works plans",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-tv-entertainment-ff900",
       "to": "netflix",
       "kind": "included",
       "tier": "Standard with adverts",
-      "sourceUrl": "https://ee.co.uk/tv",
+      "sourceUrl": "https://ee.co.uk/broadband/tv",
       "quote": "Enjoy Netflix Standard with adverts, NOW Entertainment",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-10"
     },
     {
       "from": "ee-tv-entertainment-ff900",
       "to": "now-entertainment",
       "kind": "included",
-      "sourceUrl": "https://ee.co.uk/tv",
+      "sourceUrl": "https://ee.co.uk/broadband/tv",
       "quote": "Enjoy Netflix Standard with adverts, NOW Entertainment",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-10"
     },
     {
       "from": "ee-tv-full-works",
@@ -1345,7 +1345,7 @@
       "tier": "Basic with Ads",
       "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
       "quote": "Full Works Includes NOW Entertainment & HBO Max (Basic with Ads) membership, NOW Cinema membership, NOW Sports membership and NOW Boost.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-tv-full-works",
@@ -1354,7 +1354,7 @@
       "tier": "Standard",
       "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
       "quote": "Full Works Netflix Standard. Also includes: NOW Entertainment & HBO Max (Basic with Ads).",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-tv-full-works",
@@ -1362,7 +1362,7 @@
       "kind": "included",
       "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
       "quote": "Full Works Includes NOW Entertainment & HBO Max (Basic with Ads) membership, NOW Cinema membership, NOW Sports membership and NOW Boost.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ee-tv-full-works",
@@ -1370,7 +1370,7 @@
       "kind": "included",
       "sourceUrl": "https://ee.co.uk/broadband/tv/partners/netflix",
       "quote": "The complete Sky Sports line up in HD with NOW Boost. All TNT Sports channels.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-17"
     },
     {
       "from": "hsbc-premier",
@@ -1379,7 +1379,7 @@
       "note": "Premier eligibility rules apply.",
       "sourceUrl": "https://www.hsbc.co.uk/premier/",
       "quote": "Give you and your family peace of mind with HSBC Premier Worldwide Travel Insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-max",
@@ -1387,7 +1387,7 @@
       "kind": "included",
       "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
       "quote": "Breakdown cover Personal cover including at home assistance, onward travel and vehicle recovery.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-max",
@@ -1395,7 +1395,7 @@
       "kind": "included",
       "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
       "quote": "A monthly cinema ticket at Vue Get one cinema ticket at Vue ticket every month",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-max",
@@ -1403,7 +1403,7 @@
       "kind": "included",
       "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
       "quote": "Max includes: Weekly Greggs treat",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-max",
@@ -1411,7 +1411,7 @@
       "kind": "included",
       "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
       "quote": "Protect your phone and accessories from loss, theft and accidental damage occurring anywhere in the world.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-max",
@@ -1420,7 +1420,7 @@
       "note": "Through Trainline, if eligible.",
       "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
       "quote": "Annual Railcard Claim an annual Railcard every year to save 1/3 or more on eligible train journeys.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-max",
@@ -1429,7 +1429,7 @@
       "note": "Ages 18 to 69.",
       "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
       "quote": "Multi-trip cover while travelling in the UK and abroad, including winter sports and car hire excess.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-max",
@@ -1438,7 +1438,7 @@
       "note": "Annual membership. If you already pay for Uber One, Monzo's starts when yours ends.",
       "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
       "quote": "Enjoy £0 Delivery Fee and 5-10% credit back on eligible orders and rides.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-max",
@@ -1446,7 +1446,7 @@
       "kind": "included",
       "sourceUrl": "https://monzo.com/help/monzo-max/monzo-max-what",
       "quote": "YouTube Premium Lite Watch most videos ad-free, offline and in the background.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-perks",
@@ -1454,7 +1454,7 @@
       "kind": "included",
       "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
       "quote": "Get one cinema ticket at Vue ticket every month, plus 10% off food and non-alcoholic drinks (exclusions apply).",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-perks",
@@ -1462,7 +1462,7 @@
       "kind": "included",
       "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
       "quote": "Claim a sausage roll, regular sized hot drink, doughnut or muffin every week at Greggs.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-perks",
@@ -1471,7 +1471,7 @@
       "note": "Through Trainline, if eligible. A fee applies if you cancel Perks after claiming.",
       "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
       "quote": "Claim an annual Railcard every year to save 1/3 or more on eligible train journeys.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-perks",
@@ -1480,7 +1480,7 @@
       "note": "Annual membership. If you already pay for Uber One, Monzo's starts when yours ends.",
       "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
       "quote": "Enjoy £0 Delivery Fee and 5-10% credit back on eligible orders and rides.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "monzo-perks",
@@ -1488,31 +1488,31 @@
       "kind": "included",
       "sourceUrl": "https://monzo.com/help/monzo-perks/monzo-perks-what",
       "quote": "Watch most videos ad-free, offline and in the background.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "nationwide-flexplus",
       "to": "breakdown-cover",
       "kind": "included",
-      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus/",
+      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus",
       "quote": "Vehicle breakdown cover in the UK and the rest of Europe",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "nationwide-flexplus",
       "to": "phone-insurance",
       "kind": "included",
-      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus/",
+      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus",
       "quote": "Mobile phone insurance for the whole family",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "nationwide-flexplus",
       "to": "travel-insurance",
       "kind": "included",
-      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus/",
+      "sourceUrl": "https://www.nationwide.co.uk/current-accounts/flexplus",
       "quote": "Worldwide travel insurance cover for your family, for trips up to 31 days",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "natwest-premier-reward-black",
@@ -1520,7 +1520,7 @@
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "natwest-premier-reward-black",
@@ -1528,7 +1528,7 @@
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "natwest-premier-reward-black",
@@ -1536,7 +1536,7 @@
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "natwest-reward-platinum",
@@ -1544,7 +1544,7 @@
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "natwest-reward-platinum",
@@ -1552,7 +1552,7 @@
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "natwest-reward-platinum",
@@ -1560,7 +1560,7 @@
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "natwest-reward-platinum",
@@ -1568,7 +1568,7 @@
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "natwest-reward-silver",
@@ -1576,7 +1576,7 @@
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Silver £12 monthly fee European travel insurance. Mobile phone insurance.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "natwest-reward-silver",
@@ -1584,7 +1584,7 @@
       "kind": "included",
       "sourceUrl": "https://www.natwest.com/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Silver £12 monthly fee European travel insurance. Mobile phone insurance.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "o2-classic-plan",
@@ -1594,7 +1594,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
       "quote": "Pick an Extra for up to three months, on us, including Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-classic-plan",
@@ -1604,7 +1604,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
       "quote": "Pick an Extra for up to three months, on us, including Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-classic-plan",
@@ -1614,7 +1614,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
       "quote": "Pick an Extra for up to three months, on us, including Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-classic-plan",
@@ -1624,7 +1624,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
       "quote": "Pick an Extra for up to three months, on us, including Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-classic-plan",
@@ -1635,7 +1635,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/shop/all-tariffs",
       "quote": "Pick an Extra for up to three months, on us, including Disney+ Standard Plan, Amazon Prime, Audible, Amazon Music and Cafeyn",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-plus-plan",
@@ -1645,7 +1645,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
       "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-plus-plan",
@@ -1655,7 +1655,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
       "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-plus-plan",
@@ -1665,7 +1665,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
       "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-plus-plan",
@@ -1675,7 +1675,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
       "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-plus-plan",
@@ -1686,7 +1686,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
       "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-plus-plan",
@@ -1696,7 +1696,7 @@
       "note": "Pick one extra. It becomes a paid subscription afterwards.",
       "sourceUrl": "https://www.o2.co.uk/plus-plans",
       "quote": "Get an Extra of your choice for up to six months Pick the six-month Extra you want – whether you're into music, films, podcasts, meditation or more. Select Amazon Prime or Disney+. Discover something new on Audible, Cafeyn or Amazon Music. Or choose digital peace of mind with McAfee Protect Advanced (10 device).",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-ultimate-plan",
@@ -1705,7 +1705,7 @@
       "group": "o2-ultimate-extra",
       "sourceUrl": "https://www.o2.co.uk/ultimate-plan",
       "quote": "Pick an Extra - including Disney+ Premium plan, Amazon Prime and Cafeyn - and enjoy it for the lifetime of your Ultimate Plan.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-ultimate-plan",
@@ -1714,7 +1714,7 @@
       "group": "o2-ultimate-extra",
       "sourceUrl": "https://www.o2.co.uk/ultimate-plan",
       "quote": "Pick an Extra - including Disney+ Premium plan, Amazon Prime and Cafeyn - and enjoy it for the lifetime of your Ultimate Plan.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "o2-ultimate-plan",
@@ -1724,7 +1724,7 @@
       "tier": "Premium",
       "sourceUrl": "https://www.o2.co.uk/ultimate-plan",
       "quote": "Pick an Extra - including Disney+ Premium plan, Amazon Prime and Cafeyn - and enjoy it for the lifetime of your Ultimate Plan.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-20"
     },
     {
       "from": "rbs-premier-reward-black",
@@ -1732,7 +1732,7 @@
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "rbs-premier-reward-black",
@@ -1740,7 +1740,7 @@
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "rbs-premier-reward-black",
@@ -1748,7 +1748,7 @@
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "Premier Reward Black £39 monthly fee Worldwide family travel insurance UK and European breakdown cover. Family mobile phone insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "rbs-reward-platinum",
@@ -1756,7 +1756,7 @@
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "rbs-reward-platinum",
@@ -1764,7 +1764,7 @@
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "rbs-reward-platinum",
@@ -1772,7 +1772,7 @@
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "rbs-reward-platinum",
@@ -1780,7 +1780,7 @@
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Platinum £23 monthly fee Worldwide family travel insurance. UK car breakdown cover. Family mobile phone insurance. Enhanced health and travel eSIM benefits Tastecard membership.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "rbs-reward-silver",
@@ -1788,7 +1788,7 @@
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Silver £12 monthly fee European travel insurance. Mobile phone insurance.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "rbs-reward-silver",
@@ -1796,7 +1796,7 @@
       "kind": "included",
       "sourceUrl": "https://www.rbs.co.uk/current-accounts/packaged-bank-accounts.html",
       "quote": "Reward Silver £12 monthly fee European travel insurance. Mobile phone insurance.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "sky-cinema",
@@ -1805,7 +1805,7 @@
       "tier": "Standard with Ads",
       "sourceUrl": "https://www.sky.com/tv/apps/disney-plus",
       "quote": "Access to Disney+ Standard with Ads is included in Sky Ultimate TV and Sky Cinema subscriptions.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "sky-essential-tv",
@@ -1813,7 +1813,7 @@
       "kind": "included",
       "sourceUrl": "https://www.sky.com/tv/apps/discovery-plus",
       "quote": "Access to discovery+ Entertainment available at no extra cost (RRP £3.99pm) for the duration of your Sky TV subscription.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "sky-essential-tv",
@@ -1822,7 +1822,7 @@
       "tier": "Standard with adverts",
       "sourceUrl": "https://www.sky.com/tv/apps/netflix",
       "quote": "Netflix standard with Ads is included with Sky Essential TV and Ultimate TV subscriptions.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "sky-ultimate-tv",
@@ -1830,7 +1830,7 @@
       "kind": "included",
       "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
       "quote": "Access to discovery+ Entertainment available at no extra cost (RRP £3.99pm) for the duration of your Sky TV subscription.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "sky-ultimate-tv",
@@ -1839,7 +1839,7 @@
       "tier": "Standard with Ads",
       "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
       "quote": "Access to Disney+ Standard with Ads is included in Sky Ultimate TV and Sky Cinema subscriptions",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "sky-ultimate-tv",
@@ -1847,7 +1847,7 @@
       "kind": "included",
       "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
       "quote": "together with Netflix Standard with Ads, HBO Max Basic with Ads, Disney+ Standard with Ads and selected Hayu content.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "sky-ultimate-tv",
@@ -1856,7 +1856,7 @@
       "tier": "Basic with Ads",
       "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
       "quote": "Access to HBO Max Basic with Ads is included with your Sky Ultimate TV subscription",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "sky-ultimate-tv",
@@ -1865,7 +1865,7 @@
       "tier": "Standard with adverts",
       "sourceUrl": "https://www.sky.com/tv/ultimate-tv-package",
       "quote": "Netflix Standard with Ads is included in Sky Essential TV and Ultimate TV subscriptions",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "tesco-mobile-sim-12-18m",
@@ -1874,7 +1874,7 @@
       "duration": "6 months",
       "sourceUrl": "https://www.tescomobile.com/help/clubcard/clubcard-plus-on-us-faqs",
       "quote": "New and upgrading customers will receive 6 months free Clubcard Plus subscription with eligible tariff. Subscription price of £7.99 per month automatically charged if not cancelled before expiry of free period.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "three-complete-sim-24m",
@@ -1884,7 +1884,7 @@
       "note": "For the full contract term.",
       "sourceUrl": "https://www.three.co.uk/why-three/paramount-plus",
       "quote": "Paramount+ Standard Monthly Plan is included with our Complete plans, for up to 24 months.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "uber-one",
@@ -1899,7 +1899,7 @@
       "sourceUrl": "https://www.uber.com/gb/en/blog/disney-uberone/",
       "quote": "The offer is for new subscribers or returning Disney+ subscribers.",
       "conditionQuote": "You’ll need to commit to your Uber One annual membership for the full year to receive Disney+ Standard plan for 12 months.",
-      "checkedAt": "2026-12-08",
+      "checkedAt": "2026-12-21",
       "expiresAt": "2027-05-24"
     },
     {
@@ -1907,18 +1907,18 @@
       "to": "netflix",
       "kind": "included",
       "tier": "Standard with adverts",
-      "sourceUrl": "https://www.virginmedia.com/tv/streaming",
+      "sourceUrl": "https://www.virginmedia.com/broadband/broadband-and-tv",
       "quote": "Entertainment bundle 200+ channels including free to air channels Virgin TV Ultra HD channel Netflix Standard with Ads plan",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-16"
     },
     {
       "from": "virgin-media-max-volt",
       "to": "netflix",
       "kind": "included",
       "tier": "Standard with adverts",
-      "sourceUrl": "https://www.virginmedia.com/tv/streaming",
+      "sourceUrl": "https://www.virginmedia.com/broadband/broadband-and-tv",
       "quote": "Max Volt bundle 230+ channels, including free to air channels Sky Sports HD, Sky Cinema HD and Kids TV Netflix Standard with Ads plan",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "virgin-money-club-m",
@@ -1926,7 +1926,7 @@
       "kind": "included",
       "sourceUrl": "https://uk.virginmoney.com/current-accounts/club-m-account/",
       "quote": "Vehicle rescue day and night.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "virgin-money-club-m",
@@ -1934,7 +1934,7 @@
       "kind": "included",
       "sourceUrl": "https://uk.virginmoney.com/current-accounts/club-m-account/",
       "quote": "Cover for mobile phones, cameras, tablets and more.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "virgin-money-club-m",
@@ -1942,7 +1942,7 @@
       "kind": "included",
       "sourceUrl": "https://uk.virginmoney.com/current-accounts/club-m-account/",
       "quote": "Worldwide family multi-trip travel insurance.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "vodafone-entertainment-plan",
@@ -1952,7 +1952,7 @@
       "note": "Choose at sign-up; fixed for the 24-month contract.",
       "sourceUrl": "https://binaries.vodafone.co.uk/gbnnsauqav4t/2WITEohoP4xSdnQxtTH971/fd24dce2048921a8f6e2fd364a1127c9/entertainment-terms-april-2026.pdf",
       "quote": "You can choose Prime as your Entertainment Package option as part of certain plans.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "vodafone-entertainment-plan",
@@ -1963,7 +1963,7 @@
       "note": "Choose at sign-up; fixed for the 24-month contract.",
       "sourceUrl": "https://binaries.vodafone.co.uk/gbnnsauqav4t/2WITEohoP4xSdnQxtTH971/fd24dce2048921a8f6e2fd364a1127c9/entertainment-terms-april-2026.pdf",
       "quote": "You can choose a Disney+ Standard subscription to be included in your plan for the duration of your minimum period.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "vodafone-together-supermobile",
@@ -1972,7 +1972,7 @@
       "tier": "Standard with Ads",
       "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/vf-together-savings-three-supermobile-plans-hbo-max-no-extra-cost",
       "quote": "HBO Max Standard with Ads is included at no extra cost for customers with three or more qualifying Vodafone SuperMobile plans",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "vodafone-tv-essential",
@@ -1981,7 +1981,7 @@
       "tier": "Standard with Ads",
       "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/new-vodafone-tv-netflix-hbo-max-17quid-a-month/",
       "quote": "Netflix and HBO Max are included in Vodafone TV Essential.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "vodafone-tv-essential",
@@ -1990,7 +1990,7 @@
       "tier": "Standard with adverts",
       "sourceUrl": "https://www.vodafone.co.uk/newscentre/press-release/new-vodafone-tv-netflix-hbo-max-17quid-a-month/",
       "quote": "Netflix and HBO Max are included in Vodafone TV Essential.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "amex-platinum",
@@ -1998,7 +1998,7 @@
       "kind": "included",
       "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
       "quote": "Complimentary digital subscription to The Times",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "amex-platinum",
@@ -2007,7 +2007,7 @@
       "note": "Enrol through the Amex Experiences app.",
       "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
       "quote": "Get a complimentary Calm Premium Subscription when you enrol through the Amex Experiences App",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "amex-platinum",
@@ -2015,7 +2015,7 @@
       "kind": "included",
       "sourceUrl": "https://www.americanexpress.com/en-gb/credit-cards/platinum-card/",
       "quote": "Enjoy comprehensive worldwide travel insurance for you & your Supplementary Cardmembers",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "xbox-game-pass-ultimate",
@@ -2023,7 +2023,7 @@
       "kind": "included",
       "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
       "quote": "EA Play and Ubisoft+ Classics included.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "xbox-game-pass-ultimate",
@@ -2031,7 +2031,7 @@
       "kind": "included",
       "sourceUrl": "https://www.xbox.com/en-GB/games/store/game-pass-ultimate/CFQ7TTC0KHS0",
       "quote": "EA Play and Ubisoft+ Classics included.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "pc-game-pass",
@@ -2039,7 +2039,7 @@
       "kind": "included",
       "sourceUrl": "https://www.xbox.com/en-GB/xbox-game-pass",
       "quote": "PC Game Pass includes day one titles, 300+ games on PC, in-game benefits and EA Play",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "now-entertainment-hbo-max",
@@ -2048,7 +2048,7 @@
       "tier": "Basic with Ads",
       "sourceUrl": "https://www.nowtv.com/plans/new/entertainment",
       "quote": "Stream every series from HBO Max Basic with Ads",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "santander-edge-explorer",
@@ -2056,7 +2056,7 @@
       "kind": "included",
       "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
       "quote": "Worldwide family travel insurance, UK 24/7 GP remote access, UK and European breakdown cover and family mobile phone insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "santander-edge-explorer",
@@ -2064,7 +2064,7 @@
       "kind": "included",
       "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
       "quote": "Worldwide family travel insurance, UK 24/7 GP remote access, UK and European breakdown cover and family mobile phone insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "santander-edge-explorer",
@@ -2072,7 +2072,7 @@
       "kind": "included",
       "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
       "quote": "Worldwide family travel insurance, UK 24/7 GP remote access, UK and European breakdown cover and family mobile phone insurance",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "santander-edge-student",
@@ -2081,7 +2081,7 @@
       "note": "16-25 Railcard, for four years.",
       "sourceUrl": "https://www.santander.co.uk/personal/current-accounts",
       "quote": "Free 16-25 railcard for four years",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-16"
     },
     {
       "from": "ulster-bank-ufirstgold",
@@ -2089,7 +2089,7 @@
       "kind": "included",
       "sourceUrl": "https://www.ulsterbank.co.uk/current-accounts.html",
       "quote": "Worldwide travel insurance for you and your family.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     },
     {
       "from": "ulster-bank-ufirstgold",
@@ -2097,7 +2097,7 @@
       "kind": "included",
       "sourceUrl": "https://www.ulsterbank.co.uk/current-accounts.html",
       "quote": "Mobile phone insurance for you and your family.",
-      "checkedAt": "2026-12-08"
+      "checkedAt": "2026-12-21"
     }
   ]
 }

@@ -1,19 +1,26 @@
-/* Tokens: from the approved canvas (PRD, Visual system). */
+/* Tokens, shared by every page: the front page's lilac, ink and pastels. */
 :root {
-  --ground: #edeff4;
+  --ground: #f3f1fb;
+  --soft: #f8f7fd;
+  --card: #ffffff;
   --ink: #191c33;
   --muted: #5a5f78;
-  --rest: #c9cedb;
-  --line: #d3d7e2;
+  --line: #e0dcee;
+  --rest: #c8c3da;
   --lit: #2e4bff;
   --lit-strong: #1a2fb8;
   --overlap: #e2531a;
   --overlap-fill: #ffe7dc;
   --overlap-text: #c2410c;
   --overlap-border: #f3c4ae;
-  --card: #ffffff;
+  --win: #0b7a4b;
+  /* A colour for each kind of plan (src/lib/groups.ts), never for a provider. */
+  --tv: #ffe9a8;
+  --bank: #bfeedd;
+  --phone: #d9d2ff;
+  --own: #cfe6ff;
+  --lift: 0 1px 0 rgb(25 28 51 / 5%), 0 10px 24px -14px rgb(25 28 51 / 35%);
   --display: "Figtree Variable", "Figtree", system-ui, sans-serif;
-  --body: "Manrope Variable", "Manrope", system-ui, sans-serif;
 
   /* Motion. Strong ease-out for things that arrive and for quick retreats;
      ease-in-out for moves on screen; the drawer curve for the sheet. Never ease-in. */
@@ -40,7 +47,7 @@ body {
   margin: 0;
   background: var(--ground);
   color: var(--ink);
-  font-family: var(--body);
+  font-family: var(--display);
   font-size: 16px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
@@ -111,6 +118,119 @@ a:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* A line icon, and the coloured disc it sits on. */
+.line-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.group-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--ink);
+}
+
+.group-icon[data-small="true"] {
+  width: 26px;
+  height: 26px;
+}
+
+.group-icon[data-group="tv"],
+.lp-from i[data-group="tv"] {
+  background: var(--tv);
+}
+.group-icon[data-group="bank"],
+.lp-from i[data-group="bank"] {
+  background: var(--bank);
+}
+.group-icon[data-group="phone"],
+.lp-from i[data-group="phone"] {
+  background: var(--phone);
+}
+.group-icon[data-group="own"],
+.lp-from i[data-group="own"] {
+  background: var(--own);
+}
+
+/* Something you pay for: its kind's colour, an ink edge and a tick, on every page. */
+.tick {
+  display: none;
+  flex: none;
+  stroke-width: 2.6;
+}
+
+[aria-pressed="true"] > .tick {
+  display: block;
+}
+
+:is(.lp-chip, .chip, .node-plan)[data-group][aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: var(--lift);
+  color: var(--ink);
+}
+:is(.lp-chip, .chip, .node-plan)[data-group="tv"][aria-pressed="true"] {
+  background: var(--tv);
+}
+:is(.lp-chip, .chip, .node-plan)[data-group="bank"][aria-pressed="true"] {
+  background: var(--bank);
+}
+:is(.lp-chip, .chip, .node-plan)[data-group="phone"][aria-pressed="true"] {
+  background: var(--phone);
+}
+:is(.lp-chip, .chip, .node-plan)[data-group="own"][aria-pressed="true"] {
+  background: var(--own);
+}
+
+.text-button {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: transform 160ms var(--ease-out);
+}
+
+.text-button:active {
+  transform: scale(0.97);
+}
+
+/* 44px to hit, without taking the room. */
+.text-button::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+/* From one page to the next, the page crossfades and the wordmark glides to
+   its new place. A plain page load everywhere else, and under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+.home-mark,
+.logo {
+  view-transition-name: wordmark;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out);
+}
+
 /* ---------- Page ---------- */
 
 .page {
@@ -144,8 +264,9 @@ a:hover {
 .logo {
   font-family: var(--display);
   font-weight: 850;
-  font-size: 18px;
-  letter-spacing: -0.02em;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
   color: var(--ink);
   text-decoration: none;
 }
@@ -171,17 +292,45 @@ h1 {
 .hint {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--muted);
-  padding-bottom: 6px;
 }
 
-.hint-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--lit);
+.hint p {
+  margin: 0;
+}
+
+.hint .text-button {
+  color: var(--ink);
+}
+
+/* Someone else's plans, or our example: said once, with the way out. */
+.visiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 28px;
+  padding: 10px 10px 10px 22px;
+  border-radius: 28px;
+  background: var(--own);
+  font-weight: 650;
+}
+
+.visiting p {
+  margin: 0;
+}
+
+@media (max-width: 599px) {
+  .hint {
+    flex-basis: 100%;
+  }
+  .visiting {
+    padding: 16px 18px;
+  }
 }
 
 .top-actions {
@@ -192,6 +341,7 @@ h1 {
 }
 
 .top-actions .hint {
+  margin: 0 8px 0 0;
   white-space: nowrap;
 }
 
@@ -247,9 +397,21 @@ h1 {
 
 @media (min-width: 1200px) {
   .graph {
-    grid-template-columns: minmax(230px, 300px) minmax(200px, 240px) minmax(220px, 300px);
+    grid-template-columns: minmax(230px, 300px) minmax(200px, 268px) minmax(220px, 300px);
     justify-content: space-between;
     gap: 0 48px;
+  }
+}
+
+/* Small laptops: less air between the columns, more room for the names. */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 296px;
+    column-gap: 28px;
+  }
+  .graph {
+    grid-template-columns: minmax(230px, 1.18fr) minmax(200px, 1fr) minmax(220px, 1.04fr);
+    column-gap: 28px;
   }
 }
 
@@ -277,7 +439,7 @@ h1 {
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
-  font-family: var(--body);
+  font-family: var(--display);
 }
 
 .col-list {
@@ -290,8 +452,8 @@ h1 {
 }
 
 @media (min-width: 1200px) {
-  .col-pay .col-list {
-    gap: 16px;
+  .pay-group + .pay-group {
+    margin-top: 14px;
   }
   .col-members .col-list {
     gap: 40px;
@@ -310,11 +472,43 @@ h1 {
   }
 }
 
+.pay-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
 .node-wrap {
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
+  transition: opacity 150ms ease;
+}
+
+/* Pointing at a chip: what it connects to stays, the rest steps back. The
+   short wait on the way in means a pointer passing through changes nothing. */
+.graph[data-tracing="true"] .node-wrap[data-traced="false"] {
+  opacity: 0.35;
+  transition-delay: 60ms;
+}
+
+.graph[data-tracing="true"] :is(.edge-rest, .edge-lit)[data-traced="false"] {
+  opacity: 0.22;
+  transition-delay: 60ms;
+}
+
+.graph[data-tracing="true"] .edge-rest[data-traced="true"] {
+  stroke: var(--ink);
+  stroke-width: 1.75;
+  transition-delay: 60ms;
+}
+
+.graph[data-keyboard="true"] :is(.node-wrap, .edge-rest, .edge-lit) {
+  transition: none;
 }
 
 .node {
@@ -346,13 +540,12 @@ h1 {
 }
 
 .node-plan {
-  min-height: 56px;
+  min-height: 48px;
   color: var(--ink);
 }
 
 .node-member {
   min-height: 48px;
-  font-size: 15px;
   color: var(--ink);
 }
 
@@ -387,12 +580,13 @@ h1 {
   transition: background-color 200ms ease var(--d);
 }
 
+/* A long name takes a second line; it is never cut short. */
 .node-name {
   flex: 1;
   min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  padding-block: 5px;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .node-meta {
@@ -402,19 +596,8 @@ h1 {
   color: var(--muted);
 }
 
-/* Plan you pay for */
-.node-plan[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
-}
-
-.node-plan[aria-pressed="true"] .node-dot {
-  background: var(--lit);
-}
-
 .node-plan[aria-pressed="true"] .node-meta {
-  color: var(--rest);
+  color: var(--ink);
 }
 
 /* Reached through an edge */
@@ -544,6 +727,9 @@ h1 {
   stroke: var(--rest);
   stroke-width: 1.25;
   stroke-linecap: round;
+  transition:
+    opacity 150ms ease,
+    stroke 150ms ease;
 }
 
 .edge-lit {
@@ -551,7 +737,9 @@ h1 {
   stroke: var(--lit);
   stroke-width: 2.5;
   stroke-linecap: round;
-  transition: stroke 200ms ease;
+  transition:
+    opacity 150ms ease,
+    stroke 200ms ease;
 }
 
 .edge-lit.hot {
@@ -566,7 +754,13 @@ h1 {
   fill: none;
   stroke: #fff;
   stroke-width: 10;
-  stroke-dasharray: 1 1;
+  stroke-linecap: butt;
+}
+
+/* One dash as long as the line, then a gap longer than the line. */
+.edge-mask,
+.edge-draw {
+  stroke-dasharray: 1 2;
 }
 
 @media (max-width: 1199px) {
@@ -580,7 +774,11 @@ h1 {
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 20px;
+  padding: 26px 24px 24px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--lift);
 }
 
 @media (min-width: 1200px) {
@@ -591,22 +789,33 @@ h1 {
 }
 
 .saving-number {
+  display: block;
   font-family: var(--display);
-  font-weight: 800;
+  font-weight: 850;
   font-size: 64px;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   line-height: 1;
   color: var(--overlap-text);
 }
 
-.saving-number[data-zero="true"] {
-  color: var(--ink);
+.panel-head[data-kind="included"] .saving-number,
+.panel-head[data-kind="count"] .saving-number {
+  color: var(--lit);
+}
+
+.panel-head[data-kind="empty"] .saving-number {
+  color: var(--muted);
 }
 
 .saving-caption {
+  margin: 8px 0 0;
   font-size: 15px;
   color: var(--muted);
-  margin-top: 6px;
+}
+
+.saving-caption b {
+  display: block;
+  color: var(--ink);
 }
 
 .overlaps {
@@ -619,28 +828,27 @@ h1 {
 }
 
 .overlap-card {
-  width: 100%;
+  padding: 0 16px;
+  border-radius: 20px;
   background: var(--card);
-  border-radius: 18px;
-  padding: 14px 16px;
+  border: 1.5px solid var(--overlap-border);
+}
+
+.overlap-open {
+  width: 100%;
+  padding: 14px 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  border: 1.5px solid var(--overlap-border);
+  gap: 4px;
+  border: none;
+  background: none;
   text-align: left;
-  transition:
-    border-color 150ms ease,
-    transform 160ms var(--ease-out);
+  transition: opacity 160ms var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .overlap-card:hover {
-    border-color: var(--overlap);
-  }
-}
-
-.overlap-card:active {
-  transform: scale(0.98);
+/* Dims rather than shrinks: scaling it would pull it away from its card. */
+.overlap-open:active {
+  opacity: 0.6;
 }
 
 .overlap-head {
@@ -651,17 +859,32 @@ h1 {
 }
 
 .overlap-name {
-  font-weight: 700;
+  font-weight: 750;
   font-size: 16px;
 }
 
-.overlap-times {
-  font-family: var(--display);
+.overlap-name .badge {
+  margin-left: 4px;
+}
+
+.overlap-price {
+  font-weight: 750;
   font-size: 15px;
   color: var(--overlap-text);
 }
 
+.cancel-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--overlap-border);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
 .overlap-via {
+  text-wrap: balance;
   font-size: 13px;
   color: var(--muted);
   line-height: 1.4;
@@ -677,8 +900,13 @@ h1 {
   display: flex;
   align-items: baseline;
   gap: 10px;
+  margin: 0;
   padding-top: 18px;
   border-top: 1.5px solid var(--line);
+}
+
+.included .saving-caption {
+  margin: 0;
 }
 
 .included-number {
@@ -704,6 +932,12 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.legend-line {
+  stroke: var(--lit);
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
 .legend-swatch {
@@ -796,8 +1030,9 @@ h1 {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 10px 10px 20px;
-  border-radius: 24px;
+  padding: 10px 10px 10px 24px;
+  min-height: 64px;
+  border-radius: 32px;
   background: var(--ink);
   color: #fff;
   box-shadow: 0 12px 32px rgba(25, 28, 51, 0.25);
@@ -808,8 +1043,8 @@ h1 {
   color: #ffb594;
 }
 
-.savings-bar .saving-number[data-zero="true"] {
-  color: #fff;
+.savings-bar-empty {
+  font-weight: 700;
 }
 
 .savings-bar-text {
@@ -1165,12 +1400,8 @@ h1 {
 }
 
 .source-card[data-state="paid"] {
-  background: var(--ink);
-  color: #fff;
-}
-
-.source-card[data-state="paid"] .source-status {
-  color: var(--rest);
+  background: var(--own);
+  border-color: var(--ink);
 }
 
 .source-name {
@@ -1199,6 +1430,59 @@ h1 {
   font-size: 12px;
 }
 
+/* Other plans that could bring it: there to browse, never above the way to cancel. */
+.others summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 18px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.others summary::-webkit-details-marker {
+  display: none;
+}
+
+.others summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin: -4px 4px 0 0;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.others[open] summary::after {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.others .sources {
+  margin-top: 10px;
+}
+
+.sheet-save {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+
+.sheet-save .dependents {
+  padding: 0;
+  background: none;
+}
+
 .dependents {
   margin: 0;
   padding: 12px 14px;
@@ -1209,7 +1493,9 @@ h1 {
 }
 
 .sheet-saving {
+  margin: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
@@ -1503,14 +1789,16 @@ h1 {
 }
 
 .picker-group + .picker-group {
-  margin-top: 14px;
+  margin-top: 20px;
 }
 
 .picker-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--muted);
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .chips {
@@ -1523,6 +1811,9 @@ h1 {
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   min-height: 44px;
   padding: 0 16px;
   border-radius: 99px;
@@ -1624,6 +1915,10 @@ h1 {
 .m-card-head .badge + .m-chevron,
 .m-card-head .m-card-name + .m-chevron {
   margin-left: auto;
+}
+
+.m-card .cancel-link {
+  margin-top: 6px;
 }
 
 .m-card-none {
@@ -1981,22 +2276,7 @@ button.m-row-text:active {
    each kind of plan, white pills for what's included, an orange outline for
    what you pay for twice. Motion only answers a tap. */
 
-[data-page="home"] {
-  --home-bg: #f3f1fb;
-  --home-soft: #f8f7fd;
-  --home-line: #e4e1ef;
-  --tv: #ffe9a8;
-  --bank: #bfeedd;
-  --phone: #d9d2ff;
-  --own: #cfe6ff;
-  --win: #0b7a4b;
-  --lift: 0 1px 0 rgb(25 28 51 / 5%), 0 10px 24px -14px rgb(25 28 51 / 35%);
-  background: var(--home-bg);
-}
-
 [data-page="home"] body {
-  background: var(--home-bg);
-  font-family: var(--display);
   font-size: 17px;
   line-height: 1.5;
 }
@@ -2102,7 +2382,7 @@ button.m-row-text:active {
   flex-direction: column;
   padding: 28px;
   border-radius: 24px;
-  background: var(--home-soft);
+  background: var(--soft);
 }
 
 .lp-eyebrow {
@@ -2110,6 +2390,13 @@ button.m-row-text:active {
   font-size: 14px;
   font-weight: 700;
   color: var(--muted);
+}
+
+.lp-pick-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .lp-example {
@@ -2125,9 +2412,6 @@ button.m-row-text:active {
   min-width: 0;
 }
 
-.lp-group:last-child {
-  margin-bottom: 0;
-}
 
 .lp-group legend {
   display: flex;
@@ -2137,43 +2421,6 @@ button.m-row-text:active {
   margin-bottom: 10px;
   font-size: 15px;
   font-weight: 800;
-}
-
-.lp-icon {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  color: var(--ink);
-}
-
-.lp-icon[data-group="tv"],
-.lp-from i[data-group="tv"] {
-  background: var(--tv);
-}
-.lp-icon[data-group="bank"],
-.lp-from i[data-group="bank"] {
-  background: var(--bank);
-}
-.lp-icon[data-group="phone"],
-.lp-from i[data-group="phone"] {
-  background: var(--phone);
-}
-.lp-icon[data-group="own"],
-.lp-from i[data-group="own"] {
-  background: var(--own);
-}
-
-.lp-svg,
-.lp-tick,
-.lp-arrow {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .lp-chips {
@@ -2188,9 +2435,9 @@ button.m-row-text:active {
   gap: 7px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1.5px solid var(--home-line);
+  border: 1.5px solid var(--line);
   border-radius: 999px;
-  background: var(--home-soft);
+  background: var(--soft);
   font-size: 15px;
   font-weight: 650;
   text-align: left;
@@ -2199,33 +2446,6 @@ button.m-row-text:active {
     background-color 160ms ease,
     border-color 160ms ease,
     box-shadow 160ms ease;
-}
-
-.lp-tick {
-  display: none;
-  stroke-width: 2.6;
-}
-
-.lp-chip[aria-pressed="true"] {
-  border-color: var(--ink);
-  box-shadow: var(--lift);
-}
-
-.lp-chip[aria-pressed="true"] .lp-tick {
-  display: block;
-}
-
-.lp-chip[data-group="tv"][aria-pressed="true"] {
-  background: var(--tv);
-}
-.lp-chip[data-group="bank"][aria-pressed="true"] {
-  background: var(--bank);
-}
-.lp-chip[data-group="phone"][aria-pressed="true"] {
-  background: var(--phone);
-}
-.lp-chip[data-group="own"][aria-pressed="true"] {
-  background: var(--own);
 }
 
 .lp-chip:focus-visible,
@@ -2255,6 +2475,9 @@ button.m-row-text:active {
 }
 
 .lp-save {
+  /* Above the pills: when it grows, they slide out from under it. */
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -2274,6 +2497,10 @@ button.m-row-text:active {
   white-space: nowrap;
 }
 
+.lp-save[data-kind="included"] strong {
+  color: var(--lit);
+}
+
 .lp-save p {
   margin: 0;
   font-size: 14px;
@@ -2283,6 +2510,21 @@ button.m-row-text:active {
 .lp-save b {
   display: block;
   font-size: 15px;
+  color: var(--ink);
+}
+
+.lp-cancel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+.lp-cancel a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: -10px;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -2350,21 +2592,6 @@ button.m-row-text:active {
   background: #fff;
 }
 
-/* A pill that a tap brings in rises 4px and fades in; never on load. */
-.lp[data-live="true"] .lp-pill {
-  transition:
-    opacity 200ms var(--ease-out),
-    transform 200ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 30ms);
-}
-
-@starting-style {
-  .lp[data-live="true"] .lp-pill {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
 .lp-more {
   display: inline-flex;
   align-items: center;
@@ -2396,7 +2623,7 @@ button.m-row-text:active {
 }
 
 .lp-section + .lp-section {
-  border-top: 1px solid #e2def0;
+  border-top: 1px solid var(--line);
 }
 
 .lp-section h2 {
@@ -2420,6 +2647,7 @@ button.m-row-text:active {
   margin: 14px 0 24px;
   font-size: 18px;
   color: var(--muted);
+  text-wrap: pretty;
 }
 
 .lp-bars {
@@ -2482,7 +2710,7 @@ button.m-row-text:active {
   line-height: 1.3;
 }
 
-.lp-steps .lp-icon {
+.lp-steps .group-icon {
   width: 44px;
   height: 44px;
   margin-bottom: 18px;
@@ -2520,11 +2748,6 @@ button.m-row-text:active {
   color: var(--muted);
 }
 
-.lp-quote .lp-icon {
-  width: 26px;
-  height: 26px;
-}
-
 .lp-quote a {
   color: inherit;
 }
@@ -2536,7 +2759,7 @@ button.m-row-text:active {
   justify-content: space-between;
   gap: 8px 24px;
   padding-block: 20px 36px;
-  border-top: 1px solid #e2def0;
+  border-top: 1px solid var(--line);
   font-size: 14px;
   color: var(--muted);
 }
@@ -2608,8 +2831,10 @@ button.m-row-text:active {
     font-size: 24px;
   }
 
-  .lp-save strong {
-    font-size: 32px;
+  .lp-save {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
 
   .lp-section {
@@ -2679,8 +2904,7 @@ button.m-row-text:active {
 @media (prefers-reduced-motion: reduce) {
   .home-btn,
   .lp-button,
-  .lp-chip,
-  .lp[data-live="true"] .lp-pill {
+  .lp-chip {
     transition: none;
   }
 

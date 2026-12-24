@@ -73,6 +73,8 @@ export interface NodeResult {
   monthlyPrice: number | null;
   /** Pence per month this person could stop paying for this item. */
   saving: number;
+  /** The same over a year: the yearly price where that is what they pay, else twelve months. */
+  savingYearly: number;
 }
 
 export interface ReachResult {
@@ -82,6 +84,8 @@ export interface ReachResult {
   overlaps: NodeResult[];
   /** Total monthly saving in pence. */
   saving: number;
+  /** Total yearly saving in pence, from the yearly price of anything billed yearly. */
+  savingYearly: number;
   /** Plans and perks reached free through something you pay for. */
   includedCount: number;
   /**
@@ -133,6 +137,13 @@ export function monthlyPriceOf(ix: Indexed, id: string, annual: ReadonlySet<stri
   }
   const perk = ix.perks.get(id);
   return perk?.directPriceMonthly ?? null;
+}
+
+/** What stopping `id` saves over a year, in pence: its yearly price if that is how it is billed. */
+function yearlyOf(ix: Indexed, id: string, annual: ReadonlySet<string>, monthly: number): number {
+  const plan = ix.plans.get(id);
+  if (plan?.priceAnnual != null && (annual.has(id) || plan.priceMonthly == null)) return plan.priceAnnual;
+  return monthly * 12;
 }
 
 /** An edge is live on `today` unless it has expired. */
@@ -244,6 +255,7 @@ export function reach(ix: Indexed, selection: Selection, today: string): ReachRe
       overlap: count >= 2 && (isPaid || active >= 1),
       monthlyPrice: isPaid ? monthlyPriceOf(ix, id, annual) : null,
       saving: 0,
+      savingYearly: 0,
     });
   }
 
@@ -272,10 +284,15 @@ export function reach(ix: Indexed, selection: Selection, today: string): ReachRe
     for (const node of pickOnly) node.saving = best.has(node.id) ? node.monthlyPrice ?? 0 : 0;
   }
 
+  for (const node of nodes.values()) {
+    if (node.saving > 0) node.savingYearly = yearlyOf(ix, node.id, annual, node.saving);
+  }
+
   const overlaps = [...nodes.values()]
     .filter((n) => n.overlap)
     .sort((a, b) => b.saving - a.saving || b.count - a.count || a.name.localeCompare(b.name));
   const saving = overlaps.reduce((sum, n) => sum + n.saving, 0);
+  const savingYearly = overlaps.reduce((sum, n) => sum + n.savingYearly, 0);
 
   // What you really hold at once: every plain inclusion, plus as many options
   // of each open "pick one" group as it lets you pick. An option counts for
@@ -308,7 +325,7 @@ export function reach(ix: Indexed, selection: Selection, today: string): ReachRe
   }
   const includedCount = counted.size;
 
-  return { edges: edgeResults, nodes, overlaps, saving, includedCount, includedValue };
+  return { edges: edgeResults, nodes, overlaps, saving, savingYearly, includedCount, includedValue };
 }
 
 /** At most this many ways of spending the open picks are tried; each is valid, so the saving stays a floor. */

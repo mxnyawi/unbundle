@@ -6,11 +6,13 @@
  * local to its card and never crosses another.
  */
 import type { CSSProperties } from "react";
-import { ix, catalogue } from "../lib/catalogue";
+import { cancelUrlOf, ix } from "../lib/catalogue";
+import { GROUPS, groupOf, type GroupId } from "../lib/groups";
 import { formatPence } from "../lib/money";
 import { nameOf, type ReachResult } from "../lib/reach";
 import { paidPerks, routesTo, sourceCards, subscriptions, type Item } from "../lib/tree";
 import type { Columns } from "../graph/layout";
+import { GroupIcon, Tick } from "../icons";
 
 interface Props {
   result: ReachResult;
@@ -24,20 +26,8 @@ interface Props {
   onAge: (on: boolean) => void;
 }
 
-const KIND_LABEL: Record<string, string> = {
-  bank: "Bank accounts",
-  mobile: "Phone plans",
-  tv: "TV",
-};
-const ORDER = ["bank", "mobile", "tv"];
-
 /** Every subscription you can pay for on its own, one tap each (Netflix, Uber One). */
 const SUBSCRIPTIONS = subscriptions(ix);
-
-function kindOf(planId: string): string {
-  const plan = ix.plans.get(planId);
-  return catalogue.providers.find((p) => p.id === plan?.providerId)?.kind ?? "other";
-}
 
 function planPrice(id: string, result: ReachResult): string {
   const plan = ix.plans.get(id);
@@ -60,15 +50,11 @@ export function PhoneView(props: Props) {
   const { result, paid, columns } = props;
   const paidSet = new Set(paid);
 
-  const groups = new Map<string, string[]>();
-  for (const id of columns.pay) {
-    const kind = ORDER.includes(kindOf(id)) ? kindOf(id) : "other";
-    groups.set(kind, [...(groups.get(kind) ?? []), id]);
-  }
-  const sections: [string, string[]][] = [
-    ...[...ORDER, "other"].filter((k) => groups.has(k)).map((k) => [KIND_LABEL[k] ?? "Other plans", groups.get(k)!] as [string, string[]]),
-    ["Subscriptions", SUBSCRIPTIONS],
-  ];
+  /** Subscriptions are the ones you can pay for on their own, plus any less usual plan you have added. */
+  const idsIn = (group: GroupId) => {
+    const plans = columns.pay.filter((id) => groupOf(ix, id) === group);
+    return group === "own" ? [...new Set([...SUBSCRIPTIONS, ...plans])] : plans;
+  };
 
   const cards = sourceCards(ix, result, paid);
   const alsoPaid = paidPerks(ix, paid).filter((id) => !result.nodes.get(id)?.overlap);
@@ -79,18 +65,23 @@ export function PhoneView(props: Props) {
         <h2 id="picker-title" className="m-h">
           You pay for
         </h2>
-        {sections.map(([label, ids]) => (
-          <div key={label} className="picker-group">
-            <h3 className="picker-label">{label}</h3>
+        {GROUPS.map((g) => (
+          <div key={g.id} className="picker-group">
+            <h3 className="picker-label">
+              <GroupIcon group={g.id} small />
+              {g.label}
+            </h3>
             <ul className="chips">
-              {ids.map((id) => (
+              {idsIn(g.id).map((id) => (
                 <li key={id}>
                   <button
                     type="button"
                     className="chip"
+                    data-group={g.id}
                     aria-pressed={paidSet.has(id)}
                     onClick={() => props.onToggle(id)}
                   >
+                    <Tick />
                     {nameOf(ix, id)}
                   </button>
                 </li>
@@ -129,6 +120,11 @@ export function PhoneView(props: Props) {
                   </li>
                 ))}
               </ul>
+              {n.paid && cancelUrlOf(n.id) && (
+                <a className="cancel-link" href={cancelUrlOf(n.id)!} target="_blank" rel="noopener noreferrer">
+                  How to cancel<span className="visually-hidden"> {n.name}</span>
+                </a>
+              )}
             </article>
           ))}
         </section>

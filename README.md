@@ -3,7 +3,7 @@
 **See which UK subscriptions you already get free through the plans you pay
 for, and where you pay twice.** Free, no sign-up, no bank linking.
 
-<img src="docs/screenshot-landing.png" alt="The unbundle front page. Plans are grouped as TV, bank account, phone and on its own. Beside them, the answer: what those plans already include, and Netflix marked as paid twice." width="100%">
+<img src="docs/screenshot-landing.png" alt="The unbundle front page. Plans are grouped as TV, bank account, phone and subscriptions. Beside them, the answer: what those plans already include, and Netflix marked as paid twice." width="100%">
 
 ## What it finds
 
@@ -31,13 +31,17 @@ on the provider's own page.
 
 ## Three ways in
 
-**The front page (`/`)** is a quick check. Tap what you pay for and see what
-it already includes.
+**The front page (`/`)** is a quick check. Tap a plan and what it includes
+comes out of it, into your answer: what's yours already, what you pay for
+twice, how much that is a year, and the provider's own page for cancelling.
+Search finds any plan that isn't on the page.
 
 **The full checker (`/check`)** draws every plan, membership and perk. Lines
 light up from what you pay for, chains included (bank → Uber One → Disney+),
-and anything you get twice turns orange. On a phone or a small laptop it
-becomes short trees you can tap into for the proof.
+and anything you get twice turns orange. Point at any plan to trace what it
+would bring before you choose it. On a phone or a small laptop it becomes
+short trees you can tap into for the proof. Not sure where to start? It has
+an example, which is never saved as yours.
 
 <table>
   <tr>
@@ -290,6 +294,10 @@ research/2026-12-08/    raw verification findings, demand report, merge script
 src/lib/reach.ts        pure function: selections -> lit, counts, saving
 src/lib/tree.ts         pure: the reach result arranged as trees for phones
 src/lib/best.ts         pure: cheapest set of plans covering a wish list
+src/lib/headline.ts     pure: the one figure to lead with
+src/lib/trace.ts        pure: what a plan or perk connects to, for the graph
+src/lib/groups.ts       TV, bank account, phone, subscriptions: shared by every page
+src/hooks/              the unbundling motion, clear and undo, media queries
 src/graph/              desktop graph: layout, SVG edges, nodes
 src/phone/              phone layout: plan chips and card trees
 src/panels/             savings panel, perk sheet, search, cheapest mix, sheet

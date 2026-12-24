@@ -1,12 +1,19 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { catalogue, ix } from "./lib/catalogue";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { cancelUrlOf, catalogue, ix } from "./lib/catalogue";
 import { monthlyPriceOf, nameOf, reach, type NodeResult, type ReachResult, type Selection } from "./lib/reach";
-import { bestCombos, kindOf } from "./lib/best";
+import { bestCombos } from "./lib/best";
+import { GROUPS, groupOf as groupIn, type GroupId } from "./lib/groups";
+import { headlineOf } from "./lib/headline";
 import { decodeSelection, encodeSelection } from "./lib/state";
-import { formatPence, todayISO } from "./lib/money";
+import { formatPence, longDate, todayISO } from "./lib/money";
 import { track, trackLcp, trackVisit } from "./metrics";
+import { useClear } from "./hooks/useClear";
+import { useUnbundle } from "./hooks/useUnbundle";
+import { Arrow, GroupIcon, SearchIcon, Svg, Tick } from "./icons";
 import { REPO_URL } from "./Footer";
-import { RollingNumber } from "./panels/RollingNumber";
+import { Rolling, RollingNumber } from "./panels/RollingNumber";
+import { Search } from "./panels/Search";
+import { Sheet } from "./panels/Sheet";
 
 /**
  * The landing page is the checker's first step: tap what you pay for and the
@@ -16,13 +23,6 @@ import { RollingNumber } from "./panels/RollingNumber";
 
 const STORAGE_KEY = "unbundle:v1";
 
-type GroupId = "tv" | "bank" | "phone" | "own";
-const GROUPS: readonly { id: GroupId; label: string }[] = [
-  { id: "tv", label: "TV" },
-  { id: "bank", label: "Bank account" },
-  { id: "phone", label: "Phone" },
-  { id: "own", label: "On its own" },
-];
 /** Subscriptions people often pay for on their own, alongside their plans. */
 const OWN = ["netflix", "disney-plus", "apple-tv-plus", "youtube-premium-lite", "uber-one", "amazon-prime"];
 /** What a first-time visitor sees until their first tap. */
@@ -35,13 +35,7 @@ const PROOF = { from: "barclays-blue-rewards", to: "apple-tv-plus" };
 
 const exists = (id: string) => ix.plans.has(id) || ix.perks.has(id);
 
-function groupOf(id: string): GroupId {
-  const kind = kindOf(ix, id);
-  if (kind === "bank") return "bank";
-  if (kind === "mobile") return "phone";
-  if (kind === "tv" || kind === "broadband") return "tv";
-  return "own";
-}
+const groupOf = (id: string): GroupId => groupIn(ix, id);
 
 function storedSelection(): Selection | null {
   try {
@@ -59,9 +53,6 @@ function list(names: string[]): string {
   if (names.length <= 1) return names[0] ?? "";
   return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
-
-const longDate = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 type Item = { id: string; option: boolean; overlap: boolean; price: number | null };
 type Block = { from: string; group: GroupId; option: boolean; items: Item[] };
@@ -124,12 +115,14 @@ export function Landing() {
   const [stored] = useState(storedSelection);
   const [selection, setSelection] = useState<Selection>(() => stored ?? { paid: EXAMPLE.filter(exists), annual: [] });
   const [example, setExample] = useState(stored === null);
-  /** New pills animate in only after a tap, never on load. */
-  const [live, setLive] = useState(false);
+  const [searching, setSearching] = useState<"closed" | "open" | "closing">("closed");
   const result = useMemo(() => reach(ix, selection, today), [selection, today]);
   const blocks = useMemo(() => blocksOf(result, selection.paid), [result, selection.paid]);
+  const headline = headlineOf(result);
   const answerRef = useRef<HTMLDivElement>(null);
   const peek = usePeek(answerRef);
+  const unbundle = useUnbundle(answerRef);
+  const clear = useClear(selection, setSelection);
 
   useEffect(() => {
     trackVisit();
@@ -147,20 +140,17 @@ export function Landing() {
     if (result.overlaps.length > 0) track("overlap");
   }, [example, selection, result.overlaps.length]);
 
-  // Chips stay where they are while you tap; only a new visit re-sorts them.
-  const [chips] = useState(() => {
+  // Chips stay where they are while you tap; one found by search joins its group's end.
+  const [chips, setChips] = useState(() => {
     const ids = [
       ...catalogue.plans.filter((p) => p.featured).map((p) => p.id),
       ...OWN.filter(exists),
       ...selection.paid.filter(exists),
     ];
-    const out = new Map<GroupId, string[]>(GROUPS.map((g) => [g.id, []]));
-    for (const id of new Set(ids)) out.get(groupOf(id))!.push(id);
-    return out;
+    return [...new Set(ids)];
   });
 
   const toggle = (id: string) => {
-    setLive(true);
     if (example) {
       // The first tap starts the visitor's own list.
       setExample(false);
@@ -177,21 +167,19 @@ export function Landing() {
     });
   };
 
+  const pickFromSearch = (id: string) => {
+    setSearching("closing");
+    setChips((c) => (c.includes(id) ? c : [...c, id]));
+    if (example || !selection.paid.includes(id)) toggle(id);
+  };
+
   const paid = new Set(selection.paid);
   const n = result.includedCount;
   const twice = result.overlaps.length;
   const anything = blocks.length > 0;
 
-  // New pills stagger within their own plan's group, so a group lower down
-  // never waits on pills above it that did not change.
-  const pill = (item: Item, key: string, i: number) => (
-    <li
-      key={key}
-      className="lp-pill"
-      data-twice={item.overlap}
-      data-option={item.option}
-      style={{ "--i": Math.min(i, 5) } as CSSProperties}
-    >
+  const pill = (item: Item, key: string) => (
+    <li key={key} className="lp-pill" data-move={key} data-twice={item.overlap} data-option={item.option}>
       {nameOf(ix, item.id)}
       {item.overlap ? (
         <span>{result.nodes.get(item.id)?.paid ? "· you pay twice" : "· comes twice"}</span>
@@ -203,40 +191,57 @@ export function Landing() {
 
   return (
     <>
-      <main className="lp" data-live={live}>
+      <main className="lp">
         <div className="lp-tool">
           <div className="lp-pick">
-            <p className="lp-eyebrow">I pay for</p>
+            <div className="lp-pick-top">
+              <p className="lp-eyebrow">I pay for</p>
+              {!example && clear && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    unbundle(null);
+                    clear.onClick();
+                  }}
+                >
+                  {clear.label}
+                </button>
+              )}
+            </div>
             {example && <p className="lp-example">This is an example. Your first tap starts your own list.</p>}
-            {GROUPS.map((g) => {
-              const ids = chips.get(g.id) ?? [];
-              if (ids.length === 0) return null;
-              return (
-                <fieldset className="lp-group" key={g.id}>
-                  <legend>
-                    <span className="lp-icon" data-group={g.id} aria-hidden="true">
-                      <GroupIcon group={g.id} />
-                    </span>
-                    {g.label}
-                  </legend>
-                  <div className="lp-chips">
-                    {ids.map((id) => (
+            {GROUPS.map((g) => (
+              <fieldset className="lp-group" key={g.id}>
+                <legend>
+                  <GroupIcon group={g.id} />
+                  {g.label}
+                </legend>
+                <div className="lp-chips">
+                  {chips
+                    .filter((id) => groupOf(id) === g.id)
+                    .map((id) => (
                       <button
                         key={id}
                         type="button"
                         className="lp-chip"
                         data-group={g.id}
                         aria-pressed={paid.has(id)}
-                        onClick={() => toggle(id)}
+                        onClick={(e) => {
+                          unbundle(e);
+                          toggle(id);
+                        }}
                       >
                         <Tick />
                         {nameOf(ix, id)}
                       </button>
                     ))}
-                  </div>
-                </fieldset>
-              );
-            })}
+                </div>
+              </fieldset>
+            ))}
+            <button type="button" className="add-plan" onClick={() => setSearching("open")}>
+              <SearchIcon />
+              Search all {catalogue.plans.length} plans
+            </button>
           </div>
 
           <div className="lp-answer" id="answer" ref={answerRef} aria-live="polite">
@@ -252,26 +257,38 @@ export function Landing() {
                   {n} {n === 1 ? "thing" : "things"}
                   {twice > 0 ? `, and ${count(twice)} you ${result.overlaps.every((o) => o.paid) ? "pay for" : "get"} twice.` : "."}
                 </p>
-                {twice > 0 && (
-                  <div className="lp-save">
-                    {result.saving > 0 && (
+                {(twice > 0 || headline.kind === "included") && (
+                  <div className="lp-save" data-kind={headline.kind} data-move="save" data-move-from="rise">
+                    {(headline.kind === "twice" || headline.kind === "included") && (
                       <strong>
-                        <RollingNumber pence={result.saving} />
+                        <RollingNumber pence={headline.pence} />
                       </strong>
                     )}
-                    <p>
-                      {result.saving > 0 && <b>a month you can save</b>}
-                      {savingText(result.overlaps)}
-                    </p>
+                    <div>
+                      {headline.kind === "twice" && (
+                        <p>
+                          <b>a month you can save</b>
+                          That's {formatPence(headline.yearly)} a year.
+                        </p>
+                      )}
+                      {headline.kind === "included" && (
+                        <p>
+                          <b>a month at least, already paid for</b>
+                          What these would cost on their own.
+                        </p>
+                      )}
+                      {twice > 0 && <p>{savingText(result.overlaps)}</p>}
+                      <CancelLinks overlaps={result.overlaps} />
+                    </div>
                   </div>
                 )}
                 {blocks.map((b) => (
                   <div className="lp-from" key={`${b.from}|${b.option}`}>
-                    <p>
+                    <p data-move={`${b.from}|${b.option}`} data-move-from="rise">
                       <i data-group={b.group} aria-hidden="true" />
                       {b.option ? `${nameOf(ix, b.from)}: you pick one` : `From ${nameOf(ix, b.from)}`}
                     </p>
-                    <ul>{b.items.map((item, i) => pill(item, `${b.from}|${item.id}`, i))}</ul>
+                    <ul>{b.items.map((item) => pill(item, `${b.from}|${item.id}`))}</ul>
                   </div>
                 ))}
               </>
@@ -317,12 +334,44 @@ export function Landing() {
 
       <a className="lp-peek" href="#answer" hidden={!peek}>
         <span>
-          {anything ? `${n} included` : "Tap a plan you pay for"}
+          {anything ? (
+            <>
+              <Rolling text={String(n)} /> included
+            </>
+          ) : (
+            "Tap a plan you pay for"
+          )}
           {result.saving > 0 && <em> · {formatPence(result.saving)} to save</em>}
         </span>
         <b>See</b>
       </a>
+
+      {searching !== "closed" && (
+        <Sheet open={searching === "open"} tall label="Search" onClose={() => setSearching("closing")} onClosed={() => setSearching("closed")}>
+          <Search paid={example ? NONE : paid} onPick={pickFromSearch} onClose={() => setSearching("closing")} />
+        </Sheet>
+      )}
     </>
+  );
+}
+
+const NONE: ReadonlySet<string> = new Set();
+
+/** Straight to the provider's own cancel page, for each double you pay for yourself. */
+function CancelLinks({ overlaps }: { overlaps: NodeResult[] }) {
+  const links = overlaps.flatMap((o) => {
+    const href = o.paid ? cancelUrlOf(o.id) : null;
+    return href ? [{ id: o.id, name: o.name, href }] : [];
+  });
+  if (links.length === 0) return null;
+  return (
+    <p className="lp-cancel">
+      {links.map((l) => (
+        <a key={l.id} href={l.href} target="_blank" rel="noopener noreferrer">
+          How to cancel {l.name}
+        </a>
+      ))}
+    </p>
   );
 }
 
@@ -416,7 +465,7 @@ function Proof() {
         <blockquote className="lp-quote" cite={edge.sourceUrl}>
           <p>“{edge.quote}”</p>
           <footer>
-            <span className="lp-icon" data-group="bank" aria-hidden="true">
+            <span className="group-icon" data-group="bank" data-small="true" aria-hidden="true">
               <LinkIcon />
             </span>
             <span>
@@ -432,54 +481,13 @@ function Proof() {
 function Step({ n, group, icon, children }: { n: number; group: GroupId; icon: ReactNode; children: ReactNode }) {
   return (
     <li>
-      <span className="lp-icon" data-group={group} aria-hidden="true">
+      <span className="group-icon" data-group={group} aria-hidden="true">
         {icon}
       </span>
       <small>Step {n}</small>
       {children}
     </li>
   );
-}
-
-function Svg({ children, size = 20 }: { children: ReactNode; size?: number }) {
-  return (
-    <svg className="lp-svg" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      {children}
-    </svg>
-  );
-}
-
-function GroupIcon({ group }: { group: GroupId }) {
-  switch (group) {
-    case "tv":
-      return (
-        <Svg>
-          <rect x="3" y="5" width="18" height="12" rx="2.5" />
-          <path d="M8 21h8M12 17v4" />
-        </Svg>
-      );
-    case "bank":
-      return (
-        <Svg>
-          <path d="M3.5 9.5 12 4l8.5 5.5z" />
-          <path d="M6 10v7M10 10v7M14 10v7M18 10v7M4 20h16" />
-        </Svg>
-      );
-    case "phone":
-      return (
-        <Svg>
-          <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
-          <path d="M11 18h2" />
-        </Svg>
-      );
-    case "own":
-      return (
-        <Svg>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M10 8.5v7l5.5-3.5z" />
-        </Svg>
-      );
-  }
 }
 
 const TapIcon = () => (
@@ -507,14 +515,4 @@ const LinkIcon = () => (
     <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
     <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
   </Svg>
-);
-const Tick = () => (
-  <svg className="lp-tick" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </svg>
-);
-const Arrow = () => (
-  <svg className="lp-arrow" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-    <path d="M3 8h9M8.5 4l4 4-4 4" />
-  </svg>
 );

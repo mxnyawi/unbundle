@@ -20,6 +20,7 @@ Checked frame by frame at 1/20 speed, and timed in headless Chromium at
 | `useUnbundle.ts`: 24ms between pills, up to 6 | 30ms between pills, up to 5, so the last waits 150ms | A stagger is 30–80ms an item. Same longest wait as the last review settled on. |
 | `styles.css` `.lp-save`: when the saving first appears, rows sliding down passed over its text | `position: relative; z-index: 1`, so they come out from under it | Physicality. The card is what pushes them. |
 | `SavingsPanel.tsx`, `Landing.tsx`: the saving rolled while the count beside it swapped | Both use `Rolling`, 280ms `--ease-out` on `transform` | Cohesion. Listed as a missed opportunity in the first audit (`plans/README.md`). |
+| `styles.css`: `@view-transition` inside `@media (prefers-reduced-motion: no-preference)`. On the live site most page changes skipped the fade and logged "ViewTransition opt-in disabled" | The rule is in `index.html`'s head, and `reduce` turns it off | Cohesion. Chrome decides as the page arrives, and a stylesheet can be too late: 8 of 28 runs logged a skipped fade, against none from the head. Found after release; now tested in `tests/e2e/graph.spec.ts`. |
 
 ## Verdict
 
@@ -47,7 +48,7 @@ Checked frame by frame at 1/20 speed, and timed in headless Chromium at
 - Reduced motion: no flight, no settling and no page crossfade. The global rule makes the trace, the lines and the rolling digits instant.
 - The trace answers the mouse and keyboard focus, never a touch.
 
-**Decision: Approve**, with all five rows fixed in the same change.
+**Decision: Approve**, with the first five rows fixed in the same change and the sixth straight after.
 
 Not judged here: how the flight feels on a real laptop, and real touch
 hardware. Both are worth a look with fresh eyes.

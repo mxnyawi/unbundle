@@ -504,3 +504,28 @@ test("a plan's page can be read with no script at all", async ({ browser, baseUR
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("What does your plan include?");
   await context.close();
 });
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`pages ${reducedMotion === "reduce" ? "change at once under reduced motion" : "crossfade when you follow a link"}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, reducedMotion });
+    await context.addInitScript(() => {
+      addEventListener("pagereveal", (e) => {
+        (window as unknown as { faded: boolean }).faded = (e as Event & { viewTransition: unknown }).viewTransition !== null;
+      });
+    });
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const faded = () => page.evaluate(() => (window as unknown as { faded?: boolean }).faded);
+
+    await page.goto("/plans");
+    await page.getByRole("link", { name: /^Sky Ultimate TV/ }).click();
+    await expect(page).toHaveURL(/sky-ultimate-tv$/);
+    await expect.poll(faded).toBe(reducedMotion !== "reduce");
+    await page.getByRole("link", { name: "Add to my plans" }).click();
+    await expect(page).toHaveURL(/\/check$/);
+    await expect.poll(faded).toBe(reducedMotion !== "reduce");
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+}

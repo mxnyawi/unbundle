@@ -213,9 +213,12 @@ a:hover {
 
 /* From one page to the next, the page crossfades and the wordmark glides to
    its new place. A plain page load everywhere else, and under reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
+/* The rule that turns this on is in index.html's head. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

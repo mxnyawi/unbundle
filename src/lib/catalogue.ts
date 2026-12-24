@@ -29,3 +29,8 @@ export function providerName(id: string): string {
   if (!plan) return "";
   return catalogue.providers.find((p) => p.id === plan.providerId)?.name ?? "";
 }
+
+/** The provider's own page on how to cancel, where we have one. */
+export function cancelUrlOf(id: string): string | null {
+  return ix.plans.get(id)?.cancelUrl ?? ix.perks.get(id)?.cancelUrl ?? null;
+}

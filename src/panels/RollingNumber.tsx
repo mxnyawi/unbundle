@@ -3,15 +3,14 @@ import { formatPence } from "../lib/money";
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 /**
- * The saving rolls to its new value. Each digit is a vertical strip of 0–9
+ * A figure that rolls to its new value. Each digit is a vertical strip of 0–9
  * moved with a transform; tabular figures keep the width fixed. Digits are
  * keyed from the right so the pence never jump when pounds gain a digit.
  */
-export function RollingNumber({ pence, className }: { pence: number; className?: string }) {
-  const text = formatPence(pence);
+export function Rolling({ text, className }: { text: string; className?: string }) {
   const chars = [...text];
   return (
-    <span className={className} data-zero={pence === 0}>
+    <span className={className}>
       <span className="visually-hidden">{text}</span>
       <span className="roll" aria-hidden="true">
         {chars.map((ch, i) => {
@@ -30,4 +29,8 @@ export function RollingNumber({ pence, className }: { pence: number; className?:
       </span>
     </span>
   );
+}
+
+export function RollingNumber({ pence, className }: { pence: number; className?: string }) {
+  return <Rolling text={formatPence(pence)} {...(className ? { className } : {})} />;
 }

@@ -19,3 +19,8 @@ export function checkedAgo(iso: string | null | undefined, today: string): strin
 export function todayISO(now = new Date()): string {
   return now.toISOString().slice(0, 10);
 }
+
+/** "8 December 2026" from an ISO date. */
+export function longDate(iso: string): string {
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}

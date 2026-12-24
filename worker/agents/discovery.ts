@@ -8,6 +8,7 @@
  */
 import { z } from "zod";
 import { Catalogue } from "../../data/schema";
+import { planPath } from "../../src/lib/plan-page";
 import { SEARCH_INSTRUCTIONS } from "./text";
 import { TOOLS } from "./mcp";
 
@@ -48,10 +49,11 @@ export function robotsTxt(origin: string): string {
   ].join("\n");
 }
 
-export const SITEMAP_PATHS = ["/", "/check", "/mix", "/status"];
+export const SITEMAP_PATHS = ["/", "/plans", "/check", "/mix", "/status"];
 
-export function sitemapXml(origin: string, updatedAt: string): string {
-  const urls = SITEMAP_PATHS.map((p) => `  <url><loc>${origin}${p}</loc><lastmod>${updatedAt}</lastmod></url>`);
+/** Every page, a plan's own page included: a plan the refresh job adds is listed the same day. */
+export function sitemapXml(origin: string, { updatedAt, plans }: Pick<z.infer<typeof Catalogue>, "updatedAt" | "plans">): string {
+  const urls = [...SITEMAP_PATHS, ...plans.map((p) => planPath(p.id))].map((p) => `  <url><loc>${origin}${p}</loc><lastmod>${updatedAt}</lastmod></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 

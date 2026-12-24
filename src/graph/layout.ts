@@ -2,6 +2,7 @@
  * Which nodes the graph shows, in which column, in which order.
  * Pure: takes the catalogue index and the selection, returns columns.
  */
+import { GROUPS, groupOf } from "../lib/groups";
 import type { Indexed } from "../lib/reach";
 
 export interface Columns {
@@ -38,7 +39,9 @@ export function layoutColumns(ix: Indexed, visiblePlans: ReadonlySet<string>, pa
   }
 
   const planOrder = ix.catalogue.plans.map((p) => p.id);
-  const pay = planOrder.filter((id) => shownPlans.has(id) && !members.has(id));
+  // Plans of one kind sit together, in the order the front page shows them.
+  const payIds = planOrder.filter((id) => shownPlans.has(id) && !members.has(id));
+  const pay = GROUPS.flatMap((g) => payIds.filter((id) => groupOf(ix, id) === g.id));
   const memberList = planOrder.filter((id) => shownPlans.has(id) && members.has(id));
 
   const perkSet = new Set<string>();

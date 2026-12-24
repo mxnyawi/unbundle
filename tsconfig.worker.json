@@ -26,7 +26,7 @@
     "data",
     "src/lib",
     "tests/unit/worker.test.ts",
-    "tests/unit/agents.test.ts",
+    "tests/unit/agents.test.ts", "tests/unit/plans.test.ts",
     "tests/unit/refresh.test.ts",
     "tests/unit/health.test.ts",
     "tests/unit/fixture.ts",

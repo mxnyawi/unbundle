@@ -1,0 +1,85 @@
+/**
+ * The plan pages as HTML. The rest of the site is a tool and draws itself in
+ * the browser; these are pages people search for, so the Worker writes them
+ * out in full from the live catalogue. The browser then draws the same
+ * components over the top (src/App.tsx), and they answer taps.
+ */
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { encodeSelection } from "../src/lib/state";
+import { planFacts, planPath } from "../src/lib/plan-page";
+import type { Indexed } from "../src/lib/reach";
+import { PlanPage } from "../src/pages/PlanPage";
+import { PlansIndex } from "../src/pages/PlansIndex";
+
+export interface Written {
+  status: 200 | 404;
+  title: string;
+  description: string;
+  /** Paths on this site. A page that is not there has no canonical address. */
+  canonical: string | null;
+  image: string;
+  body: string;
+  /** Where the page sits, for a search result's breadcrumb. */
+  crumbs: { name: string; path: string }[];
+}
+
+const DESCRIPTION_MAX = 160;
+/** Whole words only, for a search result's snippet. */
+function snippet(text: string): string {
+  if (text.length <= DESCRIPTION_MAX) return text;
+  return `${text.slice(0, DESCRIPTION_MAX - 1).replace(/[\s,]+\S*$/, "")}…`;
+}
+
+const write = (page: ReactElement) => renderToStaticMarkup(page);
+
+export function plansPage(ix: Indexed, today: string): Written {
+  return {
+    status: 200,
+    title: "What does your plan include? · unbundle",
+    description: `${ix.catalogue.plans.length} UK bank accounts, phone, TV and broadband plans, and the subscriptions each one includes, with proof.`,
+    canonical: "/plans",
+    image: "/og-default.png",
+    body: write(<PlansIndex ix={ix} today={today} />),
+    crumbs: [{ name: "All plans", path: "/plans" }],
+  };
+}
+
+export function planPage(ix: Indexed, id: string, today: string): Written {
+  const facts = planFacts(ix, id, today);
+  const body = write(<PlanPage ix={ix} id={id} today={today} />);
+  if (!facts) {
+    return {
+      status: 404,
+      title: "We don't have that plan · unbundle",
+      description: "It may have changed its name or been withdrawn.",
+      canonical: null,
+      image: "/og-default.png",
+      body,
+      crumbs: [],
+    };
+  }
+  return {
+    status: 200,
+    title: `${facts.question} · unbundle`,
+    description: snippet(`${facts.answer} See the proof, and check you don't pay twice.`),
+    canonical: planPath(id),
+    image: `/og/${encodeSelection({ paid: [id], annual: [] })}.png`,
+    body,
+    crumbs: [
+      { name: "All plans", path: "/plans" },
+      { name: facts.plan.name, path: planPath(id) },
+    ],
+  };
+}
+
+/** schema.org's breadcrumb list. Data in a script tag, so the content policy has nothing to allow. */
+export function breadcrumbs(crumbs: Written["crumbs"], origin: string): string {
+  if (crumbs.length === 0) return "";
+  const json = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${origin}${c.path}` })),
+  }).replace(/</g, "\\u003c");
+  return `<script type="application/ld+json">${json}</script>`;
+}

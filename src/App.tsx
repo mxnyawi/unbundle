@@ -3,13 +3,19 @@ import { createPortal } from "react-dom";
 import { catalogue, ix } from "./lib/catalogue";
 import { unpricedDoubles } from "./panels/text";
 import { conditionsOf, EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
+import { headlineOf } from "./lib/headline";
+import { ownSelection, saveSelection } from "./lib/mine";
+import { planIdOf } from "./lib/plan-page";
+import { where } from "./lib/where";
 import { decodeSelection, encodeSelection } from "./lib/state";
 import { track, trackLcp, trackVisit } from "./metrics";
 import { formatPence, todayISO } from "./lib/money";
 import { layoutColumns } from "./graph/layout";
 import { Graph } from "./graph/Graph";
 import { PhoneView } from "./phone/PhoneView";
+import { useClear } from "./hooks/useClear";
 import { DESKTOP, useMediaQuery } from "./hooks/useMediaQuery";
+import { SearchIcon } from "./icons";
 import { Overlaps, SavingsPanel } from "./panels/SavingsPanel";
 import { RollingNumber } from "./panels/RollingNumber";
 import { Sheet } from "./panels/Sheet";
@@ -20,37 +26,34 @@ import { CloseButton } from "./panels/Sheet";
 import { Status } from "./Status";
 import { Footer } from "./Footer";
 import { Landing } from "./Landing";
+import { PlanPage } from "./pages/PlanPage";
+import { PlansIndex } from "./pages/PlansIndex";
 
-const STORAGE_KEY = "unbundle:v1";
+/** What "Show me an example" lights up: a chain, two doubles, and plenty included. */
+const EXAMPLE: Selection = { paid: ["sky-ultimate-tv", "monzo-perks", "netflix", "uber-one"], annual: [] };
 
 type SheetContent = { kind: "item"; id: string } | { kind: "search" } | { kind: "overlaps" } | { kind: "wish" };
 
 function initialSelection(): { selection: Selection; fromShare: boolean } {
-  const match = location.pathname.match(/^\/s\/([A-Za-z0-9_-]+)/);
+  const match = where.path().match(/^\/s\/([A-Za-z0-9_-]+)/);
   if (match) {
     const decoded = decodeSelection(match[1]!);
     if (decoded) return { selection: decoded, fromShare: true };
   }
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      const decoded = decodeSelection(stored);
-      if (decoded) return { selection: decoded, fromShare: false };
-    }
-  } catch {
-    // Private mode or storage disabled: start empty.
-  }
-  return { selection: EMPTY_SELECTION, fromShare: false };
+  return { selection: ownSelection(), fromShare: false };
 }
 
 /**
  * Routes: / is the landing page, /check the plan checker, /mix the checker
- * with the cheapest-mix sheet open. Shared links (/s/...) land on /check.
+ * with the cheapest-mix sheet open, /plans every plan and /plans/<id> one. Shared links (/s/...) land on /check.
  */
 export function App() {
-  const path = location.pathname;
+  const path = where.path();
+  const plan = planIdOf(path);
   if (path === "/status") return <Status />;
   if (path === "/") return <Landing />;
+  if (plan === "") return <PlansIndex ix={ix} today={todayISO()} />;
+  if (plan) return <PlanPage ix={ix} id={plan} today={todayISO()} />;
   return <Main startWith={path === "/mix" ? { kind: "wish" } : null} />;
 }
 
@@ -58,6 +61,10 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   const [initial] = useState(initialSelection);
   // A shared graph draws once: start empty, then apply on the next frame.
   const [selection, setSelection] = useState<Selection>(initial.fromShare ? EMPTY_SELECTION : initial.selection);
+  // Someone else's plans, or our example: shown, but not saved as yours.
+  const [visiting, setVisiting] = useState<"shared" | "example" | null>(initial.fromShare ? "shared" : null);
+  /** Has this visitor chosen anything themselves? Restored and shared lists don't count. */
+  const [chose, setChose] = useState(false);
   const [pinned, setPinned] = useState<Set<string>>(() => new Set());
   const [sheet, setSheet] = useState<SheetContent | null>(startWith);
   const [sheetOpen, setSheetOpen] = useState(startWith !== null);
@@ -69,7 +76,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
 
   useEffect(() => {
     if (!initial.fromShare) return;
-    history.replaceState(null, "", "/check");
+    where.replace("/check");
     let id = requestAnimationFrame(() => {
       id = requestAnimationFrame(() => setSelection(initial.selection));
     });
@@ -79,13 +86,9 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   useEffect(() => {
     // Looking at a friend's link must not replace your own saved plans. Their
     // selection is saved as yours only once you change it yourself.
-    if (initial.fromShare && (selection === EMPTY_SELECTION || selection === initial.selection)) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, encodeSelection(selection));
-    } catch {
-      // ignore
-    }
-  }, [selection, initial]);
+    if (visiting) return;
+    saveSelection(selection);
+  }, [selection, visiting]);
 
   const result = useMemo(() => reach(ix, selection, today), [selection, today]);
 
@@ -97,9 +100,9 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   }, [initial]);
   useEffect(() => {
     // Only a choice this visitor made counts, not one restored from a link or storage.
-    if (selection !== initial.selection && selection.paid.length > 0) track("selected");
-    if (result.overlaps.length > 0) track("overlap");
-  }, [selection, initial, result.overlaps.length]);
+    if (chose && selection.paid.length > 0) track("selected");
+    if (visiting !== "example" && result.overlaps.length > 0) track("overlap");
+  }, [chose, visiting, selection, result.overlaps.length]);
   const paid = useMemo(() => new Set(selection.paid), [selection.paid]);
 
   const visiblePlans = useMemo(() => {
@@ -109,23 +112,53 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   }, [pinned]);
   const columns = useMemo(() => layoutColumns(ix, visiblePlans, paid), [visiblePlans, paid]);
 
-  const togglePaid = useCallback((id: string) => {
-    setSelection((s) => {
-      const has = s.paid.includes(id);
-      return {
-        ...s,
-        paid: has ? s.paid.filter((x) => x !== id) : [...s.paid, id],
-        annual: has ? s.annual.filter((x) => x !== id) : s.annual,
-      };
-    });
-  }, []);
+  /** Every change the visitor makes goes through here: from then on the list is theirs, and saved. */
+  const change = useCallback(
+    (next: (s: Selection) => Selection) => {
+      // The first tap after the example starts the visitor's own list, as on the front page.
+      setSelection(visiting === "example" ? next(EMPTY_SELECTION) : next);
+      setVisiting(null);
+      setChose(true);
+    },
+    [visiting],
+  );
 
-  const toggleAnnual = useCallback((id: string) => {
-    setSelection((s) => ({
-      ...s,
-      annual: s.annual.includes(id) ? s.annual.filter((x) => x !== id) : [...s.annual, id],
-    }));
-  }, []);
+  const togglePaid = useCallback(
+    (id: string) =>
+      change((s) => {
+        const has = s.paid.includes(id);
+        return {
+          ...s,
+          paid: has ? s.paid.filter((x) => x !== id) : [...s.paid, id],
+          annual: has ? s.annual.filter((x) => x !== id) : s.annual,
+        };
+      }),
+    [change],
+  );
+
+  const toggleAnnual = useCallback(
+    (id: string) =>
+      change((s) => ({
+        ...s,
+        // Said of a plan in the example, it starts your list with that plan.
+        paid: s.paid.includes(id) ? s.paid : [...s.paid, id],
+        annual: s.annual.includes(id) ? s.annual.filter((x) => x !== id) : [...s.annual, id],
+      })),
+    [change],
+  );
+
+  const setAge = useCallback((age18to24: boolean) => change((s) => ({ ...s, age18to24 })), [change]);
+  const clear = useClear(selection, (next) => change(() => next));
+
+  const showExample = () => {
+    setSelection(EXAMPLE);
+    setVisiting("example");
+  };
+  /** Leave someone else's plans, or the example, for your own: saved ones if you have them. */
+  const showMine = () => {
+    setSelection(ownSelection());
+    setVisiting(null);
+  };
 
   const openSheet = useCallback((content: SheetContent) => {
     setSheet(content);
@@ -134,16 +167,16 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   const closeSheet = useCallback(() => {
     setSheetOpen(false);
     // Closing the mix opened from /mix leaves you on the checker behind it.
-    if (location.pathname === "/mix") history.replaceState(null, "", "/check");
+    if (where.path() === "/mix") where.replace("/check");
   }, []);
 
   const pick = useCallback(
     (id: string) => {
       if (ix.plans.has(id)) setPinned((p) => new Set(p).add(id));
-      if (!selection.paid.includes(id)) togglePaid(id);
+      if (visiting === "example" || !selection.paid.includes(id)) togglePaid(id);
       setSheetOpen(false);
     },
-    [selection.paid, togglePaid],
+    [visiting, selection.paid, togglePaid],
   );
 
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -154,7 +187,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   };
 
   const share = async () => {
-    const url = `${location.origin}/s/${encodeSelection(selection)}`;
+    const url = `${where.origin()}/s/${encodeSelection(selection)}`;
     const text =
       result.saving > 0
         ? `I pay ${formatPence(result.saving)} a month for things I already get free.`
@@ -178,20 +211,22 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
     }
   };
 
+  const headline = headlineOf(result);
   const showAgeToggle = catalogue.edges.some((e) => conditionsOf(e).includes("age18to24"));
 
   return (
     <>
       <TopActions>
-        <p className="hint" aria-live="polite" data-idle={selection.paid.length === 0}>
-          <span className="hint-dot" aria-hidden="true" />
-          {selection.paid.length === 0 ? "Tap what you pay for." : `${selection.paid.length} selected`}
-        </p>
+        <div className="hint">
+          <p aria-live="polite">{selection.paid.length === 0 ? "Tap what you pay for." : `${selection.paid.length} selected`}</p>
+          {clear && !visiting && (
+            <button type="button" className="text-button" onClick={clear.onClick}>
+              {clear.label}
+            </button>
+          )}
+        </div>
         <button type="button" className="ghost-button" onClick={() => openSheet({ kind: "search" })}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.75" />
-            <path d="m10.5 10.5 3 3" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-          </svg>
+          <SearchIcon />
           Search
         </button>
         <button type="button" className="ghost-button" onClick={() => openSheet({ kind: "wish" })}>
@@ -199,11 +234,21 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
         </button>
       </TopActions>
 
+      {visiting && (
+        <div className="visiting" role="status">
+          <p>{visiting === "shared" ? "These are someone else's plans." : "This is an example. Your first tap starts your own list."}</p>
+          <button type="button" className="ghost-button" onClick={showMine}>
+            {visiting === "shared" ? "Check my own plans" : "Start my own"}
+          </button>
+        </div>
+      )}
+
       <main className="layout">
         {wide ? (
           <Graph
             columns={columns}
             result={result}
+            today={today}
             onToggle={togglePaid}
             onDetails={(id) => openSheet({ kind: "item", id })}
             onSearch={() => openSheet({ kind: "search" })}
@@ -218,16 +263,17 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
             onToggle={togglePaid}
             onDetails={(id) => openSheet({ kind: "item", id })}
             onSearch={() => openSheet({ kind: "search" })}
-            onAge={(v) => setSelection((s) => ({ ...s, age18to24: v }))}
+            onAge={setAge}
           />
         )}
         <SavingsPanel
           result={result}
           age18to24={selection.age18to24 === true}
           showAgeToggle={showAgeToggle}
-          onAge={(v) => setSelection((s) => ({ ...s, age18to24: v }))}
+          onAge={setAge}
           onOpen={(id) => openSheet({ kind: "item", id })}
           onShare={share}
+          onExample={showExample}
         />
       </main>
 
@@ -235,19 +281,40 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
 
       <div className="savings-bar mobile-only" role="region" aria-label="Your saving">
         <div className="savings-bar-text">
-          <RollingNumber pence={result.saving} className="saving-number" />
-          <span className="savings-bar-caption">
-            a month you pay twice · {result.includedCount} free
-          </span>
+          {headline.kind === "empty" && <span className="savings-bar-empty">Tap what you pay for</span>}
+          {headline.kind === "count" && (
+            <span className="savings-bar-empty">
+              {headline.count} {headline.count === 1 ? "perk" : "perks"} already included
+            </span>
+          )}
+          {(headline.kind === "twice" || headline.kind === "included") && (
+            <>
+              <RollingNumber pence={headline.pence} className="saving-number" />
+              <span className="savings-bar-caption">
+                {headline.kind === "twice"
+                  ? `a month twice, ${formatPence(headline.yearly)} a year`
+                  : `a month, ${result.includedCount} already included`}
+              </span>
+            </>
+          )}
         </div>
-        <button type="button" className="bar-button" onClick={() => openSheet({ kind: "overlaps" })}>
-          {result.overlaps.length === 1 ? "1 double" : `${result.overlaps.length} doubles`}
-        </button>
-        <button type="button" className="icon-button" aria-label="Share my graph" onClick={share}>
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M9 2v10M5 6l4-4 4 4M3 11v4h12v-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
+        {headline.kind === "empty" && (
+          <button type="button" className="bar-button" onClick={showExample}>
+            See an example
+          </button>
+        )}
+        {result.overlaps.length > 0 && (
+          <button type="button" className="bar-button" onClick={() => openSheet({ kind: "overlaps" })}>
+            {result.overlaps.length === 1 ? "1 double" : `${result.overlaps.length} doubles`}
+          </button>
+        )}
+        {headline.kind !== "empty" && (
+          <button type="button" className="icon-button" aria-label="Share my graph" onClick={share}>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path d="M9 2v10M5 6l4-4 4 4M3 11v4h12v-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )}
       </div>
 
       {sheet && (
@@ -279,14 +346,16 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
             />
           )}
           {sheet.kind === "search" && <Search paid={paid} onPick={pick} onClose={closeSheet} />}
-          {sheet.kind === "wish" && <Wishlist selection={selection} today={today} onToggleAnnual={toggleAnnual} onClose={closeSheet} />}
+          {sheet.kind === "wish" && <Wishlist selection={visiting === "example" ? EMPTY_SELECTION : selection} today={today} onToggleAnnual={toggleAnnual} onClose={closeSheet} />}
           {sheet.kind === "overlaps" && (
             <>
               <div className="sheet-top">
                 <div>
                   <h2 className="sheet-title">Your doubles</h2>
                   <p className="sheet-sub">
-                    {formatPence(result.saving)} a month you could stop paying.
+                    {result.saving > 0
+                      ? `${formatPence(result.savingYearly)} a year you could stop paying.`
+                      : "Things you get more than once."}
                     {unpricedDoubles(result) && ` ${unpricedDoubles(result)}.`}
                   </p>
                 </div>
@@ -298,7 +367,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
                   <input
                     type="checkbox"
                     checked={selection.age18to24 === true}
-                    onChange={(e) => setSelection((s) => ({ ...s, age18to24: e.target.checked }))}
+                    onChange={(e) => setAge(e.target.checked)}
                   />
                   I'm aged 18 to 24
                 </label>

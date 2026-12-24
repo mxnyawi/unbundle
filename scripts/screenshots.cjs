@@ -36,6 +36,13 @@ const PHONE = { viewport: { width: 390, height: 664 }, deviceScaleFactor: 3, isM
     await ctx.close();
   }
 
+  // A plan's own page, with Netflix paid for as well.
+  {
+    const { ctx, page } = await open({ viewport: { width: 1440, height: 860 }, deviceScaleFactor: 2 }, ["sky-ultimate-tv", "netflix"], "/plans/sky-ultimate-tv");
+    await page.screenshot(save("screenshot-plan.png"));
+    await ctx.close();
+  }
+
   // The checker's graph: Disney+ and Uber One both paid twice.
   {
     const { ctx, page } = await open(DESKTOP, ["monzo-perks", "sky-ultimate-tv", "disney-plus", "uber-one"], "/check");

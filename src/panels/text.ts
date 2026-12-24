@@ -3,13 +3,13 @@ import { conditionsOf, nameOf } from "../lib/reach";
 import type { Edge } from "../../data/schema";
 import { ix } from "../lib/catalogue";
 
-/** "Sky Ultimate TV, Uber One, you direct" */
+/** "Sky Ultimate TV and EE All Rounder, and you pay for it too" */
 export function viaText(n: NodeResult): string {
-  const parts = n.via
+  const names = n.via
     .filter((v) => v.state === "active" || v.state === "option")
     .map((v) => nameOf(ix, v.edge.from) + (v.state === "option" ? " (if you pick it)" : ""));
-  if (n.paid) parts.push("you, direct");
-  return parts.join(", ");
+  const from = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
+  return n.paid ? `In ${from}, and you pay for it too` : `In ${from}`;
 }
 
 export function edgeStatus(r: EdgeResult): string {

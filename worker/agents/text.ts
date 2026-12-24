@@ -8,6 +8,7 @@
  */
 import type { Catalogue, Edge, Perk, Plan, ProviderKind } from "../../data/schema";
 import { formatPence } from "../../src/lib/money";
+import { alsoWith, planFacts, planPath, planPrice } from "../../src/lib/plan-page";
 import { conditionsOf, isLive, nameOf, type Indexed } from "../../src/lib/reach";
 
 export const SEARCH_INSTRUCTIONS =
@@ -34,14 +35,6 @@ const CONDITION: Record<string, string> = {
 
 const counts = (c: Catalogue, today: string) =>
   `${c.providers.length} providers, ${c.plans.length} plans, ${c.perks.length} subscriptions and ${c.edges.filter((e) => isLive(e, today)).length} inclusions`;
-
-/** "£5.00 a month" and, where sold yearly, "£95.00 a year". */
-export function planPrice(plan: Plan): string {
-  const parts: string[] = [];
-  if (plan.priceMonthly != null) parts.push(`${formatPence(plan.priceMonthly)} a month`);
-  if (plan.priceAnnual != null) parts.push(`${formatPence(plan.priceAnnual)} a year`);
-  return parts.length ? parts.join(", or ") : "no public price";
-}
 
 export function perkPrice(perk: Perk): string {
   if (perk.directPriceMonthly == null) return "no public price on its own";
@@ -135,6 +128,7 @@ function pages(origin: string): string {
   return `## Pages
 
 - [Quick check](${origin}/): tap what you pay for and see what it already includes
+- [All plans](${origin}/plans): every plan, each with a page of its own at \`/plans/{id}\`: what it includes, the proof and what it is worth
 - [Full checker](${origin}/check): every plan, membership and subscription as a graph, with anything you get twice marked
 - [Cheapest mix](${origin}/mix): list the subscriptions you want and get the cheapest set of plans that covers them all. This runs in the browser
 - [Data freshness](${origin}/status): every source page, when it was last read and what changed`;
@@ -211,7 +205,7 @@ function planList(ix: Indexed, today: string): string {
     .join("\n\n");
 }
 
-export type PageName = "home" | "check" | "mix";
+export type PageName = "home" | "check" | "mix" | "plans";
 
 const PAGE: Record<PageName, { title: string; lead: string }> = {
   home: {
@@ -221,6 +215,10 @@ const PAGE: Record<PageName, { title: string; lead: string }> = {
   check: {
     title: "See what you get free · unbundle",
     lead: "Tap the UK plans you pay for. See every subscription they already include, and where you pay twice.",
+  },
+  plans: {
+    title: "What does your plan include? · unbundle",
+    lead: "Every UK plan in the catalogue and the subscriptions it includes. Each plan has a page of its own at /plans/{id}, which also answers in Markdown.",
   },
   mix: {
     title: "Find the cheapest mix · unbundle",
@@ -243,6 +241,27 @@ export function pageMarkdown(page: PageName, ix: Indexed, origin: string, today:
       HOW_TO_READ,
       agentLinks(origin),
       pages(origin),
+    ].join("\n\n") + "\n"
+  );
+}
+
+/** One plan's page: the question, its answer, the proof, and the other plans that bring the same things. */
+export function planPageMarkdown(ix: Indexed, id: string, origin: string, today: string): string | null {
+  const facts = planFacts(ix, id, today);
+  if (!facts) return null;
+  const also = facts.items.flatMap((i) => {
+    const plans = alsoWith(ix, i.id, id, today);
+    return plans.length ? [`- ${i.name}: ${plans.map((p) => `[${p.name}](${origin}${planPath(p.id)})`).join(", ")}`] : [];
+  });
+  return (
+    [
+      frontMatter(facts.question, origin),
+      `# ${facts.question}`,
+      facts.answer,
+      planBlock(ix, facts.plan, today, "##"),
+      ...(also.length ? ["## Other plans that bring the same things", also.join("\n")] : []),
+      HOW_TO_READ,
+      agentLinks(origin),
     ].join("\n\n") + "\n"
   );
 }

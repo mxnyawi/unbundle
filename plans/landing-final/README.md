@@ -39,3 +39,7 @@ save" until the answer scrolls into view.
    The motion still goes through `/review-animations` before merging.
 3. Figtree replaces Unbounded (20 KB against 51 KB).
 4. Then carry the same pills, colours and icons into `/check` and `/mix`.
+   Done on 24 December 2026: one set of tokens, one typeface and one set of
+   groups and icons (`src/lib/groups.ts`, `src/icons.tsx`) for every page.
+   New pills now come out of the plan you tapped instead of fading up; see
+   `plans/review-unbundle-motion.md`.

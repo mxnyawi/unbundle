@@ -3,7 +3,7 @@
 **See which UK subscriptions you already get free through the plans you pay
 for, and where you pay twice.** Free, no sign-up, no bank linking.
 
-<img src="docs/screenshot-landing.png" alt="The unbundle front page. Plans are grouped as TV, bank account, phone and on its own. Beside them, the answer: what those plans already include, and Netflix marked as paid twice." width="100%">
+<img src="docs/screenshot-landing.png" alt="The unbundle front page. Plans are grouped as TV, bank account, phone and subscriptions. Beside them, the answer: what those plans already include, and Netflix marked as paid twice." width="100%">
 
 ## What it finds
 
@@ -29,15 +29,19 @@ on the provider's own page.
   </tr>
 </table>
 
-## Three ways in
+## Four ways in
 
-**The front page (`/`)** is a quick check. Tap what you pay for and see what
-it already includes.
+**The front page (`/`)** is a quick check. Tap a plan and what it includes
+comes out of it, into your answer: what's yours already, what you pay for
+twice, how much that is a year, and the provider's own page for cancelling.
+Search finds any plan that isn't on the page.
 
 **The full checker (`/check`)** draws every plan, membership and perk. Lines
 light up from what you pay for, chains included (bank → Uber One → Disney+),
-and anything you get twice turns orange. On a phone or a small laptop it
-becomes short trees you can tap into for the proof.
+and anything you get twice turns orange. Point at any plan to trace what it
+would bring before you choose it. On a phone or a small laptop it becomes
+short trees you can tap into for the proof. Not sure where to start? It has
+an example, which is never saved as yours.
 
 <table>
   <tr>
@@ -52,6 +56,15 @@ and it finds the cheapest set of plans that covers it all, counting what you
 already pay for as free.
 
 <img src="docs/screenshot-cheapest-mix.png" alt="The cheapest mix for Netflix, Disney+, Apple Music and Uber One, for someone already on EE All Rounder: £19.15 a month." width="360">
+
+**A page for each plan (`/plans`, `/plans/sky-ultimate-tv`)** answers "what
+does this plan include?" with everything inside it, what that would cost on
+its own, the provider's own words, and the other plans that bring the same
+things. Say you pay for one of them too and it shows what you'd save. The
+Worker writes these pages out in full, so they can be read, and found by a
+search engine, with no script.
+
+<img src="docs/screenshot-plan.png" alt="The page for Sky Ultimate TV. Lines run from the plan to Netflix, Disney+, discovery+, hayu and HBO Max. Netflix is marked as paid twice: £7.99 a month, £95.88 a year.">
 
 ## Why you can trust it
 
@@ -73,7 +86,7 @@ already pay for as free.
 
 ## For AI agents
 
-The app draws nothing without a script, so the Worker also serves the same
+The tools draw nothing without a script, so the Worker also serves the same
 catalogue in forms an AI agent can read (`worker/agents/`). All of it is
 public and read-only, with no key and no sign-in, and every line carries the
 provider's page, the quoted words and the checked date.
@@ -81,7 +94,7 @@ provider's page, the quoted words and the checked date.
 | Address | What it is |
 |---|---|
 | `/llms.txt`, `/llms-full.txt` | An overview, and the whole catalogue as Markdown |
-| `/`, `/check`, `/mix` with `Accept: text/markdown` | The page as Markdown instead of the app |
+| `/`, `/check`, `/mix`, `/plans`, `/plans/<id>` with `Accept: text/markdown` | The page as Markdown |
 | `/.well-known/search?q=` | Search by plan, provider, kind or subscription; Markdown results |
 | `/mcp` | An MCP server (Streamable HTTP): `search`, `get_plan`, `find_plans_including`, `check_plans` |
 | `/api/catalogue`, `/openapi.json` | The catalogue as JSON, and its description |
@@ -139,6 +152,7 @@ npm run test:e2e     # Playwright, desktop + mobile, against a production build
 npm run validate     # catalogue schema and integrity
 npm run check-sources  # check every claim against its live page (read-only)
 npm run build
+npm run preview:page # the whole app in one file, dist/preview/index.html, to show before a deploy
 ```
 
 ## Deploy (Cloudflare, one-time)
@@ -290,14 +304,22 @@ research/2026-12-08/    raw verification findings, demand report, merge script
 src/lib/reach.ts        pure function: selections -> lit, counts, saving
 src/lib/tree.ts         pure: the reach result arranged as trees for phones
 src/lib/best.ts         pure: cheapest set of plans covering a wish list
+src/lib/headline.ts     pure: the one figure to lead with
+src/lib/trace.ts        pure: what a plan or perk connects to, for the graph
+src/lib/plan-page.ts    pure: what a plan's own page says, in words
+src/lib/groups.ts       TV, bank account, phone, subscriptions: shared by every page
+src/hooks/              the unbundling motion, clear and undo, media queries
 src/graph/              desktop graph: layout, SVG edges, nodes
 src/phone/              phone layout: plan chips and card trees
 src/panels/             savings panel, perk sheet, search, cheapest mix, sheet
 src/Landing.tsx         the front page: a quick check that leads to both tools
+src/pages/              every plan, and a page for each: drawn by the Worker and the browser
+worker/pages.tsx        writes those pages out as HTML, with their titles and addresses
 worker/index.ts         Hono routes, live catalogue, scheduled() handler
 worker/refresh/         the refresh job: fetch, claims, AI checks, live overlay
 scripts/                validate, check-sources, requote, add-claims, pull-live,
-                        share images (build-og-*), README screenshots (screenshots.cjs)
+                        share images (build-og-*), README screenshots (screenshots.cjs),
+                        the one-file preview (preview/)
 worker/og/              share-link preview images
 marketing/              five feed images from the front page's real answers (DESIGN.md)
 tests/unit/             Vitest in Node

@@ -17,5 +17,5 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "data"]
+  "include": ["src", "data", "scripts/preview/main.tsx", "scripts/preview/metrics.ts"]
 }

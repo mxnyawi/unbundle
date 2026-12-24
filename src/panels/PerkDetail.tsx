@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
-import { dependentsOf, type EdgeResult, nameOf, type ReachResult, type Selection } from "../lib/reach";
-import { ix, providerName } from "../lib/catalogue";
+import { dependentsOf, type EdgeResult, isLive, nameOf, type ReachResult, type Selection } from "../lib/reach";
+import { cancelUrlOf, ix, providerName } from "../lib/catalogue";
 import { checkedAgo, formatPence } from "../lib/money";
 import { CloseButton } from "./Sheet";
+import { planPath } from "../lib/plan-page";
 import { edgeStatus } from "./text";
 
 interface Props {
@@ -37,12 +38,13 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
     .map((i) => result.edges[i]!)
     .sort((a, b) => RANK[a.state] - RANK[b.state]);
   const yours = incoming.filter((r) => r.state !== "off");
-  const others = incoming.filter((r) => r.state === "off");
+  // An offer that has ended is no way to get it.
+  const others = incoming.filter((r) => r.state === "off" && isLive(r.edge, today));
   const outgoing = (ix.outgoing.get(id) ?? []).map((i) => result.edges[i]!);
   const dependents = dependentsOf(result, ix, id);
   const annual = selection.annual.includes(id);
   const price = node.monthlyPrice ?? (plan ? plan.priceMonthly : perk?.directPriceMonthly) ?? null;
-  const cancelUrl = plan?.cancelUrl ?? perk?.cancelUrl ?? null;
+  const cancelUrl = cancelUrlOf(id);
   const sourceUrl = plan?.sourceUrl ?? perk?.sourceUrl ?? null;
   const checked = plan?.checkedAt ?? perk?.checkedAt ?? null;
 
@@ -82,6 +84,14 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
           ? "Not one of yours yet."
           : "You don't have this yet.";
 
+  // Said beside the cancel button, where it matters.
+  const ends = dependents.length > 0 && (
+    <p className="dependents">
+      Paying for {node.name} yourself also gives you {dependents.map((d) => nameOf(ix, d.edge.to)).join(", ")}. Cancelling
+      it ends that too.
+    </p>
+  );
+
   return (
     <>
       <div className="sheet-top">
@@ -103,24 +113,58 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
         </div>
       )}
 
-      {incoming.length > 0 && (
-        <section aria-label="Plans that include it">
+      {node.overlap && node.paid && (
+        <section className="sheet-save" aria-label="What you could save">
+          <p className="sheet-saving">
+            <span className="sheet-saving-label">Cancel your own and save</span>
+            <span className="sheet-saving-value tabular">
+              {node.saving > 0
+                ? `${formatPence(node.savingYearly)} a year`
+                : node.monthlyPrice == null
+                  ? "Price not known"
+                  : "Depends on your pick"}
+            </span>
+          </p>
+          {cancelUrl && (
+            <a className="primary-button" href={cancelUrl} target="_blank" rel="noopener noreferrer">
+              Show me how to cancel
+            </a>
+          )}
+          {ends}
+        </section>
+      )}
+      {!(node.overlap && node.paid) && ends}
+
+      {(yours.length > 0 || (node.paid && incoming.length > 0)) && (
+        <section aria-label="Where you get it">
           <ul className="sources">
             {yours.map(sourceCard)}
             {node.paid && (
               <li className="source-card" data-state="paid" data-hot={node.overlap}>
-                <span className="source-name">You, direct</span>
+                <span className="source-name">You pay for it yourself</span>
                 <span className="source-status">{price != null ? `${formatPence(price)} a month` : "Paid directly"}</span>
               </li>
             )}
-            {others.map(sourceCard)}
           </ul>
         </section>
+      )}
+
+      {others.length > 0 && (
+        // Every plan that could bring it: the answer when you have none of
+        // them, and out of the way of the cancel button when you do.
+        <details key={id} className="others" open={yours.length === 0 && !node.paid}>
+          <summary>
+            {others.length} {yours.length > 0 || node.paid ? "other " : ""}
+            {others.length === 1 ? "plan" : "plans"} can include it
+          </summary>
+          <ul className="sources">{others.map(sourceCard)}</ul>
+        </details>
       )}
 
       {outgoing.length > 0 && (
         <section aria-label="What it includes">
           <h3 className="col-title">Includes</h3>
+          {plan && <a className="sheet-page" href={planPath(id)}>See its own page</a>}
           <ul className="sources">
             {outgoing.map((r) => (
               <li key={r.index} className="source-card" data-state={r.state === "off" ? "off" : r.state}>
@@ -157,32 +201,7 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
         )}
       </div>
 
-      {dependents.length > 0 && (
-        <p className="dependents">
-          Paying for {node.name} yourself also gives you{" "}
-          {dependents.map((d) => nameOf(ix, d.edge.to)).join(", ")}. Cancelling it ends that too.
-        </p>
-      )}
-
-      {node.overlap && node.paid && (
-        <div className="sheet-saving">
-          <span className="sheet-saving-label">Cancel your own plan</span>
-          <span className="sheet-saving-value tabular">
-            {node.saving > 0
-              ? `${formatPence(annual && plan?.priceAnnual != null ? plan.priceAnnual : node.saving * 12)}/yr`
-              : node.monthlyPrice == null
-                ? "Price not known"
-                : "Depends on your pick"}
-          </span>
-        </div>
-      )}
-
       <div className="sheet-actions">
-        {node.overlap && node.paid && cancelUrl && (
-          <a className="primary-button" href={cancelUrl} target="_blank" rel="noopener noreferrer">
-            Show me how to cancel
-          </a>
-        )}
         <button type="button" className="secondary-button" onClick={onClose}>
           {node.overlap && node.paid ? "Keep it" : "Done"}
         </button>

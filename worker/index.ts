@@ -15,8 +15,9 @@ import { basisOf, emptyState, LIVE_KEY, loadState, type LiveMeta } from "./refre
 import { isEvent, type Metrics } from "./metrics";
 import { SECURITY_HEADERS } from "./headers";
 import { LINK_HEADER } from "./agents/discovery";
-import { markdownPage, registerAgentRoutes } from "./agents/routes";
+import { markdownPage, planMarkdown, registerAgentRoutes } from "./agents/routes";
 import { wantsMarkdown } from "./agents/text";
+import { breadcrumbs, planPage, plansPage, type Written } from "./pages";
 
 export { Metrics } from "./metrics";
 
@@ -257,6 +258,40 @@ app.get("/mix", async (c) => {
   return new Response(injectCatalogue(page, catalogue), { headers: negotiated });
 });
 
+/** A page written out in full: the shell, with the page's own header and words already inside. */
+export function fillPage(html: string, page: Written, origin: string): string {
+  const filled = rewriteMeta(withoutHeaders(html), {
+    title: page.title,
+    ogTitle: page.title.replace(/ · unbundle$/, ""),
+    description: page.description,
+    image: `${origin}${page.image}`,
+    ...(page.canonical ? { canonical: `${origin}${page.canonical}` } : {}),
+  })
+    .replace("</head>", () => `${page.canonical ? "" : '<meta name="robots" content="noindex" />'}${breadcrumbs(page.crumbs, origin)}</head>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${page.body}</div>`)
+    // Everything on these pages can be read without a script.
+    .replace(/<noscript>[\s\S]*?<\/noscript>\s*/, "");
+  return page.canonical ? filled : filled.replace(/\s*<link rel="canonical"[^>]*>/, "");
+}
+
+/** What each plan includes: the index, and a page for every plan in the live catalogue. */
+app.get("/plans", async (c) => {
+  const { origin } = new URL(c.req.url);
+  if (wantsMarkdown(c.req.header("accept"))) return markdownPage("plans", await liveCatalogue(c.env), origin);
+  const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
+  const page = plansPage(indexCatalogue(catalogue), todayISO());
+  return new Response(injectCatalogue(fillPage(html, page, origin), catalogue), { headers: negotiated });
+});
+
+app.get("/plans/:id", async (c) => {
+  const { origin } = new URL(c.req.url);
+  const id = c.req.param("id");
+  if (wantsMarkdown(c.req.header("accept"))) return planMarkdown(id, await liveCatalogue(c.env), origin);
+  const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
+  const page = planPage(indexCatalogue(catalogue), id, todayISO());
+  return new Response(injectCatalogue(fillPage(html, page, origin), catalogue), { status: page.status, headers: negotiated });
+});
+
 app.get("/status", async (c) => {
   const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
   const page = rewriteMeta(html, {
@@ -271,6 +306,11 @@ app.get("/status", async (c) => {
 /** The status page has its own heading: drop the graph page's static header so nothing shifts. */
 export function withoutGraphHeader(html: string): string {
   return html.replace(/<header class="top" id="top">[\s\S]*?<\/header>/, "").replace('<div class="page" id="page">', '<div id="page">');
+}
+
+/** The plan pages carry their own header, inside the page. */
+export function withoutHeaders(html: string): string {
+  return withoutGraphHeader(html).replace(/<header class="home-top" id="home-top">[\s\S]*?<\/header>\s*/, "");
 }
 
 /**

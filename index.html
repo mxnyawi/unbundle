@@ -25,6 +25,9 @@
          header before the first paint, so neither ever flashes. -->
     <script>document.documentElement.dataset.page = location.pathname === "/" ? "home" : "app";</script>
     <style>[data-page="home"] #top, [data-page="app"] #home-top { display: none; }</style>
+    <!-- Pages crossfade (src/styles.css). Here, not in the stylesheet: Chrome
+         decides as the page arrives, and skips the fade if that file is late. -->
+    <style>@view-transition { navigation: auto; } @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }</style>
   </head>
   <body>
     <!-- The headline is plain HTML so it paints before any script runs: it is

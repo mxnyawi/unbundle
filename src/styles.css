@@ -2901,6 +2901,592 @@ button.m-row-text:active {
 }
 
 /* Reduced motion: every change is instant. */
+/* ---------- Plan pages (/plans, /plans/<id>) ----------
+   Written out by the Worker (worker/pages.tsx) and drawn again by the
+   browser, so nothing here may need measuring. Still on load; a tap turns a
+   line orange and rolls the figure. */
+
+.pp {
+  max-width: 1208px;
+  margin: 0 auto;
+  padding: 0 24px 40px;
+  font-size: 16px;
+}
+
+.pp-intro {
+  max-width: 860px;
+  padding-block: 32px 36px;
+}
+
+.pp-kind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pp h1 {
+  margin: 0;
+  font-weight: 850;
+  font-size: clamp(36px, 5vw, 62px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.pp-answer {
+  max-width: 660px;
+  margin: 18px 0 0;
+  font-size: 20px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* The plan, opened. */
+.pp-open {
+  --gap: 132px;
+  display: grid;
+  grid-template-columns: 348px minmax(0, 1fr);
+  column-gap: var(--gap);
+  align-items: center;
+  padding: 12px 24px 12px 12px;
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+
+.pp-plan {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--own);
+}
+.pp-plan[data-group="tv"] {
+  background: var(--tv);
+}
+.pp-plan[data-group="bank"] {
+  background: var(--bank);
+}
+.pp-plan[data-group="phone"] {
+  background: var(--phone);
+}
+
+.pp-plan-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.pp-plan-price {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+
+/* Room for the longest caption, so a tap never moves the rows. */
+.pp-figure {
+  min-height: 150px;
+  margin-block: 34px 22px;
+}
+
+.pp-figure p {
+  margin: 10px 0 0;
+  font-size: 15px;
+}
+
+.pp-figure b {
+  display: block;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.pp-number {
+  display: block;
+  font-size: 58px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  transition: color 160ms ease;
+}
+
+.pp-figure[data-kind="twice"] .pp-number {
+  color: #a8360a;
+}
+
+.pp-inside {
+  position: relative;
+  padding-block: 12px;
+}
+
+.pp-lines {
+  position: absolute;
+  top: 12px;
+  left: calc(-1 * var(--gap));
+  width: var(--gap);
+  height: calc(100% - 24px);
+  overflow: visible;
+  fill: none;
+}
+
+.pp-lines path {
+  stroke: var(--lit);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 160ms ease;
+}
+
+.pp-lines path[data-sure="false"] {
+  stroke-dasharray: 2 6;
+}
+
+.pp-lines path[data-twice="true"] {
+  stroke: var(--overlap);
+}
+
+/* Rows of one height: the lines rely on it. */
+.pp-items {
+  display: grid;
+  grid-auto-rows: 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-item {
+  position: relative;
+  display: grid;
+  padding-block: 5px;
+}
+
+.pp-item-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 66px;
+  padding: 8px 12px 8px 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.pp-item[data-sure="false"] .pp-item-card {
+  border-style: dashed;
+  border-color: #a19cb8;
+}
+
+.pp-item[data-twice="true"] .pp-item-card {
+  background: var(--overlap-fill);
+  border-color: var(--overlap);
+}
+
+.pp-item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.pp-item-name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.pp-item-name a,
+.pp-item-sub a {
+  color: inherit;
+}
+
+.pp-item-sub {
+  display: grid;
+  margin-top: 1px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.pp-item-sub p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.pp-item-sub p[data-on="false"] {
+  visibility: hidden;
+}
+
+.pp-item[data-twice="true"] .pp-item-sub {
+  color: var(--ink);
+}
+
+.pp-item-sub a {
+  font-weight: 700;
+}
+
+.pp-item-price {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pp-item-from {
+  display: none;
+}
+
+.pp-nowrap {
+  white-space: nowrap;
+}
+
+/* As wide ticked as not, so the price beside it stays put. */
+.pp-item .pay-toggle {
+  justify-content: center;
+  min-width: 116px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  color: var(--ink);
+}
+
+.pp-item .pay-toggle[aria-pressed="true"] {
+  background: var(--card);
+}
+
+.pp-section {
+  margin-top: 72px;
+}
+
+.pp-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  font-weight: 850;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.pp-lead {
+  max-width: 620px;
+  margin: -8px 0 22px;
+  color: var(--muted);
+}
+
+.pp-proof,
+.pp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-proof li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: var(--card);
+}
+
+.pp-proof h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.pp-proof q {
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.pp-proof p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pp-proof a {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pp-also {
+  margin: 0;
+}
+
+.pp-also > div {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 8px 24px;
+  padding-block: 14px;
+  border-top: 1.5px solid var(--line);
+}
+
+.pp-also dt {
+  padding-top: 10px;
+  font-weight: 750;
+}
+
+.pp-also dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.pp-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: transform 160ms var(--ease-out);
+}
+
+.pp-link:active,
+.pp-cards a:active {
+  transform: scale(0.97);
+}
+
+.pp-cards a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 18px 20px;
+  border: 1.5px solid transparent;
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pp-link:hover {
+    text-decoration: underline;
+  }
+  .pp-cards a:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+}
+
+.pp-cards b {
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.pp-cards span {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pp-cards span + span {
+  margin-top: 6px;
+  color: var(--ink);
+}
+
+.pp-find {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 460px;
+  margin-top: 26px;
+  padding-inline: 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 99px;
+  background: var(--card);
+}
+
+.pp-find:focus-within {
+  outline: 3px solid var(--lit);
+  outline-offset: 2px;
+}
+
+.pp-find input {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  border: none;
+  outline: none;
+  background: none;
+  font: inherit;
+  font-size: 17px;
+  color: inherit;
+}
+
+.pp-none {
+  margin: 0;
+}
+
+.pp-intro + .pp-section {
+  margin-top: 12px;
+}
+
+@media (min-width: 900px) and (max-width: 1099px) {
+  .pp-open {
+    --gap: 64px;
+    grid-template-columns: 300px minmax(0, 1fr);
+    padding-right: 16px;
+  }
+
+  .pp-plan {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 899px) {
+  .pp {
+    padding-inline: 16px;
+  }
+
+  .pp-intro {
+    padding-block: 16px 26px;
+  }
+
+  .pp-answer {
+    font-size: 18px;
+  }
+
+  .pp-open {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px;
+    border-radius: 28px;
+  }
+
+  .pp-plan {
+    padding: 22px;
+    border-radius: 22px;
+  }
+
+  .pp-figure {
+    min-height: 136px;
+    margin-block: 22px 18px;
+  }
+
+  /* Down the side instead of across: a trunk, with an elbow into each row. */
+  .pp-lines {
+    display: none;
+  }
+
+  .pp-inside {
+    padding: 0 0 4px;
+  }
+
+  .pp-item {
+    padding-left: 34px;
+  }
+
+  .pp-item::before,
+  .pp-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 18px;
+    top: 0;
+    border-left: 2.25px solid var(--lit);
+  }
+
+  .pp-item::before {
+    width: 16px;
+    height: 50%;
+    border-bottom: 2.25px solid var(--lit);
+    border-bottom-left-radius: 14px;
+  }
+
+  .pp-item:not(:last-child)::after {
+    height: 100%;
+  }
+
+  .pp-item[data-sure="false"]::before,
+  .pp-item[data-sure="false"]::after {
+    border-style: dashed;
+    border-width: 0 0 0 2px;
+  }
+
+  .pp-item[data-sure="false"]::before {
+    border-bottom-width: 2px;
+  }
+
+  /* Two dashed lines on top of each other read as a solid one. */
+  .pp-item[data-sure="false"]:not(:last-child)::before {
+    border-left: none;
+    border-radius: 0;
+  }
+
+  .pp-item-card {
+    gap: 10px;
+    padding: 10px 10px 10px 16px;
+  }
+
+  .pp-item-price {
+    display: none;
+  }
+
+  .pp-item-from {
+    display: inline;
+  }
+
+  .pp-section {
+    margin-top: 52px;
+  }
+
+  .pp-also > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pp-also dt {
+    padding-top: 0;
+  }
+}
+
+/* The narrowest phones: "NOW Entertainment" needs the button out of its way. */
+@media (max-width: 374px) {
+  .pp-item-card {
+    flex-wrap: wrap;
+  }
+
+  .pp-item-text {
+    flex-basis: 100%;
+  }
+}
+
+.sheet-page {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.lp-from a {
+  color: inherit;
+  text-decoration-color: var(--rest);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-btn,
   .lp-button,

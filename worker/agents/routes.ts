@@ -9,7 +9,7 @@ import { todayISO } from "../../src/lib/money";
 import { indexCatalogue } from "../../src/lib/reach";
 import { aiCatalog, apiCatalog, openApi, robotsTxt, SERVER, serverCard, sitemapXml, SKILL_PATH, skillMd, skillsIndex } from "./discovery";
 import { handleRpc, rpcError } from "./mcp";
-import { llmsFullTxt, llmsTxt, MAX_QUERY, pageMarkdown, searchMarkdown, tokensOf, type PageName } from "./text";
+import { llmsFullTxt, llmsTxt, MAX_QUERY, pageMarkdown, planPageMarkdown, searchMarkdown, tokensOf, type PageName } from "./text";
 
 const CACHE = "public, max-age=300";
 const OPEN = { "access-control-allow-origin": "*" };
@@ -32,12 +32,20 @@ export function markdownPage(page: PageName, catalogue: Catalogue, origin: strin
   return send(body, MARKDOWN, { "cache-control": "public, max-age=60", vary: "Accept", "x-markdown-tokens": String(tokensOf(body)) });
 }
 
+/** One plan's page as Markdown. */
+export function planMarkdown(id: string, catalogue: Catalogue, origin: string): Response {
+  const body = planPageMarkdown(indexCatalogue(catalogue), id, origin, todayISO());
+  const extra = { "cache-control": "public, max-age=60", vary: "Accept" };
+  if (body === null) return send(`# No such plan\n\nEvery plan is listed at <${origin}/plans>.\n`, MARKDOWN, extra, 404);
+  return send(body, MARKDOWN, { ...extra, "x-markdown-tokens": String(tokensOf(body)) });
+}
+
 export function registerAgentRoutes<E extends { Bindings: object }>(app: Hono<E>, catalogueOf: (env: E["Bindings"]) => Promise<Catalogue>): void {
   const plain = "text/plain; charset=utf-8";
   type C = HonoContext<E>;
 
   app.get("/robots.txt", (c) => send(robotsTxt(originOf(c)), plain));
-  app.get("/sitemap.xml", async (c: C) => send(sitemapXml(originOf(c), (await catalogueOf(c.env)).updatedAt), "application/xml; charset=utf-8"));
+  app.get("/sitemap.xml", async (c: C) => send(sitemapXml(originOf(c), await catalogueOf(c.env)), "application/xml; charset=utf-8"));
   app.get("/llms.txt", async (c: C) => send(llmsTxt(await catalogueOf(c.env), originOf(c), todayISO()), plain));
   app.get("/llms-full.txt", async (c: C) => send(llmsFullTxt(indexCatalogue(await catalogueOf(c.env)), originOf(c), todayISO()), plain));
   app.get("/openapi.json", (c) => json(openApi(originOf(c)), "application/vnd.oai.openapi+json;version=3.1"));

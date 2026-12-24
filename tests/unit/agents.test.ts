@@ -67,7 +67,7 @@ describe("Markdown for a reader that asks for it", () => {
   });
 
   it("serves each page as Markdown or HTML, and tells caches the two apart", async () => {
-    for (const path of ["/", "/check", "/mix"]) {
+    for (const path of ["/", "/check", "/mix", "/plans"]) {
       const md = await get(path, { accept: "text/markdown" });
       expect(md.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
       expect(md.headers.get("vary")).toBe("Accept");

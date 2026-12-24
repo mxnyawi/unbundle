@@ -12,7 +12,7 @@
     // writes each from the live catalogue, and answers a missing
     // /.well-known file with a 404 instead of the app's page.
     "run_worker_first": [
-      "/", "/check", "/check/", "/mix", "/mix/", "/status", "/status/", "/api/*", "/s/*", "/og/*",
+      "/", "/check", "/check/", "/mix", "/mix/", "/plans", "/plans/*", "/status", "/status/", "/api/*", "/s/*", "/og/*",
       "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt", "/openapi.json", "/mcp", "/.well-known/*"
     ]
   },

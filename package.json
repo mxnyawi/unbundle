@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "npm run validate && tsc -b && vitest run && vite build",
     "preview": "npm run build && vite preview",
+    "preview:page": "tsx scripts/preview/build.ts",
     "deploy": "npm run build && wrangler deploy",
     "validate": "tsx scripts/validate-catalogue.ts",
     "check-sources": "tsx scripts/check-sources.ts",

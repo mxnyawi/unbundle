@@ -4,6 +4,9 @@ import { catalogue, ix } from "./lib/catalogue";
 import { unpricedDoubles } from "./panels/text";
 import { conditionsOf, EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
 import { headlineOf } from "./lib/headline";
+import { ownSelection, saveSelection } from "./lib/mine";
+import { planIdOf } from "./lib/plan-page";
+import { where } from "./lib/where";
 import { decodeSelection, encodeSelection } from "./lib/state";
 import { track, trackLcp, trackVisit } from "./metrics";
 import { formatPence, todayISO } from "./lib/money";
@@ -23,15 +26,16 @@ import { CloseButton } from "./panels/Sheet";
 import { Status } from "./Status";
 import { Footer } from "./Footer";
 import { Landing } from "./Landing";
+import { PlanPage } from "./pages/PlanPage";
+import { PlansIndex } from "./pages/PlansIndex";
 
-const STORAGE_KEY = "unbundle:v1";
 /** What "Show me an example" lights up: a chain, two doubles, and plenty included. */
 const EXAMPLE: Selection = { paid: ["sky-ultimate-tv", "monzo-perks", "netflix", "uber-one"], annual: [] };
 
 type SheetContent = { kind: "item"; id: string } | { kind: "search" } | { kind: "overlaps" } | { kind: "wish" };
 
 function initialSelection(): { selection: Selection; fromShare: boolean } {
-  const match = location.pathname.match(/^\/s\/([A-Za-z0-9_-]+)/);
+  const match = where.path().match(/^\/s\/([A-Za-z0-9_-]+)/);
   if (match) {
     const decoded = decodeSelection(match[1]!);
     if (decoded) return { selection: decoded, fromShare: true };
@@ -39,25 +43,17 @@ function initialSelection(): { selection: Selection; fromShare: boolean } {
   return { selection: ownSelection(), fromShare: false };
 }
 
-/** The plans this visitor saved, or none. */
-function ownSelection(): Selection {
-  try {
-    const decoded = decodeSelection(localStorage.getItem(STORAGE_KEY) ?? "");
-    if (decoded) return decoded;
-  } catch {
-    // Private mode or storage disabled: start empty.
-  }
-  return EMPTY_SELECTION;
-}
-
 /**
  * Routes: / is the landing page, /check the plan checker, /mix the checker
- * with the cheapest-mix sheet open. Shared links (/s/...) land on /check.
+ * with the cheapest-mix sheet open, /plans every plan and /plans/<id> one. Shared links (/s/...) land on /check.
  */
 export function App() {
-  const path = location.pathname;
+  const path = where.path();
+  const plan = planIdOf(path);
   if (path === "/status") return <Status />;
   if (path === "/") return <Landing />;
+  if (plan === "") return <PlansIndex ix={ix} today={todayISO()} />;
+  if (plan) return <PlanPage ix={ix} id={plan} today={todayISO()} />;
   return <Main startWith={path === "/mix" ? { kind: "wish" } : null} />;
 }
 
@@ -80,7 +76,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
 
   useEffect(() => {
     if (!initial.fromShare) return;
-    history.replaceState(null, "", "/check");
+    where.replace("/check");
     let id = requestAnimationFrame(() => {
       id = requestAnimationFrame(() => setSelection(initial.selection));
     });
@@ -91,11 +87,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
     // Looking at a friend's link must not replace your own saved plans. Their
     // selection is saved as yours only once you change it yourself.
     if (visiting) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, encodeSelection(selection));
-    } catch {
-      // ignore
-    }
+    saveSelection(selection);
   }, [selection, visiting]);
 
   const result = useMemo(() => reach(ix, selection, today), [selection, today]);
@@ -175,7 +167,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   const closeSheet = useCallback(() => {
     setSheetOpen(false);
     // Closing the mix opened from /mix leaves you on the checker behind it.
-    if (location.pathname === "/mix") history.replaceState(null, "", "/check");
+    if (where.path() === "/mix") where.replace("/check");
   }, []);
 
   const pick = useCallback(
@@ -195,7 +187,7 @@ function Main({ startWith }: { startWith: SheetContent | null }) {
   };
 
   const share = async () => {
-    const url = `${location.origin}/s/${encodeSelection(selection)}`;
+    const url = `${where.origin()}/s/${encodeSelection(selection)}`;
     const text =
       result.saving > 0
         ? `I pay ${formatPence(result.saving)} a month for things I already get free.`

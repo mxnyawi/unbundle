@@ -3,6 +3,7 @@ import { dependentsOf, type EdgeResult, isLive, nameOf, type ReachResult, type S
 import { cancelUrlOf, ix, providerName } from "../lib/catalogue";
 import { checkedAgo, formatPence } from "../lib/money";
 import { CloseButton } from "./Sheet";
+import { planPath } from "../lib/plan-page";
 import { edgeStatus } from "./text";
 
 interface Props {
@@ -163,6 +164,7 @@ export function PerkDetail({ id, result, selection, today, onTogglePaid, onToggl
       {outgoing.length > 0 && (
         <section aria-label="What it includes">
           <h3 className="col-title">Includes</h3>
+          {plan && <a className="sheet-page" href={planPath(id)}>See its own page</a>}
           <ul className="sources">
             {outgoing.map((r) => (
               <li key={r.index} className="source-card" data-state={r.state === "off" ? "off" : r.state}>

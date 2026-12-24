@@ -455,3 +455,52 @@ test("works by keyboard alone", async ({ page }, info) => {
   while (presses++ < 10 && (await focused()) !== "Share my graph") await page.keyboard.press("Tab");
   expect(await focused()).toBe("Share my graph");
 });
+
+test("a plan's page answers the question, counts a double and hands your list on", async ({ page }) => {
+  await page.goto("/plans");
+  await page.getByRole("searchbox").fill("sky netflix");
+  await expect(page.locator(".pp-cards a")).toHaveCount(2);
+  await page.getByRole("link", { name: /^Sky Ultimate TV/ }).click();
+  await expect(page).toHaveURL(/\/plans\/sky-ultimate-tv$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What does Sky Ultimate TV include?");
+  await expect(page).toHaveTitle(/What does Sky Ultimate TV include\?/);
+
+  // Saying you pay for something too must not move what is under your finger.
+  const netflix = page.getByRole("button", { name: "I pay too for Netflix" });
+  const place = () => netflix.evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+  const before = await place();
+  await netflix.click();
+  await expect(netflix).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("a month you'd pay twice.")).toBeVisible();
+  await expect(page.locator(".pp-item", { hasText: "Netflix" }).getByRole("link", { name: "How to cancel Netflix" })).toHaveAttribute("href", /netflix\.com/);
+  expect(await place()).toBe(before);
+
+  await page.getByRole("link", { name: "Add to my plans" }).click();
+  await expect(page).toHaveURL(/\/check$/);
+  await expect(paidFor(page, "Sky Ultimate TV")).toBeVisible();
+  await expect(doubled(page, "Netflix", 2)).toBeVisible();
+
+  // Back on the page, it remembers. Untick it there, and the list follows.
+  await page.goto("/plans/sky-ultimate-tv");
+  await expect(netflix).toHaveAttribute("aria-pressed", "true");
+  await netflix.click();
+  await page.getByRole("link", { name: "Update my plans" }).click();
+  await expect(paidFor(page, "Sky Ultimate TV")).toBeVisible();
+  await expect(doubled(page, "Netflix", 2)).toBeHidden();
+});
+
+test("a plan's page can be read with no script at all", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  await page.goto("/plans/ee-full-works");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByText(/^EE Full Works lets you pick one of/)).toBeVisible();
+  await expect(page.locator(".pp-item")).toHaveCount(5);
+  await page.getByRole("link", { name: "Apple One", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^What does Apple One/);
+
+  expect((await page.goto("/plans/no-such-plan"))!.status()).toBe(404);
+  await page.getByRole("link", { name: "See every plan we've checked" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What does your plan include?");
+  await context.close();
+});

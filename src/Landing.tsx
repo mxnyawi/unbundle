@@ -4,7 +4,8 @@ import { monthlyPriceOf, nameOf, reach, type NodeResult, type ReachResult, type 
 import { bestCombos } from "./lib/best";
 import { GROUPS, groupOf as groupIn, type GroupId } from "./lib/groups";
 import { headlineOf } from "./lib/headline";
-import { decodeSelection, encodeSelection } from "./lib/state";
+import { ownSelection, saveSelection } from "./lib/mine";
+import { inWords, list, planPath } from "./lib/plan-page";
 import { formatPence, longDate, todayISO } from "./lib/money";
 import { track, trackLcp, trackVisit } from "./metrics";
 import { useClear } from "./hooks/useClear";
@@ -21,8 +22,6 @@ import { Sheet } from "./panels/Sheet";
  * where /check reads them, so "Open the full checker" carries on from here.
  */
 
-const STORAGE_KEY = "unbundle:v1";
-
 /** Subscriptions people often pay for on their own, alongside their plans. */
 const OWN = ["netflix", "disney-plus", "apple-tv-plus", "youtube-premium-lite", "uber-one", "amazon-prime"];
 /** What a first-time visitor sees until their first tap. */
@@ -38,20 +37,8 @@ const exists = (id: string) => ix.plans.has(id) || ix.perks.has(id);
 const groupOf = (id: string): GroupId => groupIn(ix, id);
 
 function storedSelection(): Selection | null {
-  try {
-    const sel = decodeSelection(localStorage.getItem(STORAGE_KEY) ?? "");
-    return sel && sel.paid.length > 0 ? sel : null;
-  } catch {
-    return null;
-  }
-}
-
-const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
-const count = (n: number) => WORDS[n] ?? String(n);
-
-function list(names: string[]): string {
-  if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  const own = ownSelection();
+  return own.paid.length > 0 ? own : null;
 }
 
 type Item = { id: string; option: boolean; overlap: boolean; price: number | null };
@@ -131,11 +118,7 @@ export function Landing() {
 
   useEffect(() => {
     if (example) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, encodeSelection(selection));
-    } catch {
-      // Storage blocked: the answer still shows, it just isn't kept.
-    }
+    saveSelection(selection);
     if (selection.paid.length > 0) track("selected");
     if (result.overlaps.length > 0) track("overlap");
   }, [example, selection, result.overlaps.length]);
@@ -255,7 +238,7 @@ export function Landing() {
               <>
                 <p className="lp-big">
                   {n} {n === 1 ? "thing" : "things"}
-                  {twice > 0 ? `, and ${count(twice)} you ${result.overlaps.every((o) => o.paid) ? "pay for" : "get"} twice.` : "."}
+                  {twice > 0 ? `, and ${inWords(twice)} you ${result.overlaps.every((o) => o.paid) ? "pay for" : "get"} twice.` : "."}
                 </p>
                 {(twice > 0 || headline.kind === "included") && (
                   <div className="lp-save" data-kind={headline.kind} data-move="save" data-move-from="rise">
@@ -286,7 +269,11 @@ export function Landing() {
                   <div className="lp-from" key={`${b.from}|${b.option}`}>
                     <p data-move={`${b.from}|${b.option}`} data-move-from="rise">
                       <i data-group={b.group} aria-hidden="true" />
-                      {b.option ? `${nameOf(ix, b.from)}: you pick one` : `From ${nameOf(ix, b.from)}`}
+                      <span>
+                        {b.option ? "" : "From "}
+                        <a href={planPath(b.from)}>{nameOf(ix, b.from)}</a>
+                        {b.option ? ": you pick one" : ""}
+                      </span>
                     </p>
                     <ul>{b.items.map((item) => pill(item, `${b.from}|${item.id}`))}</ul>
                   </div>
@@ -326,6 +313,7 @@ export function Landing() {
       <footer className="lp-footer">
         <p>Free and open source. Not affiliated with any provider. Not financial advice.</p>
         <nav aria-label="About unbundle">
+          <a href="/plans">All plans</a>
           <a href="/status">Data freshness</a>
           <a href={`${REPO_URL}/issues/new?template=wrong-perk.yml`}>Report a wrong perk</a>
           <a href={REPO_URL}>GitHub</a>

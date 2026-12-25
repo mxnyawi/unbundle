@@ -11,6 +11,8 @@ one shared timeline for picture and sound, and checks on the finished file.
 | `comes-with` | Two reels keep landing on "this plan comes with that" | 18.0 s |
 | `sausage-roll` | Five extras pulled out of one bank card on a string | 18.6 s |
 
+The finished films, as posted, are in `films/`.
+
 ## Make them
 
 ```sh
@@ -32,5 +34,6 @@ npm run shorts -- shake --sound   # only rebuild one soundtrack
   the visit counter. Take it again if the site or the prices change.
 - `shorts/tracks.ts`: the recordings, their sources and where each one starts.
 - `shorts/CAPTIONS.md`: the words posted with each film.
+- `shorts/films/`: the finished files. Copy new ones here from `out/shorts/` after a re-render.
 
 If a price changes, `shorts:verify -- --live` fails: update the film before posting it.

@@ -322,6 +322,7 @@ scripts/                validate, check-sources, requote, add-claims, pull-live,
                         the one-file preview (preview/)
 worker/og/              share-link preview images
 marketing/              five feed images from the front page's real answers (DESIGN.md)
+marketing/video/shorts/   three vertical films for TikTok, Shorts and Reels (README.md)
 tests/unit/             Vitest in Node
 tests/workers/          Vitest inside workerd (@cloudflare/vitest-plugin)
 tests/e2e/              Playwright

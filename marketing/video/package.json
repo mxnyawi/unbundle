@@ -7,7 +7,10 @@
     "render": "node render.mjs",
     "stills": "node render.mjs --stills",
     "verify": "tsx verify.ts",
-    "sound": "tsx sound/build.ts"
+    "sound": "tsx sound/build.ts",
+    "shorts:music": "tsx shorts/music.ts",
+    "shorts": "node shorts/render.mjs",
+    "shorts:verify": "tsx shorts/verify.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
@@ -21,8 +24,10 @@
     "remotion": "^4.0.549"
   },
   "devDependencies": {
+    "@types/matter-js": "^0.20.2",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
+    "matter-js": "^0.20.0",
     "typescript": "^7.0.2"
   }
 }

@@ -61,7 +61,7 @@ What's hiding in yours?
 
 Free, no sign-up, no bank linking: unbundle.uk
 
-Monzo Perks is £9.00 a month, checked 25 December 2026. The Greggs treat is weekly, the Vue ticket monthly, and the Railcard is through Trainline if you're eligible. Monzo's Uber One starts when yours ends. Not affiliated with any of them.
+Monzo Perks is £9.00 a month, checked 25 December 2026. The Greggs treat is weekly, the Vue ticket monthly, and the Railcard is through Trainline if you're eligible. £0 delivery fee is on eligible orders, and Lite makes most videos ad-free, not all. Monzo's Uber One starts when yours ends. Not affiliated with any of them.
 
 #moneysavingtips #greggs #monzo #savemoneyuk #ukmoney
 
@@ -71,6 +71,6 @@ Monzo Perks (£9.00 a month) includes a weekly Greggs treat, a Railcard, a month
 
 See what your own plans include, free and with no sign-up: https://unbundle.uk
 
-Checked 25 December 2026. The Railcard is through Trainline, if you're eligible, and Monzo's Uber One starts when yours ends. Offers and terms change, so check before you cancel. Not affiliated with any provider shown.
+Checked 25 December 2026. The Railcard is through Trainline, if you're eligible, and Monzo's Uber One starts when yours ends. £0 delivery fee is on eligible orders, and Lite makes most videos ad-free, not all. Offers and terms change, so check before you cancel. Not affiliated with any provider shown.
 
 #moneysaving #greggs #uk

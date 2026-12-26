@@ -189,3 +189,45 @@ The unbundle films read `data/catalogue.json`: `export CATALOGUE=$PWD/../../data
 ## Before making a new video
 
 Read the saved video review and the video playbook first. Both are private, and no figures from them belong in this public repo.
+
+# Network: what comes with your phone network (`network.py`, 19.3 s)
+
+Music: 115 "Kraft Twerk". Put the live catalogue beside it first: `curl -o cat-live.json https://unbundle.uk/api/catalogue`. The film stops if a plan or a tier in it no longer matches. It shows only what a plan includes for as long as you are on it, and leaves the trials out.
+
+## Captions
+
+### TikTok
+
+EE, O2, Three or Vodafone: what does yours come with?
+
+You may be paying for one of these twice.
+
+Check your plans, free, no sign-up: unbundle.uk
+
+* On EE All Rounder, O2 Ultimate, Three Complete and Vodafone Entertainment plans only. EE's list has a fourth choice, Google AI Plus. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #uk #savemoney #phonedeals #subscriptions
+
+### Instagram
+
+Swipe to your network.
+
+Netflix, Disney+, Prime, Paramount+: some phone plans already include one. Which network are you on?
+
+Check yours, free, no sign-up: unbundle.uk
+
+* On EE All Rounder, O2 Ultimate, Three Complete and Vodafone Entertainment plans only. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #uk #savemoney #subscriptions #phonedeals
+
+### YouTube: What comes with your phone network? EE, O2, Three and Vodafone
+
+EE All Rounder: pick one of Netflix with adverts, Apple Music, Apple TV or Google AI Plus. O2 Ultimate: pick one extra, such as Disney+ Premium or Amazon Prime. Three Complete: Paramount+ Standard for the length of the contract. Vodafone Entertainment: pick Disney+ Standard or Amazon Prime when you sign up.
+
+Other plans on these networks may have nothing, or a free trial that turns into a paid subscription.
+
+Check what your own plans include, free and with no sign-up: https://unbundle.uk
+
+Checked 26 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #uk #subscriptions

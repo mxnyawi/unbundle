@@ -188,6 +188,20 @@ def finish(name, length, track, start, fade=1.0):
     print(final, round(final.stat().st_size / 1e6, 1), "MB")
 
 
+def bed(folder, names, length, n):
+    """The game's music for a film longer than one of its pieces, which each die away after 13 seconds: one runs into the
+    next. Returns ffmpeg's inputs and the filters that make [bed] of them, where n is the number of the first input."""
+    args, chain, last, t, k = [], [], None, 0, 0
+    while k == 0 or t < length:
+        start, stop = 0 if k == 0 else 3.2, 12.6
+        args += ["-i", str(folder / f"{names[k % len(names)].replace('.', '-')}.opus")]
+        chain.append(f"[{n + k}:a]aresample=48000,atrim={start}:{stop},asetpts=PTS-STARTPTS[b{k}]")
+        if last:
+            chain.append(f"[{last}][b{k}]acrossfade=d=1.2:c1=tri:c2=tri[x{k}]")
+        last, t, k = f"x{k}" if last else f"b{k}", t + stop - start - (1.2 if k else 0), k + 1
+    return args, chain + [f"[{last}]atrim=0:{length}[bed]"]
+
+
 def contact(scene, times, file, scale=.3, columns=6):
     small = []
     for t in times:

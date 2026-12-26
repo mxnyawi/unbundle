@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Whiteboard: Three points, each one gets a tick</title>
+<script>window.__timelines = window.__timelines || {};</script>
+<style>
+html, body { margin: 0; background: #e9eae5; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #e9eae5; }
+canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<div id="stage" data-composition-id="wb-checklist" data-start="0" data-duration="6.6" data-fps="30" data-width="1080" data-height="1920">
+  <canvas id="c" width="1080" height="1920"></canvas>
+</div>
+<script src="lib-assets/assets/vendor/gsap.min.js"></script>
+<script src="lib-assets/animations/components/whiteboard/engine/hands.js"></script><script src="lib-assets/animations/components/whiteboard/engine/core.js"></script><script src="lib-assets/animations/components/whiteboard/engine/people.js"></script><script src="lib-assets/animations/components/whiteboard/engine/things.js"></script><script src="lib-assets/animations/components/whiteboard/engine/stage.js"></script>
+<!-- pictures the engine loads by itself, named here so that a copy of this file brings them along: "lib-assets/animations/components/whiteboard/engine/assets/pen.webp" "lib-assets/animations/components/whiteboard/engine/assets/red.webp" "lib-assets/animations/components/whiteboard/engine/assets/blue.webp" "lib-assets/animations/components/whiteboard/engine/assets/green.webp" "lib-assets/animations/components/whiteboard/engine/assets/hl.webp" "lib-assets/animations/components/whiteboard/engine/assets/metal.webp" "lib-assets/animations/components/whiteboard/engine/assets/push.webp" "lib-assets/animations/components/whiteboard/engine/assets/erase.webp" "lib-assets/animations/components/whiteboard/engine/assets/board-stucco.jpg" "lib-assets/animations/components/whiteboard/engine/assets/board-clean.jpg" "lib-assets/animations/components/whiteboard/engine/assets/board-grid.jpg" -->
+<script>
+// The same prices as marketing/shorts/till.py: unbundle's catalogue, apple.com/uk, checked 26 December 2026. Each is for one person.
+const bar = (n, x, value, text, label, color, on) => { const h = 640 * value / 21.98, w = 270; return [
+  draw([[`M0,${h} L0,0 L${w},0 L${w},${h}`, { fill: color }]], { id: "bar" + n, at: [x, 1334 - h / 2], size: Math.max(w, h), line: 8, behind: true, for: .5, on }),
+  write(text, { id: "sum" + n, at: [x, 1334 - h - 74], size: 86, accent: "green" }), write(label, { id: "name" + n, at: [x, 1420], size: 56, how: "pop", max: 420 })]; };
+film({ board: "stucco", pace: 1.9, end: 0 });
+scene("", [
+  write("Do you pay", { id: "q1", at: [540, 330], size: 104, how: "still" }), write("*for both?*", { id: "q2", at: [540, 490], size: 104, for: .5 }),
+  draw("play", { id: "tv", at: [790, 850], size: 330, how: "still" }), draw([O(-90, 90, 62, 46, { rot: -18, fill: "blue" }), O(110, 60, 62, 46, { rot: -18, fill: "blue" }), "M-32,76 L-32,-150 L168,-180 L168,46", "M-32,-100 L168,-130"], { id: "note", at: [290, 850], size: 330, how: "still" }),
+  write("Music", { id: "m", at: [290, 1110], size: 78, for: .4 }), write("*£11.99*", { id: "mp", at: [290, 1230], size: 84, for: .5 }),
+  write("TV", { id: "v", at: [790, 1110], size: 78, for: .25 }), write("*£9.99*", { id: "vp", at: [790, 1230], size: 84, for: .5 }),
+  write("Apple prices for one person, UK, December 2026", { id: "small", at: [540, 1420], size: 32, how: "pop", on: .5 }),
+], { hold: .55, len: 3.6 });
+scene("", [
+  write("Every month", { id: "t", at: [540, 330], size: 104, for: .6 }), draw("M0,0 L860,0", { id: "axis", at: [540, 1340], size: 880, line: 9, for: .2 }),
+  ...bar(0, 310, 21.98, "£21.98", "one by one", "grey"), ...bar(1, 770, 18.95, "*£18.95*", "Apple One", "green"),
+], { hold: .55, len: 3.8, board: "grid" });
+scene("", [
+  write("Inside Apple One", { id: "t", at: [540, 330], size: 96, for: .6 }), underline("t"),
+  ...["Music", "TV", "*Arcade games*", "*50GB of iCloud*"].flatMap((x, i) => [write(x, { id: "p" + i, at: [330, 590 + i * 205], align: "left", size: 82, max: 700, accent: "blue", for: .38 }), draw("check", { id: "c" + i, at: [205, 585 + i * 205], size: 125, for: .2 })]),
+], { hold: .55, len: 4.4 });
+scene("", [
+  write("Two extra things", { id: "a", at: [540, 420], size: 96, for: .55 }), write("*£36.36* less", { id: "b", at: [540, 700], size: 138, accent: "green", for: .6 }), circle("b:£36.36", { color: "green" }), write("a year", { id: "d", at: [540, 890], size: 96, for: .3 }), draw("gift", { id: "bag", at: [540, 1210], size: 340, how: "push" }),
+], { hold: .55, len: 3.2 });
+scene("", [
+  write("See what your\nplans include", { id: "e", at: [540, 620], size: 104, for: .8 }), write("*unbundle.uk*", { id: "u", at: [540, 940], size: 140, accent: "blue", for: .7 }), underline("u", { color: "blue" }), write("Free. No sign-up.", { id: "f", at: [540, 1160], size: 62, how: "pop" }),
+], { hold: .55, len: 3.4 });
+const CONFIG = { length: 19.6 };
+</script>
+<script>
+(function () {
+  const ctx = document.getElementById("c").getContext("2d"), LEN = CONFIG.length;
+  let now = 0, ready = false;
+  const draw = (t) => { now = t; if (ready) render(ctx, Math.min(DUR - 1 / FPS, t)); };
+  const clock = { get t() { return now; }, set t(v) { draw(v); } };   // a setter, so seeking always redraws
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo(clock, { t: 0 }, { t: LEN, duration: LEN, ease: "none" }, 0);
+  window.__timelines["wb-checklist"] = tl;
+  load().then(() => { ready = true; draw(now); });
+})();
+</script>
+</body>
+</html>

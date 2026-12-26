@@ -1,0 +1,67 @@
+{
+ "checked": "2026-12-26",
+ "from": "https://unbundle.uk/api/catalogue",
+ "netflixDirectMonthly": 799,
+ "plans": [
+  {
+   "id": "bt-tv-entertainment-ff150",
+   "name": "BT TV Entertainment",
+   "kind": "included"
+  },
+  {
+   "id": "bt-tv-entertainment-plus",
+   "name": "BT TV Entertainment Plus",
+   "kind": "included"
+  },
+  {
+   "id": "bt-tv-full-works",
+   "name": "BT TV Full Works",
+   "kind": "included"
+  },
+  {
+   "id": "ee-all-rounder",
+   "name": "EE All Rounder",
+   "kind": "pickOne"
+  },
+  {
+   "id": "ee-full-works",
+   "name": "EE Full Works",
+   "kind": "pickOne"
+  },
+  {
+   "id": "ee-full-works-plus",
+   "name": "EE Full Works Plus",
+   "kind": "pickOne"
+  },
+  {
+   "id": "ee-tv-full-works",
+   "name": "EE TV Full Works",
+   "kind": "included"
+  },
+  {
+   "id": "sky-essential-tv",
+   "name": "Sky Essential TV",
+   "kind": "included"
+  },
+  {
+   "id": "sky-ultimate-tv",
+   "name": "Sky Ultimate TV",
+   "kind": "included"
+  },
+  {
+   "id": "virgin-media-entertainment",
+   "name": "Virgin Media Entertainment",
+   "kind": "included"
+  },
+  {
+   "id": "virgin-media-max-volt",
+   "name": "Virgin Media Max Volt",
+   "kind": "included"
+  },
+  {
+   "id": "vodafone-tv-essential",
+   "name": "Vodafone TV Essential",
+   "kind": "included"
+  }
+ ]
+}

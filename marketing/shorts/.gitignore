@@ -1,0 +1,6 @@
+work/
+out/
+fonts/
+atlas/
+*.mp3
+__pycache__/

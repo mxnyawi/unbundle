@@ -1,0 +1,191 @@
+# Twelve: the UK plans that come with Netflix
+
+Drawing, lettering and mixing use Leonxlnx/cinetic's Studio scripts (MIT), which are not copied here:
+
+    git clone https://github.com/Leonxlnx/cinetic ~/cinetic
+    pip install skia-python opencv-python-headless uharfbuzz fonttools numpy scipy
+    export CINETIC=~/cinetic/skills/cinetic-studio/scripts
+    python3 twelve.py look out.png 0 2 5      # draw a few frames
+    python3 twelve.py                         # draw and export out/twelve.mp4
+    python3 twelve.py sound                   # only mix the sound again
+
+Put these beside the script first (none is committed):
+
+- `fonts/Figtree-700.ttf` and `fonts/Figtree-800.ttf`: Figtree (SIL Open Font Licence)
+- `729.mp3`: "Pop Track 03" from Mixkit (<https://mixkit.co/free-stock-music/>, Mixkit free licence)
+
+Export rules, for every short: 1080x1920, H.264 High, bt709, about -14 LUFS, and sound at 256 kbps. Buffer sends a
+film untouched only when its sound is not much over that; at 320 kbps it re-encoded eight of nine and they went soft.
+Words stay between 200 and 1,450 px from the top, clear of what TikTok, Reels and Shorts draw over a film.
+
+## Captions
+
+### TikTok
+
+12 UK plans come with Netflix. Is yours one of them?
+
+If you pay for it as well, that's £95.88 a year.
+
+Check your plans, free, no sign-up: unbundle.uk
+
+* On three of the EE plans you pick it as your extra. Mostly Netflix Standard with adverts, £7.99 a month direct. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#netflix #savemoney #moneysavingtips #uk #subscriptions
+
+### Instagram
+
+Check this list before you pay for Netflix again.
+
+12 UK plans come with it. Is yours here?
+
+Free, no sign-up, no bank linking: unbundle.uk
+
+* On three of the EE plans you pick it as your extra. Mostly the plan with adverts, £7.99 a month direct. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#netflix #moneysavingtips #savemoney #uk #subscriptions
+
+### YouTube: 12 UK plans that come with Netflix
+
+Netflix comes with BT TV Entertainment, Entertainment Plus and Full Works, EE TV Full Works, Sky Essential TV and Ultimate TV, Virgin Media Entertainment and Max Volt, and Vodafone TV Essential. On EE All Rounder, Full Works and Full Works Plus you can pick it as your extra.
+
+Pay for it as well and it is £7.99 a month, £95.88 a year.
+
+See what your own plans include, free and with no sign-up: https://unbundle.uk
+
+Mostly Netflix Standard with adverts, which is the £7.99 plan. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#netflix #moneysaving #uk
+
+The films below also need `gu.py`, which is beside them, and their track from Mixkit (free licence).
+
+# Fall: who pays when this lands? (`fall.py`, 17.9 s)
+
+Music: 160 "Minimal Emotion" by Alejandro Magaña. The 12 accounts, their fees and their phone insurance are in `data/catalogue.json`, each with its source and quote.
+
+## Captions
+
+### TikTok
+
+Who pays when your phone lands like this?
+
+12 UK bank accounts come with phone insurance, and the cheapest cost £12 a month. If you already have one, don't pay for cover twice.
+
+See what your plans include, free, no sign-up: unbundle.uk
+
+* That's the monthly account fee. Limits and an excess can apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#phoneinsurance #moneysavingtips #savemoney #uk #banking
+
+### Instagram
+
+You might already have phone insurance and not know it.
+
+12 UK bank accounts come with it. Is yours on the list?
+
+Free, no sign-up, no bank linking: unbundle.uk
+
+* The cheapest cost £12 a month. That's the account fee. Limits and an excess can apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #phoneinsurance #savemoney #uk #banking
+
+### YouTube: 12 UK bank accounts that come with phone insurance
+
+Ulster Bank ufirstgold, RBS Reward Silver and Platinum, NatWest Reward Silver, Platinum and Premier Reward Black, Chase Protect, Virgin Money Club M, Santander Edge Explorer, Nationwide FlexPlus, Monzo Max and RBS Premier Reward Black all come with phone insurance.
+
+The cheapest cost £12 a month. If you have one already, check before you pay for cover twice.
+
+See what your own plans include, free and with no sign-up: https://unbundle.uk
+
+Prices are the monthly account fee. Limits and an excess can apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#phoneinsurance #moneysaving #uk
+
+# Till: two plans or one bundle (`till.py`, 17.8 s)
+
+Music: 115 "Kraft Twerk". Prices are the catalogue's, from apple.com/uk: Music £11.99, TV £9.99, One £18.95.
+
+## Captions
+
+### TikTok
+
+Paying for Apple Music and Apple TV? That's £21.98 a month.
+
+Apple One is £18.95. It has both, plus Arcade and 50GB of iCloud.
+
+See what your plans include, free, no sign-up: unbundle.uk
+
+* UK prices for one person. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#applemusic #appletv #moneysavingtips #savemoney #uk
+
+### Instagram
+
+Two subscriptions: £21.98. The bundle with four things in it: £18.95.
+
+That's £36.36 less a year. Do you pay for both?
+
+Free, no sign-up, no bank linking: unbundle.uk
+
+* UK prices for one person. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #applemusic #appletv #subscriptions #uk
+
+### YouTube: Apple Music + Apple TV cost more than the bundle
+
+Apple Music is £11.99 a month and Apple TV is £9.99. Together that is £21.98.
+
+Apple One is £18.95 a month and includes both, plus Apple Arcade and 50GB of iCloud+. That is £3.03 less a month, or £36.36 a year.
+
+See what your own plans include, free and with no sign-up: https://unbundle.uk
+
+UK prices for one person. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#applemusic #moneysaving #uk
+
+# Half: Prime at half price (`half.py`, 17.6 s)
+
+Music: 729 "Pop Track 03". Amazon Prime £8.99 and £4.49 (Young Adults, 18 to 24; students in higher education at any age), and Santander Edge Student's Railcard, all from the catalogue.
+
+## Captions
+
+### TikTok
+
+18 to 24? Amazon Prime is half price: £4.49 a month, not £8.99.
+
+Students in higher education can get it at any age. Send this to someone still paying full price.
+
+More like this, free, no sign-up: unbundle.uk
+
+* The Railcard comes with Santander Edge Student. Conditions apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#amazonprime #student #moneysavingtips #savemoney #uk
+
+### Instagram
+
+Still paying full price for Prime at 22?
+
+It's £4.49 a month if you're 18 to 24. That's £54 a year you keep.
+
+Tag someone who needs to know. Free, no sign-up: unbundle.uk
+
+* The Railcard comes with Santander Edge Student. Conditions apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#student #amazonprime #moneysavingtips #studentlife #uk
+
+### YouTube: 18 to 24? Amazon Prime is half price in the UK
+
+Amazon Prime is £8.99 a month. If you are 18 to 24, its Young Adults membership is £4.49. That is £54 less a year. Students in higher education can get the same price at any age.
+
+The Santander Edge Student account comes with a free 16-25 Railcard for four years.
+
+See what your own plans include, free and with no sign-up: https://unbundle.uk
+
+Conditions apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#amazonprime #student #uk
+
+The unbundle films read `data/catalogue.json`: `export CATALOGUE=$PWD/../../data/catalogue.json`.
+
+## Before making a new video
+
+Read the saved video review and the video playbook first. Both are private, and no figures from them belong in this public repo.

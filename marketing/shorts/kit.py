@@ -12,8 +12,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WORK, OUT = HERE / "work", HERE / "out"
-for _d in (WORK, OUT):
-    _d.mkdir(exist_ok=True)
 sys.path.insert(0, os.environ.get("CINETIC", str(Path.home() / "cinetic/skills/cinetic-studio/scripts")))
 
 import cv2                     # noqa: E402
@@ -185,7 +183,7 @@ def finish(name, length, track, start, fade=1.0):
     loud, final = WORK / f"{name}-loud.mp4", OUT / f"{name}.mp4"
     loud.unlink(missing_ok=True)
     st.finish(WORK / f"{name}-silent.mp4", loud, length, FPS, st.music_cut(HERE / track, [(0, start)], length, FPS), fade=fade, lufs=-14.3)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", loud, "-c:v", "copy", "-af", "aresample=192000,alimiter=limit=0.76:attack=2:release=60:level=false,aresample=48000", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", final], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", loud, "-c:v", "copy", "-af", "afade=t=in:d=0.02,aresample=192000,alimiter=limit=0.76:attack=2:release=60:level=false,aresample=48000", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", final], check=True)
     loud.unlink()
     print(final, round(final.stat().st_size / 1e6, 1), "MB")
 

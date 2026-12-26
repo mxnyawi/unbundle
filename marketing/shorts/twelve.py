@@ -42,8 +42,8 @@ def plan(c, x, y, w, h, name, col, size, a=1.0, shade=1.0):
 def scene(t, i):
     c = page.clear(GROUND)
     dealt = sum(t >= x + .16 for x in DEAL)
-    say(c, X8, "How many UK plans", 112, 268, t, -1, BAR - .1, colour=INK)
-    say(c, X8, "come with Netflix?", 112, 396, t, -1, BAR - .1, colour=INK)
+    say(c, X8, "How many UK plans", 82, 290, t, -1, BAR - .1, colour=INK)
+    say(c, X8, "come with Netflix?", 82, 388, t, -1, BAR - .1, colour=INK)
     pop = max([0] + [1 - part(t, x + .16, x + .42) for x in DEAL if t >= x + .16])
     if t >= DEAL[0] and t < SPREAD:
         s = 1 + .10 * pop ** 2
@@ -86,13 +86,13 @@ def scene(t, i):
         star = " *" if kind == "pickOne" and v > .5 else ""
         plan(c, 0, 0, w, h, name + star, col, lerp(104, 46, v), 1, lerp(1, .25, v) if k >= dealt - 3 or v > 0 else 0)
         c.restore()
-    say(c, X8, "12 plans.", 124, 258, t, SPREAD + .1, TWICE - .2, colour=BLUE)
-    say(c, X8, "Is yours here?", 112, 390, t, SPREAD + .5, TWICE - .2, colour=INK)
+    say(c, X8, "12 plans.", 90, 290, t, SPREAD + .1, TWICE - .2, colour=BLUE)
+    say(c, X8, "Is yours here?", 82, 386, t, SPREAD + .5, TWICE - .2, colour=INK)
     say(c, X7, "* if you pick it as your extra", 46, 1392, t, SPREAD + .8, TWICE - .2, colour=MUTED)
     if t >= TWICE - .05:
         a = 1 - part(t, END - .05, END + .12)
-        say(c, X8, "Paying for it", 120, 300, t, TWICE, END - .1, colour=INK)
-        say(c, X8, "as well?", 120, 432, t, TWICE + .12, END - .1, colour=INK)
+        say(c, X8, "Paying for it", 88, 340, t, TWICE, END - .1, colour=INK)
+        say(c, X8, "as well?", 88, 440, t, TWICE + .12, END - .1, colour=INK)
         year = smooth(part(t, TWICE + 2 * BEAT, TWICE + 3.6 * BEAT))
         s = spring(t - TWICE + .02, 18, .74) * (1 + .05 * math.sin(math.pi * year))
         c.save()
@@ -113,9 +113,9 @@ def scene(t, i):
             round_rect(c, -390, -100, 780, 200, 100, paint(BLUE))
             write(c, X8, "unbundle.uk", 112, 0, 0, "#ffffff")
             c.restore()
-        say(c, X8, "See what your", 120, 640, t, END + .1, colour=INK)
-        say(c, X8, "plans include", 120, 776, t, END + .2, colour=INK)
-        say(c, X7, "Free. No sign-up. No bank linking.", 58, 1210, t, END + .45, colour=MUTED)
+        say(c, X8, "See what your", 94, 676, t, END + .1, colour=INK)
+        say(c, X8, "plans include", 94, 782, t, END + .2, colour=INK)
+        say(c, X7, "Free. No sign-up. No bank linking.", 50, 1210, t, END + .45, colour=MUTED)
     return page.frame()
 
 

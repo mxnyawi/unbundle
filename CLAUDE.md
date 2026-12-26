@@ -28,5 +28,10 @@ Read README.md for what this is and docs/VERIFICATION.md for the state of the da
 - No logos, no brand colours, no stock photos. Sentence case, at most eight words per label, money as pounds with pence.
 - Keep the first-screen bundle under 150 KB gzipped.
 
+## Marketing videos
+- Before making one, read the private Buffer post template "Video review" and the
+  video playbook (`marketing/shorts/PLAYBOOK.md` in the OpenVotes repo). This repo
+  is public: never put their figures here.
+
 ## Checks
 - `npm run typecheck`, `npm test`, `npm run test:e2e` (builds and runs the Worker locally).

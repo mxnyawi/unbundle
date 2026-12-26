@@ -185,3 +185,7 @@ Conditions apply. Checked 26 December 2026. Not affiliated with any of these com
 #amazonprime #student #uk
 
 The unbundle films read `data/catalogue.json`: `export CATALOGUE=$PWD/../../data/catalogue.json`.
+
+## Before making a new video
+
+Read the saved video review and the video playbook first. Both are private, and no figures from them belong in this public repo.

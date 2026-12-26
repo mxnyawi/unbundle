@@ -190,7 +190,9 @@ The unbundle films read `data/catalogue.json`: `export CATALOGUE=$PWD/../../data
 
 Read the saved video review and the video playbook first. Both are private, and no figures from them belong in this public repo.
 
-# Network: what comes with your phone network (`network.py`, 19.3 s)
+# Network: paying for Disney+ twice (`network2.py`, 17.8 s)
+
+The film to post. Two of the same payment meet and become one button, which then picks what each network's plan includes and ends as the address. It needs Cinetic Studio 3.1 or later (`git -C ~/cinetic checkout v3.1.0`) and `act.py` beside it: letters that keep their place while a line changes, and words that break. It reads and checks the plans through `network.py`, the first version, so keep both.
 
 Music: 115 "Kraft Twerk". Put the live catalogue beside it first: `curl -o cat-live.json https://unbundle.uk/api/catalogue`. The film stops if a plan or a tier in it no longer matches. It shows only what a plan includes for as long as you are on it, and leaves the trials out.
 
@@ -198,9 +200,9 @@ Music: 115 "Kraft Twerk". Put the live catalogue beside it first: `curl -o cat-l
 
 ### TikTok
 
-EE, O2, Three or Vodafone: what does yours come with?
+Paying for Disney+ twice? Some phone plans already include it.
 
-You may be paying for one of these twice.
+EE, O2, Three or Vodafone: which are you on?
 
 Check your plans, free, no sign-up: unbundle.uk
 
@@ -210,7 +212,7 @@ Check your plans, free, no sign-up: unbundle.uk
 
 ### Instagram
 
-Swipe to your network.
+You could be paying for Disney+ twice.
 
 Netflix, Disney+, Prime, Paramount+: some phone plans already include one. Which network are you on?
 
@@ -220,7 +222,7 @@ Check yours, free, no sign-up: unbundle.uk
 
 #moneysavingtips #uk #savemoney #subscriptions #phonedeals
 
-### YouTube: What comes with your phone network? EE, O2, Three and Vodafone
+### YouTube: Are you paying for Disney+ twice? EE, O2, Three and Vodafone
 
 EE All Rounder: pick one of Netflix with adverts, Apple Music, Apple TV or Google AI Plus. O2 Ultimate: pick one extra, such as Disney+ Premium or Amazon Prime. Three Complete: Paramount+ Standard for the length of the contract. Vodafone Entertainment: pick Disney+ Standard or Amazon Prime when you sign up.
 

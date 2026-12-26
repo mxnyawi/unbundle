@@ -55,3 +55,133 @@ See what your own plans include, free and with no sign-up: https://unbundle.uk
 Mostly Netflix Standard with adverts, which is the £7.99 plan. Checked 26 December 2026. Not affiliated with any of these companies.
 
 #netflix #moneysaving #uk
+
+The films below also need `gu.py`, which is beside them, and their track from Mixkit (free licence).
+
+# Fall: who pays when this lands? (`fall.py`, 17.9 s)
+
+Music: 160 "Minimal Emotion" by Alejandro Magaña. The 12 accounts, their fees and their phone insurance are in `data/catalogue.json`, each with its source and quote.
+
+## Captions
+
+### TikTok
+
+Who pays when your phone lands like this?
+
+12 UK bank accounts come with phone insurance, and the cheapest cost £12 a month. If you already have one, don't pay for cover twice.
+
+See what your plans include, free, no sign-up: unbundle.uk
+
+* That's the monthly account fee. Limits and an excess can apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#phoneinsurance #moneysavingtips #savemoney #uk #banking
+
+### Instagram
+
+You might already have phone insurance and not know it.
+
+12 UK bank accounts come with it. Is yours on the list?
+
+Free, no sign-up, no bank linking: unbundle.uk
+
+* The cheapest cost £12 a month. That's the account fee. Limits and an excess can apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #phoneinsurance #savemoney #uk #banking
+
+### YouTube: 12 UK bank accounts that come with phone insurance
+
+Ulster Bank ufirstgold, RBS Reward Silver and Platinum, NatWest Reward Silver, Platinum and Premier Reward Black, Chase Protect, Virgin Money Club M, Santander Edge Explorer, Nationwide FlexPlus, Monzo Max and RBS Premier Reward Black all come with phone insurance.
+
+The cheapest cost £12 a month. If you have one already, check before you pay for cover twice.
+
+See what your own plans include, free and with no sign-up: https://unbundle.uk
+
+Prices are the monthly account fee. Limits and an excess can apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#phoneinsurance #moneysaving #uk
+
+# Till: two plans or one bundle (`till.py`, 17.8 s)
+
+Music: 115 "Kraft Twerk". Prices are the catalogue's, from apple.com/uk: Music £11.99, TV £9.99, One £18.95.
+
+## Captions
+
+### TikTok
+
+Paying for Apple Music and Apple TV? That's £21.98 a month.
+
+Apple One is £18.95. It has both, plus Arcade and 50GB of iCloud.
+
+See what your plans include, free, no sign-up: unbundle.uk
+
+* UK prices for one person. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#applemusic #appletv #moneysavingtips #savemoney #uk
+
+### Instagram
+
+Two subscriptions: £21.98. The bundle with four things in it: £18.95.
+
+That's £36.36 less a year. Do you pay for both?
+
+Free, no sign-up, no bank linking: unbundle.uk
+
+* UK prices for one person. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #applemusic #appletv #subscriptions #uk
+
+### YouTube: Apple Music + Apple TV cost more than the bundle
+
+Apple Music is £11.99 a month and Apple TV is £9.99. Together that is £21.98.
+
+Apple One is £18.95 a month and includes both, plus Apple Arcade and 50GB of iCloud+. That is £3.03 less a month, or £36.36 a year.
+
+See what your own plans include, free and with no sign-up: https://unbundle.uk
+
+UK prices for one person. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#applemusic #moneysaving #uk
+
+# Half: Prime at half price (`half.py`, 17.6 s)
+
+Music: 729 "Pop Track 03". Amazon Prime £8.99 and £4.49 (Young Adults, 18 to 24; students in higher education at any age), and Santander Edge Student's Railcard, all from the catalogue.
+
+## Captions
+
+### TikTok
+
+18 to 24? Amazon Prime is half price: £4.49 a month, not £8.99.
+
+Students in higher education can get it at any age. Send this to someone still paying full price.
+
+More like this, free, no sign-up: unbundle.uk
+
+* The Railcard comes with Santander Edge Student. Conditions apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#amazonprime #student #moneysavingtips #savemoney #uk
+
+### Instagram
+
+Still paying full price for Prime at 22?
+
+It's £4.49 a month if you're 18 to 24. That's £54 a year you keep.
+
+Tag someone who needs to know. Free, no sign-up: unbundle.uk
+
+* The Railcard comes with Santander Edge Student. Conditions apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#student #amazonprime #moneysavingtips #studentlife #uk
+
+### YouTube: 18 to 24? Amazon Prime is half price in the UK
+
+Amazon Prime is £8.99 a month. If you are 18 to 24, its Young Adults membership is £4.49. That is £54 less a year. Students in higher education can get the same price at any age.
+
+The Santander Edge Student account comes with a free 16-25 Railcard for four years.
+
+See what your own plans include, free and with no sign-up: https://unbundle.uk
+
+Conditions apply. Checked 26 December 2026. Not affiliated with any of these companies.
+
+#amazonprime #student #uk
+
+The unbundle films read `data/catalogue.json`: `export CATALOGUE=$PWD/../../data/catalogue.json`.

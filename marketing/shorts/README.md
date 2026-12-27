@@ -349,3 +349,72 @@ Netflix Standard with adverts £7.99 a month, Disney+ Standard With Ads £6.99, 
 Checked December 2026. Not affiliated with any of these companies. Your phone, bank or TV plan may include one: https://unbundle.uk
 
 #moneysaving #streaming #uk
+
+## `shift` and `parcel`, 27 December 2026
+
+Both read `data/catalogue.json` and stop if a price or a perk in it has changed. `shift` turns prices into minutes at £12.71 an hour,
+the National Living Wage for ages 21 and over from April 2026 (<https://www.gov.uk/national-minimum-wage-rates>), before tax.
+
+## `shift`: when do you stop working for your apps?
+
+### TikTok
+
+It's Monday, 9 o'clock. When do you stop working for your apps? Guess the time.
+
+How many of the six do you pay for? Some phone, TV and bank plans include one: unbundle.uk
+
+* Before tax, at £12.71 an hour. Cheapest monthly plan of each. Checked December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #savemoney #uk #subscriptions #payday
+
+### Instagram and Facebook
+
+Netflix has you until 9:38. Disney+ until 10:11. Guess when you start working for yourself.
+
+How many of the six do you have? One may already be in a plan you pay for. Check free, no sign-up: unbundle.uk
+
+* Before tax, at £12.71 an hour, the National Living Wage. Cheapest monthly plan of each. Checked December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #savemoney #uk #subscriptions #payday
+
+### YouTube: How long do you work for your subscriptions?
+
+One month, in working time before tax at £12.71 an hour, the National Living Wage for ages 21 and over: Netflix Standard with adverts £7.99, Disney+ Standard With Ads £6.99, NOW Entertainment £7.99 (six-month minimum term), Amazon Prime £8.99, Apple TV £9.99 and Apple Music £11.99. That's £53.94, or about 4 hours 15 minutes.
+
+Prices checked December 2026. Not affiliated with any of these companies. See what your plans include, free: https://unbundle.uk
+
+#moneysaving #subscriptions #uk
+
+## `parcel`: how many of the five do you use?
+
+### TikTok
+
+Pay for Amazon Prime? Hold up a hand. One finger for each thing you use.
+
+How many did you get?
+
+See what your other plans include, free, no sign-up: unbundle.uk
+
+* Checked 8 December 2026. Deliveroo's offer has its own terms. Not affiliated with any of these companies.
+
+#amazonprime #moneysavingtips #savemoney #uk #subscriptions
+
+### Instagram and Facebook
+
+Delivery is only one of the five. Hold up a finger for each one you use.
+
+How many fingers? Tell us the one you didn't know about.
+
+See what your other plans include, free, no sign-up: unbundle.uk
+
+* Checked 8 December 2026. Deliveroo's offer has its own terms. Not affiliated with any of these companies.
+
+#amazonprime #moneysavingtips #savemoney #uk #subscriptions
+
+### YouTube: Pay for Amazon Prime? How many of the 5 do you use?
+
+Amazon Prime is £8.99 a month or £95 a year. It includes delivery, Prime Video, Amazon Music in shuffle mode, Prime Gaming and Deliveroo Plus Silver for a year.
+
+Checked 8 December 2026 on aboutamazon.co.uk and deliveroo.co.uk. Terms apply to each. Not affiliated with any of these companies. See what your other plans include, free: https://unbundle.uk
+
+#moneysaving #amazonprime #uk

@@ -55,3 +55,18 @@ def shatter(c, bits, u, colour, wind=(0, 0), seed=2, life=1.1):
         if a > 0:
             drag = (1 - math.exp(-2.2 * s)) / 2.2
             c.drawPath(moved(path, vx * drag, vy * drag + 1500 * s * s / 2, 1, x, y, w * drag), paint(colour, a))
+
+
+def home(c, t, at, x, y, r, run, char, ink, dot, lift=0.0):
+    """The film's dot flies from x, y to be one letter of the address, and the other letters come out from beside it."""
+    if t < at:
+        return
+    l, u, rr, d = next(g_ for g_ in run.clusters if g_.start == char).ink
+    v = smooth(part(t, at, at + .5))
+    X, Y = (l + rr) / 2, (u + d) / 2
+    c.drawCircle(lerp(x, X, v), lerp(y, Y, v) - lift * math.sin(math.pi * v), lerp(r, (rr - l) / 2, v), paint(dot))
+    for cl in run.clusters:
+        if cl.start != char:
+            w = at + .3 + abs(cl.start - char) * .028
+            a = out(part(t, w, w + .26), 3)
+            c.drawPath(moved(cl.path, ((cl.ink[0] + cl.ink[2]) / 2 - X) * -.12 * (1 - a)), paint(ink, a))

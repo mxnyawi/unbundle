@@ -273,3 +273,79 @@ Amazon Prime: Prime Video, Amazon Music, Prime Gaming and Deliveroo Plus Silver 
 Checked on each company's site, 27 December 2026. Not affiliated with any of these companies. Check your own, free: https://unbundle.uk
 
 #moneysaving #subscriptions #uk
+
+## `rescue` and `coins`, 27 December 2026
+
+Both read `data/catalogue.json` and stop if a price or a perk in it has changed. `rescue` lists nine of the accounts and packs
+marked as including breakdown cover. `coins` draws a £1 coin to scale, 23.43 mm across and 2.8 mm thick
+(<https://www.royalmint.com/new-pound-coin/>).
+
+## `rescue`: did your bank already pay for the rescue?
+
+### TikTok
+
+Your car won't start. Did your bank already pay for the rescue?
+
+Nine accounts and packs that include breakdown cover, cheapest first. Is yours one of them?
+
+See what your plans include, free, no sign-up: unbundle.uk
+
+* What's covered varies. Checked December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #savemoney #uk #cartok #banking
+
+### Instagram and Facebook
+
+Before you pay for breakdown cover, check your bank account.
+
+Some accounts you pay for each month already include it. Do you have one of these nine?
+
+See what else yours includes, free, no sign-up, no bank linking: unbundle.uk
+
+* What's covered varies. Checked December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #savemoney #uk #driving #banking
+
+### YouTube: Your car won't start. Has your bank got it covered?
+
+Accounts and packs that include breakdown cover, by monthly price: Barclays Breakdown Cover Pack £9, Chase Protect £12.50, Virgin Money Club M £14, Santander Edge Explorer £17, Barclays Travel Pack £17.50, Nationwide FlexPlus £18, Monzo Max £19, NatWest and RBS Reward Platinum £23.
+
+Cover differs: some is UK only, and age limits, minimum terms and account rules apply. Checked December 2026. Not affiliated with any of these companies. Free: https://unbundle.uk
+
+#moneysaving #cars #uk
+
+## `coins`: how tall is a year of streaming?
+
+### TikTok
+
+How tall is a year of streaming? Five services, paid for in £1 coins.
+
+Guess the height before the end. How many of the five do you have?
+
+Your phone or bank plan may include one already: unbundle.uk
+
+* Cheapest monthly plan of each, times 12. Checked December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #savemoney #uk #streaming #subscriptions
+
+### Instagram and Facebook
+
+One coin is £1. This is a year of Netflix, Disney+, NOW, Amazon Prime and Apple TV.
+
+How high did you guess?
+
+Some plans you already pay for include one of these. Check yours, free, no sign-up: unbundle.uk
+
+* Cheapest monthly plan of each, times 12. Checked December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #savemoney #uk #streaming #subscriptions
+
+### YouTube: How tall is a year of streaming, in £1 coins?
+
+£503.40 a year, or about 1.4 metres of £1 coins, which are 2.8 mm thick.
+
+Netflix Standard with adverts £7.99 a month, Disney+ Standard With Ads £6.99, NOW Entertainment £7.99 (six-month minimum term), Amazon Prime £8.99 and Apple TV £9.99, each times 12.
+
+Checked December 2026. Not affiliated with any of these companies. Your phone, bank or TV plan may include one: https://unbundle.uk
+
+#moneysaving #streaming #uk

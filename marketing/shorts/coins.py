@@ -141,4 +141,4 @@ if __name__ == "__main__":
     ev = [(COUNT + .1 * k, "tick", .16) for k in range(int((STEPS[5] - COUNT) / .1))] + [(s, "ping", .28, k) for k, s in enumerate(STEPS[:5])] + [(STEPS[5], "thud", .5), (WIDE, "air", .45), (WIDE + 1.2, "thud", .3), (END + .5, "ping", .3, 7)]
     looking = len(sys.argv) > 1 and sys.argv[1] == "look"
     print("length", round(LENGTH, 2))
-    main("coins", scene, LENGTH, samples, "" if looking else score("coins", "729.mp3", .0548 + 40 * 4 * BEAT, LENGTH, ev), 0)
+    main("coins", scene, LENGTH, samples, "" if looking else score("coins", "729.mp3", .0548 + 25 * 4 * BEAT, LENGTH, ev), 0)

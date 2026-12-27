@@ -233,3 +233,43 @@ Check what your own plans include, free and with no sign-up: https://unbundle.uk
 Checked 26 December 2026. Not affiliated with any of these companies.
 
 #moneysavingtips #uk #subscriptions
+
+# Extras: what do your plans already include? (`extras.py`, 23.6 s)
+
+You are the white thread among everything UK plans include. At each of five plans its extras come out of the crowd, say their name and join you, and at the end the bundle opens like a tree. Every extra must be marked `included` in `data/catalogue.json`, so trials and pick-one offers can't get in; all 15 were read again on the company's own page on 27 December 2026. Needs `act.py`, `gu.py`, `kit.py` and `115.mp3` (see `network2.py` above for the set-up).
+
+## Captions
+
+### TikTok
+
+What do your plans already include? Count yours as they go by.
+
+Five plans, 15 extras. Are you paying for any of them twice?
+
+See what your plans include, free, no sign-up: unbundle.uk
+
+* Conditions apply. Checked 27 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #savemoney #subscriptions #uk #streaming
+
+### Instagram
+
+The white thread is you. Every blue one is something you might already have.
+
+Amazon Prime, Nationwide FlexPlus, Barclays Blue Rewards, Xbox Game Pass Ultimate, Sky Ultimate TV. How many extras did you count?
+
+Check your own plans, free, no sign-up, no bank linking: unbundle.uk
+
+* Conditions apply. Checked 27 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #savemoney #subscriptions #uk #streaming
+
+### YouTube: What do your plans already include?
+
+Five UK plans and the 15 extras we list for them.
+
+Amazon Prime: Prime Video, Amazon Music, Prime Gaming and Deliveroo Plus Silver for at least a year. Nationwide FlexPlus: phone, travel and breakdown cover, with limits and excesses. Barclays Blue Rewards: Apple TV, with £800 a month paid in. Xbox Game Pass Ultimate: EA Play and Ubisoft+ Classics. Sky Ultimate TV: discovery+, selected hayu, and Netflix, Disney+ and HBO Max with ads.
+
+Checked on each company's site, 27 December 2026. Not affiliated with any of these companies. Check your own, free: https://unbundle.uk
+
+#moneysaving #subscriptions #uk

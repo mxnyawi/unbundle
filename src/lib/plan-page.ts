@@ -72,7 +72,7 @@ const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "e
 export const inWords = (n: number) => NUMBERS[n] ?? String(n);
 
 /** Kinds of cover and the railcard are not brand names: "includes travel insurance". */
-const COMMON: Readonly<Record<string, string>> = {
+export const COMMON: Readonly<Record<string, string>> = {
   "breakdown-cover": "breakdown cover",
   "phone-insurance": "phone insurance",
   "travel-insurance": "travel insurance",
@@ -82,7 +82,7 @@ const COMMON: Readonly<Record<string, string>> = {
 };
 const midSentence = (i: PlanItem) => COMMON[i.id] ?? i.name;
 
-const IF: Record<Condition, string> = {
+export const IF: Record<Condition, string> = {
   annualBilling: "on the annual plan",
   paidDirect: "if you pay for it yourself",
   newCustomer: "if you're new to it",

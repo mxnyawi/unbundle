@@ -15,9 +15,9 @@ import { basisOf, emptyState, LIVE_KEY, loadState, type LiveMeta } from "./refre
 import { isEvent, type Metrics } from "./metrics";
 import { SECURITY_HEADERS } from "./headers";
 import { LINK_HEADER } from "./agents/discovery";
-import { markdownPage, planMarkdown, registerAgentRoutes } from "./agents/routes";
+import { markdownPage, planMarkdown, registerAgentRoutes, serviceMarkdown } from "./agents/routes";
 import { wantsMarkdown } from "./agents/text";
-import { breadcrumbs, planPage, plansPage, type Written } from "./pages";
+import { breadcrumbs, noSuchPage, planPage, plansPage, servicePage, type Written } from "./pages";
 
 export { Metrics } from "./metrics";
 
@@ -292,6 +292,16 @@ app.get("/plans/:id", async (c) => {
   return new Response(injectCatalogue(fillPage(html, page, origin), catalogue), { status: page.status, headers: negotiated });
 });
 
+/** Every plan that includes one subscription. */
+app.get("/with/:id", async (c) => {
+  const { origin } = new URL(c.req.url);
+  const id = c.req.param("id");
+  if (wantsMarkdown(c.req.header("accept"))) return serviceMarkdown(id, await liveCatalogue(c.env), origin);
+  const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
+  const page = servicePage(indexCatalogue(catalogue), id, todayISO());
+  return new Response(injectCatalogue(fillPage(html, page, origin), catalogue), { status: page.status, headers: negotiated });
+});
+
 app.get("/status", async (c) => {
   const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
   const page = rewriteMeta(html, {
@@ -299,7 +309,10 @@ app.get("/status", async (c) => {
     ogTitle: "Data freshness",
     description: "Every source page, when it was last read, and what changed.",
     image: new URL("/og-default.png", c.req.url).toString(),
-  });
+  })
+    // A log for whoever wants to check the data, not an answer to a search.
+    .replace(/\s*<link rel="canonical"[^>]*>/, "")
+    .replace("</head>", () => '<meta name="robots" content="noindex" /></head>');
   return new Response(injectCatalogue(withoutGraphHeader(page), catalogue), { headers: htmlHeaders });
 });
 
@@ -396,14 +409,40 @@ export function rewriteMeta(
 /** What AI agents read: robots.txt, llms.txt, search, the API catalog and the MCP endpoint. */
 registerAgentRoutes(app, liveCatalogue);
 
-app.notFound((c) => c.json({ error: "not found" }, 404));
+/** Paths a program asks for, which want a short answer rather than a page. */
+const FOR_PROGRAMS = /^\/(api|og|mcp|\.well-known)(\/|$)/;
+
+app.notFound(async (c) => {
+  const { origin, pathname } = new URL(c.req.url);
+  const reader = c.req.method === "GET" && (c.req.header("accept") ?? "").includes("text/html");
+  if (!reader || FOR_PROGRAMS.test(pathname)) return c.json({ error: "not found" }, 404);
+  const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
+  const page = fillPage(html, noSuchPage(indexCatalogue(catalogue)), origin);
+  return new Response(injectCatalogue(page, catalogue), { status: 404, headers: htmlHeaders });
+});
+
+const HOME = "unbundle.uk";
+/**
+ * The site has one address. www and plain http lead to it for good, so a
+ * search engine never keeps two copies. Previews and local builds are left be.
+ */
+export function movedTo(url: URL): string | null {
+  if (url.hostname !== HOME && url.hostname !== `www.${HOME}`) return null;
+  if (url.hostname === HOME && url.protocol === "https:") return null;
+  return `https://${HOME}${url.pathname}${url.search}`;
+}
 
 export function refreshEnv(env: Env & { FRESHNESS: KVNamespace }): RefreshEnv {
   return { ...env, AI: env.AI as unknown as RefreshEnv["AI"] };
 }
 
 export default {
-  fetch: app.fetch,
+  fetch(request, env, ctx) {
+    const to = movedTo(new URL(request.url));
+    // 308 keeps a POST a POST: an agent calling /mcp at the old address still gets its answer.
+    if (to) return new Response(null, { status: 308, headers: { location: to, "cache-control": "public, max-age=3600" } });
+    return app.fetch(request, env, ctx);
+  },
   async scheduled(_event, env, ctx) {
     // Only production has the store (and the schedule); nothing to refresh without it.
     if (!env.FRESHNESS) return;

@@ -489,6 +489,26 @@ test("a plan's page answers the question, counts a double and hands your list on
   await expect(doubled(page, "Netflix", 2)).toBeHidden();
 });
 
+test("a subscription's page leads from the plans to each plan that includes it", async ({ page }) => {
+  await page.goto("/plans");
+  await page.getByRole("link", { name: "Uber One", exact: true }).click();
+  await expect(page).toHaveURL(/\/with\/uber-one$/);
+  await expect(page).toHaveTitle(/Which UK bank accounts include Uber One\?/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Which UK bank accounts include Uber One?");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.locator(".pp-cards").getByRole("link", { name: /^Monzo Max/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What does Monzo Max include?");
+  await page.locator(".pp-item").getByRole("link", { name: "Uber One", exact: true }).click();
+  await expect(page).toHaveURL(/\/(with|plans)\/uber-one$/);
+});
+
+test("a mistyped address says so, in the browser and to a search engine", async ({ page }) => {
+  expect((await page.goto("/nonsense-page"))!.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("There's nothing here.");
+  await page.getByRole("link", { name: "see every plan" }).click();
+  await expect(page).toHaveURL(/\/plans$/);
+});
+
 test("a plan's page can be read with no script at all", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
@@ -496,7 +516,7 @@ test("a plan's page can be read with no script at all", async ({ browser, baseUR
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByText(/^EE Full Works lets you pick one of/)).toBeVisible();
   await expect(page.locator(".pp-item")).toHaveCount(5);
-  await page.getByRole("link", { name: "Apple One", exact: true }).click();
+  await page.locator(".pp-item").getByRole("link", { name: "Apple One", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^What does Apple One/);
 
   expect((await page.goto("/plans/no-such-plan"))!.status()).toBe(404);

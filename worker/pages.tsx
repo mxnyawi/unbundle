@@ -10,7 +10,10 @@ import { encodeSelection } from "../src/lib/state";
 import { planFacts, planPath } from "../src/lib/plan-page";
 import type { Indexed } from "../src/lib/reach";
 import { PlanPage } from "../src/pages/PlanPage";
+import { NoSuchPage } from "../src/pages/NoSuchPage";
 import { PlansIndex } from "../src/pages/PlansIndex";
+import { ServicePage } from "../src/pages/ServicePage";
+import { serviceFacts, servicePath } from "../src/lib/service-page";
 
 export interface Written {
   status: 200 | 404;
@@ -49,15 +52,7 @@ export function planPage(ix: Indexed, id: string, today: string): Written {
   const facts = planFacts(ix, id, today);
   const body = write(<PlanPage ix={ix} id={id} today={today} />);
   if (!facts) {
-    return {
-      status: 404,
-      title: "We don't have that plan · unbundle",
-      description: "It may have changed its name or been withdrawn.",
-      canonical: null,
-      image: "/og-default.png",
-      body,
-      crumbs: [],
-    };
+    return { ...missing, title: "We don't have that plan · unbundle", description: "It may have changed its name or been withdrawn.", body };
   }
   return {
     status: 200,
@@ -70,6 +65,38 @@ export function planPage(ix: Indexed, id: string, today: string): Written {
       { name: "All plans", path: "/plans" },
       { name: facts.plan.name, path: planPath(id) },
     ],
+  };
+}
+
+export function servicePage(ix: Indexed, id: string, today: string): Written {
+  const facts = serviceFacts(ix, id, today);
+  const body = write(<ServicePage ix={ix} id={id} today={today} />);
+  if (!facts) {
+    return { ...missing, title: "No plan includes that today · unbundle", description: "An offer may have ended.", body };
+  }
+  return {
+    status: 200,
+    title: `${facts.question} · unbundle`,
+    description: snippet(`${facts.answer} See the proof, and check you don't pay twice.`),
+    canonical: servicePath(id),
+    image: "/og-default.png",
+    body,
+    crumbs: [
+      { name: "All plans", path: "/plans" },
+      { name: facts.name, path: servicePath(id) },
+    ],
+  };
+}
+
+const missing = { status: 404, canonical: null, image: "/og-default.png", crumbs: [] } satisfies Partial<Written>;
+
+/** An address with nothing at it: a real 404, so a search engine never takes it for another front page. */
+export function noSuchPage(ix: Indexed): Written {
+  return {
+    ...missing,
+    title: "There's nothing here · unbundle",
+    description: "The address may be mistyped.",
+    body: write(<NoSuchPage updatedAt={ix.catalogue.updatedAt} />),
   };
 }
 

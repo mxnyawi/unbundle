@@ -9,6 +9,7 @@
 import type { Catalogue, Edge, Perk, Plan, ProviderKind } from "../../data/schema";
 import { formatPence } from "../../src/lib/money";
 import { alsoWith, planFacts, planPath, planPrice } from "../../src/lib/plan-page";
+import { serviceFacts } from "../../src/lib/service-page";
 import { conditionsOf, isLive, nameOf, type Indexed } from "../../src/lib/reach";
 
 export const SEARCH_INSTRUCTIONS =
@@ -128,7 +129,7 @@ function pages(origin: string): string {
   return `## Pages
 
 - [Quick check](${origin}/): tap what you pay for and see what it already includes
-- [All plans](${origin}/plans): every plan, each with a page of its own at \`/plans/{id}\`: what it includes, the proof and what it is worth
+- [All plans](${origin}/plans): every plan, each with a page of its own at \`/plans/{id}\`: what it includes, the proof and what it is worth. \`/with/{id}\` is the other way round: every plan that includes one subscription, such as [Netflix](${origin}/with/netflix)
 - [Full checker](${origin}/check): every plan, membership and subscription as a graph, with anything you get twice marked
 - [Cheapest mix](${origin}/mix): list the subscriptions you want and get the cheapest set of plans that covers them all. This runs in the browser
 - [Data freshness](${origin}/status): every source page, when it was last read and what changed`;
@@ -260,6 +261,24 @@ export function planPageMarkdown(ix: Indexed, id: string, origin: string, today:
       facts.answer,
       planBlock(ix, facts.plan, today, "##"),
       ...(also.length ? ["## Other plans that bring the same things", also.join("\n")] : []),
+      HOW_TO_READ,
+      agentLinks(origin),
+    ].join("\n\n") + "\n"
+  );
+}
+
+/** One subscription's page: the question, its answer and every plan that brings it, with the proof. */
+export function servicePageMarkdown(ix: Indexed, id: string, origin: string, today: string): string | null {
+  const facts = serviceFacts(ix, id, today);
+  if (!facts) return null;
+  const through = facts.through.map((t) => `- Through ${t.via.name}: ${t.from.map((p) => `[${p.name}](${origin}${planPath(p.id)})`).join(", ")}`);
+  return (
+    [
+      frontMatter(facts.question, origin),
+      `# ${facts.question}`,
+      [facts.answer, facts.alone].filter(Boolean).join(" "),
+      perkBlock(ix, id, today, "##"),
+      ...(through.length ? ["## Inside another plan", through.join("\n")] : []),
       HOW_TO_READ,
       agentLinks(origin),
     ].join("\n\n") + "\n"

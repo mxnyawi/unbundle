@@ -3,6 +3,7 @@ import { useState } from "react";
 import { GROUPS, groupOf, type GroupId } from "../lib/groups";
 import { edgesOf, gist, planPath, planPrice } from "../lib/plan-page";
 import { nameOf, type Indexed } from "../lib/reach";
+import { serviceIds, servicePath } from "../lib/service-page";
 import { GroupIcon, SearchIcon } from "../icons";
 import { Shell } from "./Shell";
 
@@ -12,6 +13,20 @@ const HEADING: Record<GroupId, string> = {
   phone: "Phone plans",
   own: "Subscriptions and memberships",
 };
+
+export function ServiceLinks({ ix, ids }: { ix: Indexed; ids: readonly string[] }) {
+  return (
+    <ul className="pp-links">
+      {ids.map((id) => (
+        <li key={id}>
+          <a className="pp-link" href={servicePath(id)}>
+            {nameOf(ix, id)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const plain = (s: string) => s.toLowerCase().normalize("NFKD");
 
@@ -79,6 +94,13 @@ export function PlansIndex({ ix, today }: { ix: Indexed; today: string }) {
             </section>
           );
         })}
+        {words.length === 0 && (
+          <section className="pp-section" aria-labelledby="by-subscription">
+            <h2 id="by-subscription">Start from a subscription</h2>
+            <p className="pp-lead">See every plan that includes the one you want.</p>
+            <ServiceLinks ix={ix} ids={serviceIds(ix, today)} />
+          </section>
+        )}
       </main>
     </Shell>
   );

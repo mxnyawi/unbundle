@@ -9,6 +9,7 @@ import { checkedAgo, formatPence } from "../lib/money";
 import { headlineOf, type Headline } from "../lib/headline";
 import { ownSelection, saveSelection } from "../lib/mine";
 import { alsoWith, edgesOf, gist, inWords, planFacts, planPath, planPrice, type PlanFacts, type PlanItem } from "../lib/plan-page";
+import { serviceIds, servicePath } from "../lib/service-page";
 import { nameOf, reach, type Indexed, type ReachResult } from "../lib/reach";
 import { GroupIcon, Tick } from "../icons";
 import { Rolling, RollingNumber } from "../panels/RollingNumber";
@@ -172,7 +173,7 @@ function Item({ ix, item, paid, onToggle }: { ix: Indexed; item: PlanItem; paid:
     <li className="pp-item" data-sure={item.result.state === "active"} data-twice={paid}>
       <div className="pp-item-card">
         <div className="pp-item-text">
-          <p className="pp-item-name">{ix.plans.has(item.id) ? <a href={planPath(item.id)}>{item.name}</a> : item.name}</p>
+          <p className="pp-item-name"><a href={ix.plans.has(item.id) ? planPath(item.id) : servicePath(item.id)}>{item.name}</a></p>
           {/* Both texts share one place, and the one not in use is unseen, so a tap cannot change the row's height. */}
           <div className="pp-item-sub">
             <p data-on={!paid}>
@@ -211,8 +212,8 @@ function Item({ ix, item, paid, onToggle }: { ix: Indexed; item: PlanItem; paid:
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const possessive = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
-const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+export const possessive = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
+export const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 
 /** The provider's own words for the price and for everything inside. */
 function Proof({ facts, today }: { facts: PlanFacts; today: string }) {
@@ -262,6 +263,7 @@ function Proof({ facts, today }: { facts: PlanFacts; today: string }) {
 function Elsewhere({ ix, facts, today }: { ix: Indexed; facts: PlanFacts; today: string }) {
   const rows = facts.items.map((i) => ({ i, plans: alsoWith(ix, i.id, facts.plan.id, today) })).filter((r) => r.plans.length > 0);
   if (rows.length === 0) return null;
+  const pages = new Set(serviceIds(ix, today));
   return (
     <section className="pp-section" aria-labelledby="also">
       <h2 id="also">Other plans that include these</h2>
@@ -269,7 +271,7 @@ function Elsewhere({ ix, facts, today }: { ix: Indexed; facts: PlanFacts; today:
       <dl className="pp-also">
         {rows.map(({ i, plans }) => (
           <div key={i.result.index}>
-            <dt>{i.name}</dt>
+            <dt>{pages.has(i.id) ? <a href={servicePath(i.id)}>{i.name}</a> : i.name}</dt>
             <dd>
               {plans.map((p) => (
                 <a key={p.id} className="pp-link" href={planPath(p.id)}>

@@ -9,6 +9,8 @@
 import { z } from "zod";
 import { Catalogue } from "../../data/schema";
 import { planPath } from "../../src/lib/plan-page";
+import type { Indexed } from "../../src/lib/reach";
+import { serviceIds, servicePath } from "../../src/lib/service-page";
 import { SEARCH_INSTRUCTIONS } from "./text";
 import { TOOLS } from "./mcp";
 
@@ -49,11 +51,23 @@ export function robotsTxt(origin: string): string {
   ].join("\n");
 }
 
-export const SITEMAP_PATHS = ["/", "/plans", "/check", "/mix", "/status"];
+/** /status is left out: it is a log, and asks not to be listed. */
+export const SITEMAP_PATHS = ["/", "/plans", "/check", "/mix"];
 
-/** Every page, a plan's own page included: a plan the refresh job adds is listed the same day. */
-export function sitemapXml(origin: string, { updatedAt, plans }: Pick<z.infer<typeof Catalogue>, "updatedAt" | "plans">): string {
-  const urls = [...SITEMAP_PATHS, ...plans.map((p) => planPath(p.id))].map((p) => `  <url><loc>${origin}${p}</loc><lastmod>${updatedAt}</lastmod></url>`);
+/**
+ * Every page, a plan's and a subscription's own included: one the refresh job
+ * adds is listed the same day. Each says when its own facts were last checked,
+ * since a date that moves on every page every day is one a crawler ignores.
+ */
+export function sitemapXml(origin: string, ix: Indexed, today: string): string {
+  const { updatedAt, plans, edges } = ix.catalogue;
+  const newest = (dates: (string | null | undefined)[]) => dates.filter((d): d is string => !!d).sort().at(-1) ?? updatedAt;
+  const pages: [string, string][] = [
+    ...SITEMAP_PATHS.map((p): [string, string] => [p, updatedAt]),
+    ...plans.map((p): [string, string] => [planPath(p.id), newest([p.checkedAt, ...edges.filter((e) => e.from === p.id).map((e) => e.checkedAt)])]),
+    ...serviceIds(ix, today).map((id): [string, string] => [servicePath(id), newest(edges.filter((e) => e.to === id).map((e) => e.checkedAt))]),
+  ];
+  const urls = pages.map(([path, at]) => `  <url><loc>${origin}${path}</loc><lastmod>${at}</lastmod></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 

@@ -64,6 +64,12 @@ things. Say you pay for one of them too and it shows what you'd save. The
 Worker writes these pages out in full, so they can be read, and found by a
 search engine, with no script.
 
+**A page for each subscription (`/with/netflix`)** is the other way round:
+every plan that includes it, lets you pick it or offers it with conditions, with
+the provider's own words. Any address with nothing at it is a real 404, and
+`/status` asks search engines not to list it. `www` and plain `http` lead to
+https://unbundle.uk (`movedTo` in `worker/index.ts`).
+
 <img src="docs/screenshot-plan.png" alt="The page for Sky Ultimate TV. Lines run from the plan to Netflix, Disney+, discovery+, hayu and HBO Max. Netflix is marked as paid twice: £7.99 a month, £95.88 a year.">
 
 ## Why you can trust it
@@ -94,7 +100,7 @@ provider's page, the quoted words and the checked date.
 | Address | What it is |
 |---|---|
 | `/llms.txt`, `/llms-full.txt` | An overview, and the whole catalogue as Markdown |
-| `/`, `/check`, `/mix`, `/plans`, `/plans/<id>` with `Accept: text/markdown` | The page as Markdown |
+| `/`, `/check`, `/mix`, `/plans`, `/plans/<id>`, `/with/<id>` with `Accept: text/markdown` | The page as Markdown |
 | `/.well-known/search?q=` | Search by plan, provider, kind or subscription; Markdown results |
 | `/mcp` | An MCP server (Streamable HTTP): `search`, `get_plan`, `find_plans_including`, `check_plans` |
 | `/api/catalogue`, `/openapi.json` | The catalogue as JSON, and its description |

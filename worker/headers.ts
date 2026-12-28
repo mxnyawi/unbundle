@@ -19,6 +19,8 @@ export const SECURITY_HEADERS: Record<string, string> = {
     "form-action 'self'",
     "object-src 'none'",
   ].join("; "),
+  // The site has no plain http address (movedTo in worker/index.ts).
+  "strict-transport-security": "max-age=31536000",
   "x-content-type-options": "nosniff",
   // A share link holds the sender's plans: never send the path to another site.
   "referrer-policy": "strict-origin",

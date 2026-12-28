@@ -5,7 +5,7 @@ import { unpricedDoubles } from "./panels/text";
 import { conditionsOf, EMPTY_SELECTION, reach, type Selection } from "./lib/reach";
 import { headlineOf } from "./lib/headline";
 import { ownSelection, saveSelection } from "./lib/mine";
-import { planIdOf } from "./lib/plan-page";
+import { isTool, planIdOf, serviceIdOf } from "./lib/routes";
 import { where } from "./lib/where";
 import { decodeSelection, encodeSelection } from "./lib/state";
 import { track, trackLcp, trackVisit } from "./metrics";
@@ -27,7 +27,9 @@ import { Status } from "./Status";
 import { Footer } from "./Footer";
 import { Landing } from "./Landing";
 import { PlanPage } from "./pages/PlanPage";
+import { NoSuchPage } from "./pages/NoSuchPage";
 import { PlansIndex } from "./pages/PlansIndex";
+import { ServicePage } from "./pages/ServicePage";
 
 /** What "Show me an example" lights up: a chain, two doubles, and plenty included. */
 const EXAMPLE: Selection = { paid: ["sky-ultimate-tv", "monzo-perks", "netflix", "uber-one"], annual: [] };
@@ -45,15 +47,19 @@ function initialSelection(): { selection: Selection; fromShare: boolean } {
 
 /**
  * Routes: / is the landing page, /check the plan checker, /mix the checker
- * with the cheapest-mix sheet open, /plans every plan and /plans/<id> one. Shared links (/s/...) land on /check.
+ * with the cheapest-mix sheet open, /plans every plan /plans/<id> one,
+ * /with/<id> every plan that includes a subscription. Shared links (/s/...) land on /check.
  */
 export function App() {
   const path = where.path();
   const plan = planIdOf(path);
   if (path === "/status") return <Status />;
   if (path === "/") return <Landing />;
+  const service = serviceIdOf(path);
+  if (service) return <ServicePage ix={ix} id={service} today={todayISO()} />;
   if (plan === "") return <PlansIndex ix={ix} today={todayISO()} />;
   if (plan) return <PlanPage ix={ix} id={plan} today={todayISO()} />;
+  if (!isTool(path)) return <NoSuchPage updatedAt={ix.catalogue.updatedAt} />;
   return <Main startWith={path === "/mix" ? { kind: "wish" } : null} />;
 }
 

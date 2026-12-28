@@ -418,3 +418,89 @@ Amazon Prime is £8.99 a month or £95 a year. It includes delivery, Prime Video
 Checked 8 December 2026 on aboutamazon.co.uk and deliveroo.co.uk. Terms apply to each. Not affiliated with any of these companies. See what your other plans include, free: https://unbundle.uk
 
 #moneysaving #amazonprime #uk
+
+## `back`: which plan gives back more than it costs?
+
+### TikTok
+
+Twelve UK plans on one line. If a plan costs more than its extras do alone, it sinks. Which two come up?
+
+* That's if you'd buy the extras anyway. Checked 8 December 2026. Not affiliated with any of these companies.
+
+Is yours in there?
+
+#unbundle #moneysavingtips #uk
+
+### Instagram and Facebook
+
+Two of these 12 plans cost less than the extras inside them. One is a bank account add-on at £5.00 a month, if you pay in £800 a month.
+
+Did yours sink? Check free, no sign-up: unbundle.uk
+
+* If you'd buy the extras anyway. Checked 8 December 2026. Not affiliated with any of these companies.
+
+#unbundle #moneysavingtips #savemoney #uk #subscriptions
+
+### YouTube: Which UK plan gives back more than it costs?
+
+Barclays Blue Rewards is £5.00 a month with Apple TV inside, £9.99 alone. You need to pay in £800 a month. Apple One is £18.95 with Apple Music and Apple TV, £21.98 alone. The other 10 cost more than the extras we can price. Some also hold channels, broadband or insurance, which we don't count, and some prices are new-customer offers.
+
+It only pays if you'd buy the extras anyway. Checked 8 December 2026. Not affiliated with any of these companies. Is yours worth it? https://unbundle.uk
+
+#unbundle #moneysaving #uk
+
+### Where the figures come from
+
+- Everything is from unbundle data/catalogue.json, checked 8 December 2026. Counted: plans with a monthly price and at least one included extra that has its own price. 12 plans.
+- Barclays Blue Rewards £5.00, Apple TV £9.99: +£4.99. Pay in £800 a month (catalogue note, barclays.co.uk).
+- Apple One £18.95, Apple Music £11.99 and Apple TV £9.99 = £21.98: +£3.03.
+- Monzo Perks £9.00, Uber One £4.99: -£4.01. Monzo Max £19.00: -£14.01.
+- Sky Cinema £14.00, Disney+ with ads £6.99: -£7.01. Sky Essential TV £15.00, Netflix with adverts £7.99: -£7.01. Sky Ultimate TV £24.00, both: -£9.02.
+- Vodafone TV Essential £17.00, Netflix: -£9.01.
+- Out of the picture below: BT TV Entertainment £38.99 and EE TV Entertainment £38.99, Netflix and NOW £15.98: -£23.01 each. Virgin Media Entertainment £34.99: -£27.00. Virgin Media Max Volt £76.99: -£69.00.
+- Left out: Apple One Family and Premier. They hold Apple Music for a family and the catalogue only prices Individual, so where they would float isn't known.
+- Prices are the catalogue's: some are 'from', 'currently' or new-customer prices (Sky, Virgin Media, BT, EE). BT, EE and Max Volt prices cover more than TV extras.
+
+## `pick`: your phone plan may let you pick one extra. Did you?
+
+### TikTok
+
+Four phone plans, one extra each. Say which you'd take before it drops.
+
+The last one has five to choose from.
+
+* Terms apply. Checked 8 December 2026. Not affiliated with any of these companies.
+
+Which one did you pick on yours?
+
+#unbundle #moneysavingtips #uk
+
+### Instagram and Facebook
+
+Some phone plans from EE, O2 and Vodafone let you choose one extra, like Apple One or Amazon Prime.
+
+Do you pay for yours as well? Check free, no sign-up: unbundle.uk
+
+* Terms apply. Checked 8 December 2026. Not affiliated with any of these companies.
+
+#unbundle #moneysavingtips #savemoney #uk #phoneplan
+
+### YouTube: Your phone plan may let you pick one extra. Did you?
+
+Plans with a choice of one extra: Vodafone Entertainment (Amazon Prime or Disney+ Standard, chosen at sign-up), O2 Ultimate (Disney+ Premium, Prime, Cafeyn and others), EE All Rounder (four) and EE Full Works or Full Works Plus (five).
+
+Alone, a month: Amazon Prime £8.99, Apple Music £11.99, Apple One £18.95. Terms apply.
+
+Checked 8 December 2026. Not affiliated with any of these companies. Which would you take? See what your plans include, free: https://unbundle.uk
+
+#unbundle #moneysaving #uk
+
+### Where the figures come from
+
+- Every choice is a pickOne link in unbundle data/catalogue.json, checked 8 December 2026, with the sentence quoted from ee.co.uk/inclusive-extras, o2.co.uk/ultimate-plan and Vodafone's entertainment terms (April 2026).
+- Vodafone Entertainment: Disney+ Standard or Amazon Prime. Chosen at sign-up, on certain plans (catalogue note and quote).
+- O2 Ultimate: Disney+ Premium, Amazon Prime, Cafeyn. O2 says 'including', so there may be more, and the film says 'here are three of them'.
+- EE All Rounder: Apple Music, Apple TV, Netflix Standard with adverts or Google AI Plus 2TB.
+- EE Full Works: Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro. Full Works Plus has the same five.
+- Alone, a month: Amazon Prime £8.99, Apple Music £11.99, Apple TV £9.99, Netflix Standard with adverts £7.99, Apple One £18.95, Xbox Game Pass Ultimate £16.99.
+- No price is shown for Disney+ Standard or Premium, Netflix Premium, TNT Sports, Cafeyn or Google's AI plans, because the catalogue has none for those tiers. The film doesn't call any extra the dearest.

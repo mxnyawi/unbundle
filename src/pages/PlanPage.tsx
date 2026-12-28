@@ -10,10 +10,12 @@ import { headlineOf, type Headline } from "../lib/headline";
 import { ownSelection, saveSelection } from "../lib/mine";
 import { alsoWith, edgesOf, gist, inWords, planFacts, planPath, planPrice, type PlanFacts, type PlanItem } from "../lib/plan-page";
 import { serviceIds, servicePath } from "../lib/service-page";
+import { comparisons } from "../lib/compare";
 import { nameOf, reach, type Indexed, type ReachResult } from "../lib/reach";
 import { GroupIcon, Tick } from "../icons";
 import { Rolling, RollingNumber } from "../panels/RollingNumber";
 import { edgeStatus } from "../panels/text";
+import { CompareLinks } from "./ComparePage";
 import { Shell } from "./Shell";
 
 interface Props {
@@ -77,6 +79,12 @@ function Plan({ ix, facts, today }: { ix: Indexed; facts: PlanFacts; today: stri
       <Proof facts={facts} today={today} />
       <Elsewhere ix={ix} facts={facts} today={today} />
       <Siblings ix={ix} facts={facts} today={today} />
+      {comparisons(ix, plan.id).length > 0 && (
+        <section className="pp-section" aria-labelledby="versus">
+          <h2 id="versus">Side by side</h2>
+          <CompareLinks ix={ix} withPlan={plan.id} />
+        </section>
+      )}
     </main>
   );
 }

@@ -66,7 +66,10 @@ search engine, with no script.
 
 **A page for each subscription (`/with/netflix`)** is the other way round:
 every plan that includes it, lets you pick it or offers it with conditions, with
-the provider's own words. Any address with nothing at it is a real 404, and
+the provider's own words. **Two plans side by side
+(`/compare/ee-all-rounder-vs-ee-full-works`)** shows what separates them. The
+pairs are listed by hand in `src/lib/compare.ts`, which says when one belongs.
+Any address with nothing at it is a real 404, and
 `/status` asks search engines not to list it. `www` and plain `http` lead to
 https://unbundle.uk (`movedTo` in `worker/index.ts`).
 
@@ -100,7 +103,7 @@ provider's page, the quoted words and the checked date.
 | Address | What it is |
 |---|---|
 | `/llms.txt`, `/llms-full.txt` | An overview, and the whole catalogue as Markdown |
-| `/`, `/check`, `/mix`, `/plans`, `/plans/<id>`, `/with/<id>` with `Accept: text/markdown` | The page as Markdown |
+| `/`, `/check`, `/mix`, `/plans`, `/plans/<id>`, `/with/<id>`, `/compare/<one>-vs-<other>` with `Accept: text/markdown` | The page as Markdown |
 | `/.well-known/search?q=` | Search by plan, provider, kind or subscription; Markdown results |
 | `/mcp` | An MCP server (Streamable HTTP): `search`, `get_plan`, `find_plans_including`, `check_plans` |
 | `/api/catalogue`, `/openapi.json` | The catalogue as JSON, and its description |

@@ -5,6 +5,7 @@ import { edgesOf, gist, planPath, planPrice } from "../lib/plan-page";
 import { nameOf, type Indexed } from "../lib/reach";
 import { serviceIds, servicePath } from "../lib/service-page";
 import { GroupIcon, SearchIcon } from "../icons";
+import { CompareLinks } from "./ComparePage";
 import { Shell } from "./Shell";
 
 const HEADING: Record<GroupId, string> = {
@@ -94,6 +95,12 @@ export function PlansIndex({ ix, today }: { ix: Indexed; today: string }) {
             </section>
           );
         })}
+        {words.length === 0 && (
+          <section className="pp-section" aria-labelledby="side-by-side">
+            <h2 id="side-by-side">Two plans side by side</h2>
+            <CompareLinks ix={ix} />
+          </section>
+        )}
         {words.length === 0 && (
           <section className="pp-section" aria-labelledby="by-subscription">
             <h2 id="by-subscription">Start from a subscription</h2>

@@ -9,7 +9,7 @@ import { todayISO } from "../../src/lib/money";
 import { indexCatalogue } from "../../src/lib/reach";
 import { aiCatalog, apiCatalog, openApi, robotsTxt, SERVER, serverCard, sitemapXml, SKILL_PATH, skillMd, skillsIndex } from "./discovery";
 import { handleRpc, rpcError } from "./mcp";
-import { llmsFullTxt, llmsTxt, MAX_QUERY, pageMarkdown, planPageMarkdown, searchMarkdown, servicePageMarkdown, tokensOf, type PageName } from "./text";
+import { comparePageMarkdown, llmsFullTxt, llmsTxt, MAX_QUERY, pageMarkdown, planPageMarkdown, searchMarkdown, servicePageMarkdown, tokensOf, type PageName } from "./text";
 
 const CACHE = "public, max-age=300";
 const OPEN = { "access-control-allow-origin": "*" };
@@ -45,6 +45,14 @@ export function serviceMarkdown(id: string, catalogue: Catalogue, origin: string
   const body = servicePageMarkdown(indexCatalogue(catalogue), id, origin, todayISO());
   const extra = { "cache-control": "public, max-age=60", vary: "Accept" };
   if (body === null) return send(`# No plan includes that today\n\nEvery plan is listed at <${origin}/plans>.\n`, MARKDOWN, extra, 404);
+  return send(body, MARKDOWN, { ...extra, "x-markdown-tokens": String(tokensOf(body)) });
+}
+
+/** Two plans side by side, as Markdown. */
+export function compareMarkdown(pair: string, catalogue: Catalogue, origin: string): Response {
+  const body = comparePageMarkdown(indexCatalogue(catalogue), pair, origin, todayISO());
+  const extra = { "cache-control": "public, max-age=60", vary: "Accept" };
+  if (body === null) return send(`# No such comparison\n\nEvery plan is listed at <${origin}/plans>.\n`, MARKDOWN, extra, 404);
   return send(body, MARKDOWN, { ...extra, "x-markdown-tokens": String(tokensOf(body)) });
 }
 

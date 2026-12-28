@@ -15,9 +15,9 @@ import { basisOf, emptyState, LIVE_KEY, loadState, type LiveMeta } from "./refre
 import { isEvent, type Metrics } from "./metrics";
 import { SECURITY_HEADERS } from "./headers";
 import { LINK_HEADER } from "./agents/discovery";
-import { markdownPage, planMarkdown, registerAgentRoutes, serviceMarkdown } from "./agents/routes";
+import { markdownPage, planMarkdown, registerAgentRoutes, serviceMarkdown, compareMarkdown } from "./agents/routes";
 import { wantsMarkdown } from "./agents/text";
-import { breadcrumbs, noSuchPage, planPage, plansPage, servicePage, type Written } from "./pages";
+import { breadcrumbs, comparePage, noSuchPage, planPage, plansPage, servicePage, siteFacts, type Written } from "./pages";
 
 export { Metrics } from "./metrics";
 
@@ -228,7 +228,8 @@ app.get("/", async (c) => {
   if (wantsMarkdown(c.req.header("accept"))) return markdownPage("home", await liveCatalogue(c.env), new URL(c.req.url).origin);
   const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
   // Tells an agent where the machine-readable descriptions are (worker/agents).
-  return new Response(injectCatalogue(html, catalogue), { headers: { ...negotiated, link: LINK_HEADER } });
+  const page = html.replace("</head>", () => `${siteFacts(new URL(c.req.url).origin)}</head>`);
+  return new Response(injectCatalogue(page, catalogue), { headers: { ...negotiated, link: LINK_HEADER } });
 });
 
 /** The two tools. Same page as /, which picks the tool from the path. */
@@ -299,6 +300,16 @@ app.get("/with/:id", async (c) => {
   if (wantsMarkdown(c.req.header("accept"))) return serviceMarkdown(id, await liveCatalogue(c.env), origin);
   const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
   const page = servicePage(indexCatalogue(catalogue), id, todayISO());
+  return new Response(injectCatalogue(fillPage(html, page, origin), catalogue), { status: page.status, headers: negotiated });
+});
+
+/** Two plans side by side. */
+app.get("/compare/:pair", async (c) => {
+  const { origin } = new URL(c.req.url);
+  const pair = c.req.param("pair");
+  if (wantsMarkdown(c.req.header("accept"))) return compareMarkdown(pair, await liveCatalogue(c.env), origin);
+  const [html, catalogue] = await Promise.all([appPage(c), liveCatalogue(c.env)]);
+  const page = comparePage(indexCatalogue(catalogue), pair, todayISO());
   return new Response(injectCatalogue(fillPage(html, page, origin), catalogue), { status: page.status, headers: negotiated });
 });
 

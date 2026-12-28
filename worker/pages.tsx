@@ -14,6 +14,8 @@ import { NoSuchPage } from "../src/pages/NoSuchPage";
 import { PlansIndex } from "../src/pages/PlansIndex";
 import { ServicePage } from "../src/pages/ServicePage";
 import { serviceFacts, servicePath } from "../src/lib/service-page";
+import { compareFacts, comparePath } from "../src/lib/compare";
+import { ComparePage } from "../src/pages/ComparePage";
 
 export interface Written {
   status: 200 | 404;
@@ -88,6 +90,23 @@ export function servicePage(ix: Indexed, id: string, today: string): Written {
   };
 }
 
+export function comparePage(ix: Indexed, slug: string, today: string): Written {
+  const facts = compareFacts(ix, slug, today);
+  if (!facts) return noSuchPage(ix);
+  return {
+    status: 200,
+    title: `${facts.title} · unbundle`,
+    description: snippet(`${facts.answer} See both side by side.`),
+    canonical: comparePath(slug),
+    image: "/og-default.png",
+    body: write(<ComparePage ix={ix} slug={slug} today={today} />),
+    crumbs: [
+      { name: "All plans", path: "/plans" },
+      { name: facts.title, path: comparePath(slug) },
+    ],
+  };
+}
+
 const missing = { status: 404, canonical: null, image: "/og-default.png", crumbs: [] } satisfies Partial<Written>;
 
 /** An address with nothing at it: a real 404, so a search engine never takes it for another front page. */
@@ -100,13 +119,34 @@ export function noSuchPage(ix: Indexed): Written {
   };
 }
 
-/** schema.org's breadcrumb list. Data in a script tag, so the content policy has nothing to allow. */
+/** schema.org data in a script tag. It is data, so the content policy has nothing to allow. */
+const asData = (value: unknown) => `<script type="application/ld+json">${JSON.stringify(value).replace(/</g, "\\u003c")}</script>`;
+
+/** The front page: the site's name, which a search result shows, and that the tool is free. */
+export function siteFacts(origin: string): string {
+  return asData({
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", name: "unbundle", alternateName: ["unbundle UK", "unbundle.uk"], url: `${origin}/`, inLanguage: "en-GB" },
+      {
+        "@type": "WebApplication",
+        name: "unbundle",
+        url: `${origin}/`,
+        description: "See the subscriptions your UK bank, phone and TV plans already include, and where you pay twice.",
+        applicationCategory: "FinanceApplication",
+        operatingSystem: "Any",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+      },
+    ],
+  });
+}
+
+/** schema.org's breadcrumb list. */
 export function breadcrumbs(crumbs: Written["crumbs"], origin: string): string {
   if (crumbs.length === 0) return "";
-  const json = JSON.stringify({
+  return asData({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${origin}${c.path}` })),
-  }).replace(/</g, "\\u003c");
-  return `<script type="application/ld+json">${json}</script>`;
+  });
 }

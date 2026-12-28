@@ -64,12 +64,12 @@ export function serviceIds(ix: Indexed, today: string): string[] {
   return ids;
 }
 
-function wayOf(item: PlanItem): Way {
+export function wayOf(item: PlanItem): Way {
   if (item.result.state === "active") return "included";
   return item.result.edge.kind === "pickOne" ? "pick" : "offer";
 }
 
-function termsOf(item: PlanItem): string[] {
+export function termsOf(item: PlanItem): string[] {
   const { edge, state } = item.result;
   const out: string[] = [];
   if (edge.tier) out.push(edge.tier);

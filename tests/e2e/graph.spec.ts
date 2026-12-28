@@ -502,6 +502,14 @@ test("a subscription's page leads from the plans to each plan that includes it",
   await expect(page).toHaveURL(/\/(with|plans)\/uber-one$/);
 });
 
+test("two plans can be put side by side, from either plan's page", async ({ page }) => {
+  await page.goto("/plans/monzo-max");
+  await page.getByRole("link", { name: "Monzo Perks vs Monzo Max" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Monzo Perks vs Monzo Max");
+  await expect(page.getByRole("row", { name: "Travel insurance No Included" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test("a mistyped address says so, in the browser and to a search engine", async ({ page }) => {
   expect((await page.goto("/nonsense-page"))!.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("There's nothing here.");

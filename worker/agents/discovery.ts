@@ -8,6 +8,7 @@
  */
 import { z } from "zod";
 import { Catalogue } from "../../data/schema";
+import { comparePath, comparisons } from "../../src/lib/compare";
 import { planPath } from "../../src/lib/plan-page";
 import type { Indexed } from "../../src/lib/reach";
 import { serviceIds, servicePath } from "../../src/lib/service-page";
@@ -67,6 +68,8 @@ export function sitemapXml(origin: string, ix: Indexed, today: string): string {
     ...plans.map((p): [string, string] => [planPath(p.id), newest([p.checkedAt, ...edges.filter((e) => e.from === p.id).map((e) => e.checkedAt)])]),
     ...serviceIds(ix, today).map((id): [string, string] => [servicePath(id), newest(edges.filter((e) => e.to === id).map((e) => e.checkedAt))]),
   ];
+  const day = new Map(pages.map(([path, at]) => [path, at]));
+  for (const { slug, ids } of comparisons(ix)) pages.push([comparePath(slug), newest(ids.map((id) => day.get(planPath(id))))]);
   const urls = pages.map(([path, at]) => `  <url><loc>${origin}${path}</loc><lastmod>${at}</lastmod></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }

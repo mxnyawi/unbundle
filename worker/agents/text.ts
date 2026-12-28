@@ -9,6 +9,7 @@
 import type { Catalogue, Edge, Perk, Plan, ProviderKind } from "../../data/schema";
 import { formatPence } from "../../src/lib/money";
 import { alsoWith, planFacts, planPath, planPrice } from "../../src/lib/plan-page";
+import { compareFacts } from "../../src/lib/compare";
 import { serviceFacts } from "../../src/lib/service-page";
 import { conditionsOf, isLive, nameOf, type Indexed } from "../../src/lib/reach";
 
@@ -129,7 +130,7 @@ function pages(origin: string): string {
   return `## Pages
 
 - [Quick check](${origin}/): tap what you pay for and see what it already includes
-- [All plans](${origin}/plans): every plan, each with a page of its own at \`/plans/{id}\`: what it includes, the proof and what it is worth. \`/with/{id}\` is the other way round: every plan that includes one subscription, such as [Netflix](${origin}/with/netflix)
+- [All plans](${origin}/plans): every plan, each with a page of its own at \`/plans/{id}\`: what it includes, the proof and what it is worth. \`/with/{id}\` is the other way round: every plan that includes one subscription, such as [Netflix](${origin}/with/netflix). \`/compare/{one}-vs-{other}\` puts two plans side by side, such as [EE All Rounder vs EE Full Works](${origin}/compare/ee-all-rounder-vs-ee-full-works)
 - [Full checker](${origin}/check): every plan, membership and subscription as a graph, with anything you get twice marked
 - [Cheapest mix](${origin}/mix): list the subscriptions you want and get the cheapest set of plans that covers them all. This runs in the browser
 - [Data freshness](${origin}/status): every source page, when it was last read and what changed`;
@@ -279,6 +280,22 @@ export function servicePageMarkdown(ix: Indexed, id: string, origin: string, tod
       [facts.answer, facts.alone].filter(Boolean).join(" "),
       perkBlock(ix, id, today, "##"),
       ...(through.length ? ["## Inside another plan", through.join("\n")] : []),
+      HOW_TO_READ,
+      agentLinks(origin),
+    ].join("\n\n") + "\n"
+  );
+}
+
+/** Two plans side by side: the difference in a few sentences, then each plan with its proof. */
+export function comparePageMarkdown(ix: Indexed, slug: string, origin: string, today: string): string | null {
+  const facts = compareFacts(ix, slug, today);
+  if (!facts) return null;
+  return (
+    [
+      frontMatter(facts.title, origin),
+      `# ${facts.title}`,
+      facts.answer,
+      ...facts.plans.map((f) => planBlock(ix, f.plan, today, "##")),
       HOW_TO_READ,
       agentLinks(origin),
     ].join("\n\n") + "\n"

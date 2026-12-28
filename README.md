@@ -105,6 +105,7 @@ provider's page, the quoted words and the checked date.
 | `/mcp` | An MCP server (Streamable HTTP): `search`, `get_plan`, `find_plans_including`, `check_plans` |
 | `/api/catalogue`, `/openapi.json` | The catalogue as JSON, and its description |
 | `/robots.txt`, `/sitemap.xml` | Every crawler is allowed, AI crawlers by name |
+| `/<key>.txt` (`public/`) | The public IndexNow key. It lets us tell Bing and others which pages are new; it is not a secret |
 | `/.well-known/api-catalog`, `/.well-known/agent-skills/index.json`, `/.well-known/mcp/server-card.json`, `/.well-known/ai-catalog.json` | Where agents discover the above |
 
 `check_plans` runs `reach()`, so an agent gets the same sums as the site.

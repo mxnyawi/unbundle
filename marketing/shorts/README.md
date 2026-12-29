@@ -542,3 +542,40 @@ Cover, age limits and fees differ, so read the policy. Checked 8 December 2026. 
 - Every link to netflix and travel-insurance in data/catalogue.json, checked 8 December 2026, out of 51 plans.
 - Netflix: 13 plans, of which 3 (EE All Rounder, Full Works and Full Works Plus) let you pick it. Travel insurance: 16 accounts and cards from 11 companies: NatWest 3, Royal Bank of Scotland 3, Barclays 2, and one each from American Express, Chase, HSBC, Monzo, Nationwide, Santander, Ulster Bank and Virgin Money.
 - The order the discs drop in is made up.
+
+## `odd`: odd one out
+
+Four discs, three rounds. Three light up and the odd one drops out.
+
+### TikTok
+
+Netflix, Apple TV, a railcard, breakdown cover. Three come with a UK bank account. Which one doesn't?
+
+How many of the three did you get?
+
+* Checked 8 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #ukbanks #netflix
+
+### Instagram and Facebook
+
+Three rounds, four things each. Three come with something you may already pay for and one doesn't. Find the odd one out before it drops.
+
+Which one do you already have? Check, free, no sign-up: unbundle.uk
+
+* Of the 51 UK plans we list, checked 8 December 2026. Terms apply. Not affiliated with any of these companies.
+
+#moneysavingtips #ukbanks #monzo #savemoney #uk
+
+### YouTube: Odd one out: which one doesn't come with your bank?
+
+Among the 51 UK plans we list: Apple TV, a railcard and breakdown cover each come with at least one bank account, and Netflix comes with none. Disney+, Netflix and Apple Music are each on at least one phone plan, as an extra you pick, and phone insurance isn't. Monzo Perks includes a Greggs treat, a cinema ticket and Uber One; travel insurance is on Monzo Max.
+
+Checked 8 December 2026. Terms apply. Not affiliated with any of these companies. See what yours include, free: https://unbundle.uk
+
+#moneysaving #ukbanks #uk
+
+### Where the figures come from
+
+- data/catalogue.json, checked 8 December 2026. The film stops if any link in it changes.
+- Comes with means included, or an extra you pick, on at least one plan. Trials don't count: that's why Audible isn't used.

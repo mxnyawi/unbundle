@@ -504,3 +504,41 @@ Checked 8 December 2026. Not affiliated with any of these companies. Which would
 - EE Full Works: Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro. Full Works Plus has the same five.
 - Alone, a month: Amazon Prime £8.99, Apple Music £11.99, Apple TV £9.99, Netflix Standard with adverts £7.99, Apple One £18.95, Xbox Game Pass Ultimate £16.99.
 - No price is shown for Disney+ Standard or Premium, Netflix Premium, TNT Sports, Cafeyn or Google's AI plans, because the catalogue has none for those tiers. The film doesn't call any extra the dearest.
+
+## `seesaw`: Netflix or travel insurance?
+
+One disc is one plan, and the heavier side goes down. Then the sixteen with travel insurance sort themselves by bank.
+
+### TikTok
+
+Netflix or travel insurance: which one comes with more UK plans? Pick a side before it tips.
+
+Is your bank on the list?
+
+* Of 51 UK plans, checked 8 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #travelinsurance #ukbanks
+
+### Instagram and Facebook
+
+Pick one: Netflix or travel insurance. More UK plans come with it, and you might have it already.
+
+Is your bank on the list? Check what else you're paying for, free, no sign-up: unbundle.uk
+
+* Of the 51 UK plans we list, checked 8 December 2026. Terms apply. Not affiliated with any of these companies.
+
+#moneysavingtips #travelinsurance #ukbanks #savemoney #uk
+
+### YouTube: Netflix or travel insurance: which do you already have?
+
+Of the 51 UK plans we list, 16 accounts and cards include travel insurance, from 11 companies: American Express, Barclays, Chase, HSBC, Monzo, Nationwide, NatWest, Royal Bank of Scotland, Santander, Ulster Bank and Virgin Money. 13 plans come with Netflix or let you pick it.
+
+Cover, age limits and fees differ, so read the policy. Checked 8 December 2026. Not affiliated with any of these companies. See what yours include, free: https://unbundle.uk
+
+#moneysaving #travelinsurance #uk
+
+### Where the figures come from
+
+- Every link to netflix and travel-insurance in data/catalogue.json, checked 8 December 2026, out of 51 plans.
+- Netflix: 13 plans, of which 3 (EE All Rounder, Full Works and Full Works Plus) let you pick it. Travel insurance: 16 accounts and cards from 11 companies: NatWest 3, Royal Bank of Scotland 3, Barclays 2, and one each from American Express, Chase, HSBC, Monzo, Nationwide, Santander, Ulster Bank and Virgin Money.
+- The order the discs drop in is made up.

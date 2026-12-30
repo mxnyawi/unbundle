@@ -579,3 +579,69 @@ Checked 8 December 2026. Terms apply. Not affiliated with any of these companies
 
 - data/catalogue.json, checked 8 December 2026. The film stops if any link in it changes.
 - Comes with means included, or an extra you pick, on at least one plan. Trials don't count: that's why Audible isn't used.
+
+## `leftover`: which UK plan has it all?
+
+51 discs, one for each plan. Each extra you ask for drops some of them.
+
+### TikTok
+
+51 UK plans. Keep asking for more and guess how many are left.
+
+Which of the four do you pay for now?
+
+#ukmoney #moneysaving #personalfinance
+
+### Instagram and Facebook
+
+Travel insurance. Phone insurance. Breakdown cover. A Greggs treat every week. Guess how many UK plans are left each time.
+
+Which of the four do you pay for now? See what your plans include, free: unbundle.uk
+
+#unbundle #ukmoney #moneysaving #greggs #personalfinance
+
+### YouTube: Which UK plan has it all? Guess how many are left
+
+Of the 51 plans on unbundle.uk, 16 include travel insurance. 12 of those also include phone insurance, 9 add breakdown cover, and one adds a weekly Greggs treat: Monzo Max, £19 a month, for ages 18 to 69.
+
+Checked on 8 December 2026, and Monzo Max again on 30 December. Limits apply, so read the terms. Not affiliated with any of these companies. Free: https://unbundle.uk
+
+#unbundle #ukmoney #moneysaving
+
+### Where it comes from
+
+- data/catalogue.json, included extras only, checked 8 December 2026: 16, 12, 9 and 1. The film stops if any of them changes.
+- Monzo Max read again on monzo.com on 30 December 2026: £19 a month, ages 18 to 69.
+
+## `bigger`: which costs less, the small one or the big one?
+
+A see-saw with a small disc and a big one that has the same thing inside.
+
+### TikTok
+
+The small one, or the big one with it inside? Say which costs less.
+
+Did you get all three?
+
+#moneysaving #streaming #ukmoney
+
+### Instagram and Facebook
+
+Apple TV on its own, or a bank's rewards with Apple TV in it? Say which costs less before it tips. Then two more.
+
+Which one are you paying for? See what your plans include, free: unbundle.uk
+
+#unbundle #moneysaving #streaming #ukmoney #appletv
+
+### YouTube: Which costs less: the small one or the big one?
+
+Apple TV is £9.99 a month. Barclays Blue Rewards includes it for £5 if you pay in £800 a month. Apple Music and Apple TV are £21.98 apart and £18.95 in Apple One. Netflix with adverts is £7.99, while Sky Essential TV with it included starts at £15 for new customers.
+
+Prices on each company's own site on 30 December 2026. Conditions apply. Not affiliated with any of them. Free: https://unbundle.uk
+
+#unbundle #moneysaving #streaming
+
+### Where it comes from
+
+- Prices on each company's own pages, 30 December 2026.
+- Barclays Blue Rewards needs £800 a month paid in. Sky Essential TV is the starting price for new customers.

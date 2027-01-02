@@ -317,6 +317,8 @@ export function Landing() {
           <a href="/status">Data freshness</a>
           <a href={`${REPO_URL}/issues/new?template=wrong-perk.yml`}>Report a wrong perk</a>
           <a href={REPO_URL}>GitHub</a>
+          <a href="https://www.facebook.com/profile.php?id=61597924719943" rel="me noopener">Facebook</a>
+          <a href="https://www.youtube.com/@MxnyawiApps" rel="me noopener">YouTube</a>
         </nav>
       </footer>
 

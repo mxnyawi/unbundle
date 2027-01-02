@@ -504,3 +504,205 @@ Checked 8 December 2026. Not affiliated with any of these companies. Which would
 - EE Full Works: Apple One Individual, Netflix Premium, TNT Sports, Xbox Game Pass Ultimate or Google AI Pro. Full Works Plus has the same five.
 - Alone, a month: Amazon Prime £8.99, Apple Music £11.99, Apple TV £9.99, Netflix Standard with adverts £7.99, Apple One £18.95, Xbox Game Pass Ultimate £16.99.
 - No price is shown for Disney+ Standard or Premium, Netflix Premium, TNT Sports, Cafeyn or Google's AI plans, because the catalogue has none for those tiers. The film doesn't call any extra the dearest.
+
+## `seesaw`: Netflix or travel insurance?
+
+One disc is one plan, and the heavier side goes down. Then the sixteen with travel insurance sort themselves by bank.
+
+### TikTok
+
+Netflix or travel insurance: which one comes with more UK plans? Pick a side before it tips.
+
+Is your bank on the list?
+
+* Of 51 UK plans, checked 8 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #travelinsurance #ukbanks
+
+### Instagram and Facebook
+
+Pick one: Netflix or travel insurance. More UK plans come with it, and you might have it already.
+
+Is your bank on the list? Check what else you're paying for, free, no sign-up: unbundle.uk
+
+* Of the 51 UK plans we list, checked 8 December 2026. Terms apply. Not affiliated with any of these companies.
+
+#moneysavingtips #travelinsurance #ukbanks #savemoney #uk
+
+### YouTube: Netflix or travel insurance: which do you already have?
+
+Of the 51 UK plans we list, 16 accounts and cards include travel insurance, from 11 companies: American Express, Barclays, Chase, HSBC, Monzo, Nationwide, NatWest, Royal Bank of Scotland, Santander, Ulster Bank and Virgin Money. 13 plans come with Netflix or let you pick it.
+
+Cover, age limits and fees differ, so read the policy. Checked 8 December 2026. Not affiliated with any of these companies. See what yours include, free: https://unbundle.uk
+
+#moneysaving #travelinsurance #uk
+
+### Where the figures come from
+
+- Every link to netflix and travel-insurance in data/catalogue.json, checked 8 December 2026, out of 51 plans.
+- Netflix: 13 plans, of which 3 (EE All Rounder, Full Works and Full Works Plus) let you pick it. Travel insurance: 16 accounts and cards from 11 companies: NatWest 3, Royal Bank of Scotland 3, Barclays 2, and one each from American Express, Chase, HSBC, Monzo, Nationwide, Santander, Ulster Bank and Virgin Money.
+- The order the discs drop in is made up.
+
+## `odd`: odd one out
+
+Four discs, three rounds. Three light up and the odd one drops out.
+
+### TikTok
+
+Netflix, Apple TV, a railcard, breakdown cover. Three come with a UK bank account. Which one doesn't?
+
+How many of the three did you get?
+
+* Checked 8 December 2026. Not affiliated with any of these companies.
+
+#moneysavingtips #ukbanks #netflix
+
+### Instagram and Facebook
+
+Three rounds, four things each. Three come with something you may already pay for and one doesn't. Find the odd one out before it drops.
+
+Which one do you already have? Check, free, no sign-up: unbundle.uk
+
+* Of the 51 UK plans we list, checked 8 December 2026. Terms apply. Not affiliated with any of these companies.
+
+#moneysavingtips #ukbanks #monzo #savemoney #uk
+
+### YouTube: Odd one out: which one doesn't come with your bank?
+
+Among the 51 UK plans we list: Apple TV, a railcard and breakdown cover each come with at least one bank account, and Netflix comes with none. Disney+, Netflix and Apple Music are each on at least one phone plan, as an extra you pick, and phone insurance isn't. Monzo Perks includes a Greggs treat, a cinema ticket and Uber One; travel insurance is on Monzo Max.
+
+Checked 8 December 2026. Terms apply. Not affiliated with any of these companies. See what yours include, free: https://unbundle.uk
+
+#moneysaving #ukbanks #uk
+
+### Where the figures come from
+
+- data/catalogue.json, checked 8 December 2026. The film stops if any link in it changes.
+- Comes with means included, or an extra you pick, on at least one plan. Trials don't count: that's why Audible isn't used.
+
+## `leftover`: which UK plan has it all?
+
+51 discs, one for each plan. Each extra you ask for drops some of them.
+
+### TikTok
+
+51 UK plans. Keep asking for more and guess how many are left.
+
+Which of the four do you pay for now?
+
+#ukmoney #moneysaving #personalfinance
+
+### Instagram and Facebook
+
+Travel insurance. Phone insurance. Breakdown cover. A Greggs treat every week. Guess how many UK plans are left each time.
+
+Which of the four do you pay for now? See what your plans include, free: unbundle.uk
+
+#unbundle #ukmoney #moneysaving #greggs #personalfinance
+
+### YouTube: Which UK plan has it all? Guess how many are left
+
+Of the 51 plans on unbundle.uk, 16 include travel insurance. 12 of those also include phone insurance, 9 add breakdown cover, and one adds a weekly Greggs treat: Monzo Max, £19 a month, for ages 18 to 69.
+
+Checked on 8 December 2026, and Monzo Max again on 30 December. Limits apply, so read the terms. Not affiliated with any of these companies. Free: https://unbundle.uk
+
+#unbundle #ukmoney #moneysaving
+
+### Where it comes from
+
+- data/catalogue.json, included extras only, checked 8 December 2026: 16, 12, 9 and 1. The film stops if any of them changes.
+- Monzo Max read again on monzo.com on 30 December 2026: £19 a month, ages 18 to 69.
+
+## `bigger`: which costs less, the small one or the big one?
+
+A see-saw with a small disc and a big one that has the same thing inside.
+
+### TikTok
+
+The small one, or the big one with it inside? Say which costs less.
+
+Did you get all three?
+
+#moneysaving #streaming #ukmoney
+
+### Instagram and Facebook
+
+Apple TV on its own, or a bank's rewards with Apple TV in it? Say which costs less before it tips. Then two more.
+
+Which one are you paying for? See what your plans include, free: unbundle.uk
+
+#unbundle #moneysaving #streaming #ukmoney #appletv
+
+### YouTube: Which costs less: the small one or the big one?
+
+Apple TV is £9.99 a month. Barclays Blue Rewards includes it for £5 if you pay in £800 a month. Apple Music and Apple TV are £21.98 apart and £18.95 in Apple One. Netflix with adverts is £7.99, while Sky Essential TV with it included starts at £15 for new customers.
+
+Prices on each company's own site on 30 December 2026. Conditions apply. Not affiliated with any of them. Free: https://unbundle.uk
+
+#unbundle #moneysaving #streaming
+
+### Where it comes from
+
+- Prices on each company's own pages, 30 December 2026.
+- Barclays Blue Rewards needs £800 a month paid in. Sky Essential TV is the starting price for new customers.
+
+## `twenty`: £20 a month, does it fit?
+
+A tall box that holds exactly £20. Each subscription is a block as tall as its price.
+
+### TikTok
+
+£20 a month for all your subscriptions. Does it fit? Say yes or no before the last one drops.
+
+#moneysaving #subscriptions #ukmoney
+
+### Instagram and Facebook
+
+Netflix, Disney+ and Uber One on £20 a month. Does it fit, or is it just over?
+
+Three rounds. What's in your £20? See what your plans already include, free: unbundle.uk
+
+#unbundle #moneysaving #subscriptions #ukmoney #streaming
+
+### YouTube: £20 a month for subscriptions. Does it fit?
+
+Netflix with adverts £7.99, Disney+ with adverts £6.99 and Uber One £4.99 come to £19.97. Amazon Prime £8.99 and Apple Music £11.99 come to £20.98. Monzo Perks is £9 a month, with a Vue ticket a month, a Greggs treat a week, a Railcard and Uber One each year, and YouTube Premium Lite.
+
+Monthly prices on each company's own UK site, 31 December 2026. Conditions apply. Not affiliated with any of them. Free: https://unbundle.uk
+
+#unbundle #moneysaving #subscriptions
+
+### Where it comes from
+
+- Prices on each company's own UK pages, 31 December 2026. Netflix and Disney+ are the plans with adverts. Uber One and Amazon Prime are the monthly prices.
+- The five blocks in the last round share the £9 equally. They have no prices of their own in Monzo Perks.
+
+## `dearest`: which costs the most?
+
+Six equal discs and one climbing price. Each disc goes when the price reaches it, and the last one left is the dearest.
+
+### TikTok
+
+Which one costs the most? Pick before the price climbs. Last one standing wins.
+
+#moneysaving #subscriptions #quiz
+
+### Instagram and Facebook
+
+Netflix, Disney+, Amazon Prime, Uber One, Apple TV or Apple Music. Which one costs the most a month?
+
+Pick one and see how long it lasts. How many of the six do you pay for? See which you already get, free: unbundle.uk
+
+#unbundle #moneysaving #subscriptions #ukmoney #quiz
+
+### YouTube: Which subscription costs the most? Pick one of six
+
+Uber One £4.99, Disney+ with adverts £6.99, Netflix with adverts £7.99, Amazon Prime £8.99, Apple TV £9.99 and Apple Music £11.99. All six are £50.94 a month.
+
+Monthly prices on each company's own UK site, 31 December 2026. Not affiliated with any of them. Free: https://unbundle.uk
+
+#unbundle #moneysaving #subscriptions
+
+### Where it comes from
+
+- Prices on each company's own UK pages, 31 December 2026. Netflix and Disney+ are the plans with adverts. The others are the standard plan for one person, paid monthly.
